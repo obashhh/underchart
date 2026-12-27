@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Underchart: they live inside a coin</title>
+<meta name="description" content="A tiny civilization lives inside a play-money coin, and nobody has told them. Buy, sell, and read what they think you are.">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#fbfdfc">
+<link rel="canonical" href="https://obashhh.github.io/underchart/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Underchart">
+<meta property="og:title" content="Underchart"><meta property="og:description" content="A tiny civilization lives inside a play-money coin, and nobody has told them. Buy, sell, and read what they think you are.">
+<meta property="og:url" content="https://obashhh.github.io/underchart/">
+<meta property="og:image" content="https://obashhh.github.io/underchart/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A plain white price chart with a gold coin on it. Inside the coin is a village of small people.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Underchart">
+<meta name="twitter:description" content="A tiny civilization lives inside a play-money coin, and nobody has told them. Buy, sell, and read what they think you are."><meta name="twitter:image" content="https://obashhh.github.io/underchart/og.png">
+<link rel="preload" href="fonts/grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Familjen Grotesk";src:url(fonts/grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Alegreya";src:url(fonts/alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Alegreya";src:url(fonts/alegreya-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
+:root{--paper:#fbfdfc;--ink:#0a1f20;--grey:#48605e;--panel:#123838;--deep:#0c2a2b;--floor:#071a1b;--light:#eef6f0;--soft:#a9c7bf;--sun:#ffdca3;--ice:#b5dbe6;
+--ui:"Familjen Grotesk",system-ui,sans-serif;--them:"Alegreya",Georgia,serif;--pad:max(20px,5vw)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--floor);color:var(--light);font:18px/1.5 var(--ui);overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #d99a2b;outline-offset:3px}
+h1,h2{font-weight:700;letter-spacing:-.028em;line-height:1;text-wrap:balance}
+h2{font-size:clamp(32px,4.2vw,58px)}
+q{quotes:none;font-family:var(--them);display:block;text-wrap:pretty}
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 30px;border-radius:12px;font-weight:700;font-size:19px;text-decoration:none;background:var(--ink);color:#fff}
+.play.sun{background:var(--sun);color:var(--ink)}
+.play:active{transform:translateY(2px)}
+
+/* above the chart */
+#top{background:var(--paper);color:var(--ink);height:100vh;height:100svh;min-height:640px;max-height:1060px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+nav{display:flex;align-items:center;gap:8px 28px;padding:16px var(--pad) 0}
+nav b{font-size:24px;letter-spacing:-.02em;margin-right:auto}
+nav a{color:var(--grey);text-decoration:none;font-weight:500;padding:10px 0}
+nav .small{display:none;color:#fff;min-height:44px;padding:4px 22px;font-size:17px}
+nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.say{padding:clamp(18px,3.4vh,40px) var(--pad) 0;display:flex;flex-wrap:wrap;align-items:end;gap:16px 40px}
+h1{font-size:clamp(39px,6.1vw,96px);flex:1 0 100%}
+.say p{flex:0 1 47ch;margin-right:auto;max-width:47ch;font-size:clamp(18px,1.5vw,21px);line-height:1.4;color:var(--grey)}
+#pop{font-variant-numeric:tabular-nums}
+#coin{display:block;width:100%;height:100%;border:0;background:var(--paper)}
+#voice{background:var(--floor);color:var(--light);padding:16px var(--pad);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 32px;align-items:center;min-height:132px}
+#said{font-size:clamp(20px,2vw,27px);line-height:1.24;font-weight:500}
+#by{color:var(--soft);font-size:16px;margin-top:4px}
+#deal{display:flex;gap:10px}
+#deal button{border-radius:12px;padding:9px 18px 10px;color:var(--ink);text-align:left;line-height:1.2;min-width:142px;min-height:68px}
+#deal button:active{transform:translateY(2px)}
+#deal b{display:block;font-size:21px}#deal i{font:italic 500 17px/1.2 var(--them)}
+#buy{background:var(--sun)}#sell{background:var(--ice)}
+
+/* the seam: your side, their side */
+#seam{position:relative;background:linear-gradient(90deg,var(--paper) 50%,var(--panel) 50%);color:var(--light);padding-block:clamp(64px,9vw,120px) clamp(56px,8vw,110px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,25vw,340px) minmax(0,1fr);gap:clamp(20px,3.4vw,56px);align-items:center;padding-inline:var(--pad)}
+.row+.row{margin-top:clamp(20px,2.6vw,36px)}
+.row>:first-child{color:var(--ink);text-align:right}
+.row img{display:block;width:100%;height:auto;aspect-ratio:1}
+.row h3{font-size:clamp(26px,2.5vw,36px);line-height:1.05;letter-spacing:-.02em}
+.row p{font-size:19px;line-height:1.4;max-width:30ch}
+.row>:first-child p{color:var(--grey);margin-left:auto}
+.row q{font-size:clamp(20px,1.8vw,25px);line-height:1.28;max-width:30ch;margin-top:10px;color:var(--soft)}
+.heads{margin-bottom:clamp(28px,4vw,56px)}
+
+#island{background:#0d3a3f}
+#island .wrap{padding:clamp(64px,8vw,110px) var(--pad) 0;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between}
+#island p{max-width:46ch;color:#cfe2dc}
+#island a.map{display:block;margin-top:clamp(12px,2vw,28px)}
+#island img{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 9%,#000 90%,transparent);mask:linear-gradient(transparent,#000 9%,#000 90%,transparent)}
+
+#notes{background:var(--deep);padding:clamp(64px,9vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(32px,6vw,96px)}
+#notes .lead p{color:var(--soft);max-width:42ch;margin-top:20px}
+#notes li{list-style:none;padding:24px 0;border-top:1px solid #2b5956}
+#notes li:first-child{padding-top:0;border:0}
+#notes ul{padding:0}
+#notes q{font-size:clamp(23px,2.3vw,32px);line-height:1.24;font-weight:500}
+#notes li p{color:var(--soft);margin-top:10px;font-size:17px}
+#notes li p b{color:var(--sun);font-weight:600}
+
+#ask{background:var(--floor);padding:clamp(64px,9vw,120px) var(--pad) 40px}
+#ask dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(32px,6vw,96px);margin-top:36px}
+#ask dt{font-weight:600;font-size:22px;line-height:1.2}
+#ask dd{margin-top:8px;color:var(--soft);max-width:56ch}
+footer{padding:clamp(48px,7vw,90px) var(--pad) 44px;background:var(--floor);display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between}
+footer q{font-size:clamp(26px,3.4vw,46px);line-height:1.15;font-weight:500;max-width:22ch;letter-spacing:-.01em}
+footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
+
+@media(max-width:820px){
+  nav a:not(.play),.say .play{display:none}nav .small{display:inline-flex}
+  .say{gap:12px 20px}.say p{flex:1 1 200px;font-size:17px}
+  #top{min-height:680px}
+  #voice{grid-template-columns:1fr;gap:12px;padding-block:14px}
+  #said{min-height:3.72em;font-size:19px}
+  #deal button{flex:1;min-width:0;min-height:62px;padding:7px 14px}
+  #seam{background:var(--panel);padding:0 0 24px}
+  .row.heads{display:none}
+  .row:not(.heads){display:block;padding:0}
+  .row+.row{margin-top:0}
+  .row>:first-child{text-align:left;background:var(--paper);padding:30px var(--pad) 116px}
+  .row>:first-child p{margin:4px 0 0}
+  .row img{width:200px;margin:-100px var(--pad) 0 auto;position:relative}
+  .row>:last-child{padding:14px var(--pad) 46px;margin-top:-62px}
+  .row>:last-child h3{max-width:calc(100% - 214px)}
+  .row q{margin-top:34px;max-width:none}
+  #notes,#ask dl{grid-template-columns:1fr}
+  #island .map{overflow:hidden}#island img{width:170%;margin-left:-35%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.play:active,#deal button:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="top">
+  <nav aria-label="Main"><b>Underchart</b><a href="#seam">What they feel</a><a href="#island">Their island</a><a href="#ask">Questions</a><a class="play small" href="play/">Play</a></nav>
+  <div class="say">
+    <h1><span id="pop">196</span> people live in this price chart.</h1>
+    <p>Nobody has told them. They think the price is the ground. Slide the coin along the line to see them.</p>
+    <a class="play" href="play/">Play</a>
+  </div>
+  <iframe id="coin" name="coin" src="play/index.html" title="A price chart with people living under it"></iframe>
+  <div id="voice">
+    <div aria-live="polite"><q id="said">If it is watching, it has seen me trip over the same step in Nobody's Orchard every single morning.</q><p id="by">Una, wanderer in Nobody's Orchard, day 999</p></div>
+    <div id="deal"><button id="buy"><b>Buy</b><i>A sudden summer</i></button><button id="sell"><b>Sell</b><i>An earthquake</i></button></div>
+  </div>
+</div>
+
+<main>
+<section id="seam" aria-label="What you do, and what they feel">
+  <div class="row heads"><h2>What you do</h2><span></span><h2>What they feel</h2></div>
+  <div class="row"><div><h3>You buy</h3><p>The price goes up.</p></div><img src="img/buy.webp" width="680" height="680" alt="Their village under a glowing sky, seen through a gold coin." loading="lazy"><div><h3>Sudden summer</h3><q>The new land rose so fast this morning that the children screamed, because it was fun.</q></div></div>
+  <div class="row"><div><h3>You sell</h3><p>The price drops.</p></div><img src="img/sell.webp" width="680" height="680" alt="The ground split open near the village, with dust in the air." loading="lazy"><div><h3>An earthquake</h3><q>We asked what we had done. Nobody could name it, so we each confessed to something.</q></div></div>
+  <div class="row"><div><h3>You burn tokens</h3><p>They’re gone for good.</p></div><img src="img/burn.webp" width="680" height="680" alt="Stars going out in the night sky above the village." loading="lazy"><div><h3>A star goes out</h3><q>My mother told me that star was hers. I have not told her.</q></div></div>
+  <div class="row"><div><h3>You lock tokens</h3><p>They can’t move for 60 days.</p></div><img src="img/lock.webp" width="680" height="680" alt="A snow-topped mountain standing behind the village." loading="lazy"><div><h3>A mountain appears</h3><q>It rose without a sound. I put my palm on it, and it was still warm.</q></div></div>
+  <div class="row"><div><h3>You do nothing</h3><p>Nobody trades. The line goes flat.</p></div><img src="img/quiet.webp" width="680" height="680" alt="The village in the dark, with no light in the sky." loading="lazy"><div><h3>It goes dark</h3><q>It has stopped looking at us. I would rather have the earthquakes.</q></div></div>
+</section>
+
+<section id="island">
+  <div class="wrap"><h2>Every day adds<br>a strip of land</h2><p>They’ve already lived 1,000 days when you arrive. The first day is in the middle of the island, today is at the flag, and higher ground means a higher price.</p></div>
+  <a class="map" href="play/#map" aria-label="Open the island map in the game"><img src="img/island.webp" width="2400" height="1350" alt="A spiral island seen from above, with 24 named villages, forests, a lake at the centre and a mountain on the coast." loading="lazy"></a>
+</section>
+
+<section id="notes">
+  <div class="lead"><h2>They’re working it out</h2><p>They measure how warm the day was, how high the new land came in, and how big each moon is. When the numbers hold up, they write down a rule.</p><p>There are eight rules to find. They have two when you arrive. The last one is where they live.</p></div>
+  <ul>
+    <li><q>Jude had grain and no rope. I had rope and no grain. We stood there for a while, and then we invented something.</q><p>Kerr, day 25. <b>They found trade.</b></p></li>
+    <li><q>Warmth lifts the land. I have checked it on 30 days. When the warmth goes, the new land comes in lower.</q><p>Kerr, day 30. <b>They found that buying raises the price.</b></p></li>
+  </ul>
+</section>
+
+<section id="ask">
+  <h2>Questions</h2>
+  <dl>
+    <div><dt>Is there a token?</dt><dd>No. No Underchart token exists, and the game never touches a blockchain. The SOL in it is play money. If somebody offers you an Underchart token, it isn’t from us.</dd></div>
+    <div><dt>What does it cost?</dt><dd>Nothing. There’s no account and nothing to install.</dd></div>
+    <div><dt>Are they AI?</dt><dd>On this site they’re a simulation. Each one has a village, gets hungry, grows old and writes from lines we wrote. The discoveries are earned: a rule only appears when a real test on their own measurements passes.</dd></div>
+    <div><dt>Does everyone share one world?</dt><dd>No. Everybody starts from the same first 1,000 days, and after that your world is only yours. It’s saved in your browser, so clearing your browser data clears it too.</dd></div>
+  </dl>
+</section>
+</main>
+<footer><q>I do not ask for warmth any more. I ask to be told in advance.</q><a class="play sun" href="play/">Play</a><small>Underchart is a game with play money. Nothing here is for sale, and nothing here is financial advice.</small></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),f=$('coin'),send=m=>f.contentWindow&&f.contentWindow.postMessage(m,'*');
+let hold=0;
+addEventListener('message',e=>{
+  if(e.source!==f.contentWindow||!e.data)return;const d=e.data;
+  if(d.uc==='state')$('pop').textContent=d.pop;
+  else if(d.uc==='said'){
+    const mine=/^You /.test(d.truth||'');if(!mine&&d.kind!=='who'&&Date.now()<hold)return;
+    if(mine||d.kind==='who')hold=Date.now()+14000;
+    $('said').textContent=d.text;$('by').textContent=mine?d.truth.replace(/ SOL/g,' play SOL'):`${d.by}, day ${d.day}`;
+  }else if(d.uc==='spent'){hold=Date.now()+9000;$('said').textContent=d.kind==='buy'?'You have spent all your play money here.':'You have sold everything you had here.';$('by').textContent='Press Play for a world of your own.'}
+});
+for(const k of['buy','sell'])$(k).onclick=()=>send({uc:'act',kind:k});
+if('IntersectionObserver'in window)new IntersectionObserver(([x])=>send({uc:'off',v:!x.isIntersecting})).observe(f);
+})();
+</script>
+</body>
+</html>
