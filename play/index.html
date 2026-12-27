@@ -66,6 +66,15 @@ header p{flex:1 1 300px;color:var(--soft);line-height:1.35;max-width:62ch}
 #gone li{padding:3px 0;line-height:1.35}#gone b{font-weight:600}#gone ul{margin:6px 0 10px;max-width:90ch}
 #gonex{background:var(--dark);color:#fff;min-height:44px;padding:6px 18px;border-radius:10px;font-weight:600}
 </style>
+<style>
+#shared{background:var(--ink);color:var(--dark)}
+#shared .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding-block:11px}
+#shared p{flex:1 1 320px;line-height:1.35}#shared b{display:block;font-size:18px}
+#shared a{min-height:44px;display:inline-flex;align-items:center;padding:4px 18px;border-radius:10px;background:var(--dark);color:#fff;font-weight:600;text-decoration:none}
+html:not([data-shared]) #shared{display:none}
+[data-shared] :is(#again,#bar,#speeds,#crowd,#tip,#reset,#first,#wake,#rules){display:none!important}
+</style>
+<section id="shared"><div class="wrap"><p><b>One world, shared by everyone</b><span id="sharedl" aria-live="polite">Finding out what time it is for them.</span></p><a href="../play/">Play your own</a></div></section>
 <div id="gone" role="status" hidden><div class="wrap"><h2 id="goneh"></h2><ul id="gonel"></ul><button id="gonex">Got it</button></div></div>
 <div id="tip" hidden><div class="wrap"><p id="tipt" aria-live="polite"></p><span id="tipc"></span><div><button id="tipn"></button><button id="tipx">Skip</button></div></div></div>
 
@@ -287,6 +296,9 @@ dl{margin:0}
   <p class="soft">Play money only: nothing here touches a blockchain. The first 1,000 days were played by a script. Since then nobody is told what to do: each person chooses from their own nature, memories, fears and the people they love, and villages choose their elders. One trade can move at most 15% of the pool. Quakes hit hardest near the newest land, and a second one soon after the first does less harm. A law is marked as found only when a test on what the beings measured passes; their wording for it is written in advance.</p>
   <button id="reset">Start a new world</button> <button id="first" hidden></button>
 </div></section>
+
+<section id="sharedfoot"><div class="wrap soft">Nothing here is traded and no Underchart token exists. The real price of SOL is only used as their weather, one day behind and magnified eight times. Claude decides for about nine people in each of their days, and the rest decide by their own rules.</div></section>
+<style>#sharedfoot{padding-block:26px 34px;font-size:15px}html:not([data-shared]) #sharedfoot{display:none}</style>
 
 <dialog id="atlas" aria-label="Map of their whole world"><div id="mapbox"><canvas id="big" role="img" aria-label="Their island, seen from above"></canvas></div><div id="maptop"><div><h2>Their whole world</h2><p id="mapinfo"></p></div><button id="mapx">Close map</button></div><div id="mapsay" hidden></div></dialog>
 
@@ -599,7 +611,7 @@ function trade(S,who,side,amt){
     r={side,sol:gross-fee,tok:amt};
   }
   r.impact=price(S)/before-1;
-  if(who==='you'){S.flow.you+=side==='buy'?1:-1;if(side==='buy'&&S.plea&&S.plea.want==='warm')S.plea.ok=true}
+  if(who==='you'){S.flow.you+=side==='buy'?1:-1;if(side==='buy'&&S.plea&&S.plea.want==='warm'&&(!S.market||r.impact>=.05))S.plea.ok=true}
   if(who==='them')S.flow.them+=side==='buy'?1:-1;
   const deed=`${subj(who)} ${side==='buy'?'bought with':'sold for'} ${sol(r.sol)}. Price ${pctTxt(r.impact)}.`;
   r.deed=deed;
@@ -918,6 +930,52 @@ function liveOn(S,days){
 /* a grain store feeds its own village first */
 function spared(S,b){const v=villageOf(S,b);if(!S.minds||!(v.store>=.12))return false;v.store-=.12;return true}
 
+/* ---- the question one of them is asked when Claude does the deciding ---- */
+const PLACE='New land forms every day at the eastern edge of the world, and its height is different each day. Land in the west is old and does not change. Two moons hang in the sky and their sizes change. There are stars. Mountains sometimes appear overnight behind the land. Some days are warm, some are cold, and sometimes the ground breaks. Nobody knows why any of this happens.';
+const BELIEF={faith:'Somebody out there is listening',record:'Only what can be measured twice',doubt:'Nobody is out there'};
+const words_=m=>[m.bold>.66?'bold':m.bold<.34?'cautious':'',m.kind>.66?'kind':m.kind<.34?'hard to like':'',m.odd>.66?'curious':m.odd<.34?'set in old ways':''].filter(Boolean);
+const mood=m=>m.grief>.4?'Grieving':m.fear>.42?'Frightened':m.hope>.72?'Hopeful':'';
+const CAN={flee:o=>`Leave home and settle in ${o.to.name}, on old ground far from the edge`,edge:o=>`Move to ${o.to.name}, the newest village, on the new land`,join:o=>`Move to ${o.to.name} to live near ${o.who.name}`,store:()=>'Put grain aside in the village store',brace:()=>'Strengthen the houses against the next shaking',watch:()=>'Stand watch at the edge of the world',count:()=>'Measure both moons every night',persuade:o=>`Try to change the mind of ${o.who.name}, who believes: ${BELIEF[o.who.lean].toLowerCase()}`,mourn:o=>`Sit with the grave of ${o.n}`,sing:()=>'Get the village singing again',pray:()=>'Try to be heard by whoever is out there',west:()=>'Walk west and read the old ground',leave:o=>`Lead the whole village away to ${o.to.name}, on old ground. Some may refuse`,plea:()=>'Light a great fire and ask whatever is out there for something'};
+const recalls=(m)=>m.mem.slice(-6).map(q=>`- Day ${q.d}: ${q.k==='lost'?`${q.n} died of ${q.w}`:q.k==='quake'?'the ground shook':q.k==='heard'?'the village lit a fire and asked for something, and it was given':q.k==='unheard'?'the village lit a fire and asked for something, and nothing came':q.k==='hunger'?'there was nothing to eat':q.k==='turned'?`changed their own mind${q.n?' because of '+q.n:''}`:q.k}`).join('\n')||'- Nothing much. A quiet life so far';
+const known=(S,blind)=>LAWS.filter(l=>S.laws[l.id]&&!(blind&&l.id==='inside')).map(l=>'- '+S.laws[l.id].text).join('\n')||'- Nothing certain yet.';
+/* whose turn it is: the one you picked, an elder, somebody hurting, or anybody near the new land */
+function whose(S,rand,first){
+  const up=awake(S).filter(b=>b.m&&grown(S,b));if(!up.length)return null;
+  const fresh=b=>!(b.m.want&&b.m.want.src==='claude'&&S.t-b.m.want.d<2),near=up.filter(b=>S.t-villageOf(S,b).t<130&&fresh(b)),boss=near.filter(b=>villageOf(S,b).elder===b.id),hurt=near.filter(b=>b.m.grief>.4||b.m.fear>.4);
+  let b=first===undefined?null:byId(S,first);
+  if(!b||!b.m||!grown(S,b)||!fresh(b)){const q=rand(),from=q<.3&&boss.length?boss:q<.75&&hurt.length?hurt:near.length?near:up;b=from[Math.floor(rand()*from.length)]}
+  return{b,lead:villageOf(S,b).elder===b.id&&rand()<.75};
+}
+/* asking changes nothing: the dice are put back as they were */
+function question(S,b,lead_){
+  const dice=[S.r,S.mr],v=villageOf(S,b),el=elderOf(S,v),m=b.m,love=byId(S,m.love),foe=byId(S,m.foe),nat=words_(m),seen=new Set(),live=S.vill.filter(v=>livesIn(S,v).length);
+  const L=(lead_?plans(S,v,live):options(S,b,live)).filter(o=>CAN[o.k]&&!seen.has(o.k)&&seen.add(o.k));[S.r,S.mr]=dice;
+  if(L.length<2)return null;
+  return{L,prompt:`You are deciding what one small being in an imaginary world does next. Decide as they would, not as you would.\n\nThe world as its people know it: ${PLACE}\n\nWho: ${b.name}, a ${b.role}, ${S.t-b.born} days old (few live past 800), in the village of ${v.name}${el===b?', and its elder':el?`, whose elder is ${el.name}`:''}.\nNature: ${nat.join(', ')||'ordinary in most ways'}. Believes: ${BELIEF[b.lean].toLowerCase()}.\nFeeling: ${mood(m).toLowerCase()||'steady'}. ${love?`Loves ${love.name}${love.home!==b.home?', who lives in '+villageOf(S,love).name:''}. `:''}${foe?`Not speaking to ${foe.name}. `:''}\nWas last trying to: ${wish(S,b).replace(/^./,c=>c.toLowerCase())||'nothing in particular'}.\nRemembers:\n${recalls(m)}\nToday is day ${S.t}. ${v.name} has ${crowd_(livesIn(S,v).length)}${v.store>=1?' and a full grain store':S.food<30?' and very little grain':''}. ${S.t-S.lastQuake<20?`The ground last shook ${S.t-S.lastQuake} days ago.`:''}\nWhat the people have worked out:\n${known(S,true)}\n\nWhat they could do now:\n${L.map(o=>`- ${o.k}: ${CAN[o.k](o)}`).join('\n')}\n\nChoose exactly one. Let their nature and memories decide it, even if it is not wise. "because" is the real reason, third person, at most 14 words. "say" is what they write in their journal about it: first person, at most 30 words, plain words, one concrete detail.\n\nReply with JSON: {"choice":"${L[0].k}","because":"...","say":"..."}`};
+}
+/* an answer becomes a small record that can be played back exactly */
+function settle(S,b,lead_,L,r){
+  const o=r&&L.find(q=>q.k===r.choice),tx=(t,n)=>typeof t==='string'?t.replace(/\s+/g,' ').trim().replace(/^["\u201c]|["\u201d]$/g,'').slice(0,n):'';if(!o)return null;
+  return{q:S.q,id:b.id,lead:lead_?1:0,k:o.k,to:o.to?o.to.id:0,who:o.who?o.who.id:null,n:o.n||'',text:o.text||'',why:tx(r.because,130),say:tx(r.say,300)};
+}
+function decree(S,a){
+  const b=byId(S,a.id);if(!b||!b.m||!grown(S,b)||S.over)return false;const v=villageOf(S,b),o={k:a.k,score:0,n:a.n,text:a.text,why:a.why||'No reason. That is allowed.'};
+  if(a.to){o.to=S.vill.find(q=>q.id===a.to);if(!o.to)return false}
+  if(a.k==='flee'||a.k==='edge'||a.k==='join'){if(!o.to||o.to===v)return false;o.move=true}
+  if(a.who!=null){o.who=byId(S,a.who);if(!o.who)return false}
+  const x={why:a.why,say:a.say,src:'claude'};
+  if(a.lead){if(v.elder!==b.id||(a.k==='plea'&&S.plea)||(a.k==='leave'&&!o.to))return false;lead(S,v,o,x)}else take(S,b,o,x);
+  return true;
+}
+/* the shared world: the real market pushes the pool, and every visitor plays back the same acts in the same order */
+function market(S,imp){const m=Math.sqrt(1+imp);return imp>0?trade(S,'you','buy',S.x*(m-1)/(1-FEE)):trade(S,'you','sell',S.y*(1/m-1))}
+function step(S,acts){
+  if(S.q%6===5)hour(S);
+  for(const a of acts)if(a.q===S.q){if(a.m!==undefined)market(S,a.m);else decree(S,a)}
+  moment(S);return S.q>=24;
+}
+function playDay(S,acts){let n=0;while(S.q<24&&!S.over&&n++<30)step(S,acts);tick(S)}
+
 /* ---- a day is three rounds of small trades, then weather and life ---- */
 function hour(S){
   if(S.over||S.h>=3)return;S.h++;
@@ -1031,6 +1089,7 @@ let KEY=NEW,S,size=1,pace=120,wipe=.24,W=800,H=400,acc=0,last=0,shake=0,vp=0,lo=
 let AI=null,aiOn=false,aiBusy=false,aiNext=0,speak={by:null,till:0};
 const cam={c:0,z:16,zt:16,follow:true,to:null};
 let lite=false,lag=0,slow=0;                                            // drops the costly extras when a device struggles
+const SHARED=document.documentElement.dataset.shared==='1';           // one world for everybody, played back from a file
 const COIN=window.name==='coin'||/[?&]coin\b/.test(location.search),eye={x:0,y:0,r:1,tx:null,k:0,t:0,off:false};if(COIN){document.documentElement.classList.add('coin');wipe=0}
 const STILL=!!window.__still||COIN,sway={x:0,y:0,tx:0,ty:0};                  // the view leans a little towards the pointer
 const deep=u=>clamp(14*u,5,26);                                          // how far back the ground goes, in pixels
@@ -1449,7 +1508,7 @@ function effects(now){
 
 /* ---------- words on the page ---------- */
 const rowHtml=e=>{const c={quake:'#ff8468',quake0:'#ff8468',star:'#ff8468',cold:'#b5dbe6',slide:'#b5dbe6',frost:'#b5dbe6',summer:'#ffdca3',warm:'#ffdca3'}[e.kind]||'#d3cfc0';
-  return`<li class="${LAWS.some(l=>l.id===e.kind)?'law':''}"><time>Day ${e.day}</time><div><p class="t">${esc(e.text)}</p><p class="w">${esc(by(e))}${e.src==='claude'?', thinking with Claude':''}</p>${e.truth?`<p class="x" style="--c:${c}">${esc(e.truth)}</p>`:''}</div></li>`};
+  return`<li class="${LAWS.some(l=>l.id===e.kind)?'law':''}"><time>Day ${e.day}</time><div><p class="t">${esc(e.text)}</p><p class="w">${esc(by(e))}${e.src==='claude'?', thinking with Claude':''}</p>${e.truth?`<p class="x" style="--c:${c}">${esc(pub(e.truth))}</p>`:''}</div></li>`};
 const by=e=>`${e.who}, ${e.role}${e.at?' in '+e.at:''}`;
 function logs(){$('log').innerHTML=S.log.slice(-shown).reverse().map(rowHtml).join('');$('more').hidden=S.log.length<=shown;const e=S.log[S.log.length-1];if(e){$('vtext').textContent=e.text;$('vwho').textContent=`${by(e)}, day ${e.day}`}}
 let dirty=true,panelDue=true,C={};
@@ -1460,7 +1519,7 @@ function html(id,h){if(C[id]!==h){C[id]=h;$(id).innerHTML=h}}
 function panels(){
   for(const k of['buy','sell','burn','lock']){const p=preview(S,k,size),b=$(k),ok=p.ok&&!S.over;b.disabled=!ok;set(b.children[1],p.amt+(p.impact!==undefined?` (${pctTxt(p.impact)})`:''));set(b.children[2],ok?p.effect.replace(' rises',' for 60 days'):S.over?'Too late':p.why);set(b.children[3],!ok?'Too little':p.impact!==undefined?pctTxt(p.impact):k==='burn'?p.effect.replace(/ goe?s? out/,''):'60 days')}
   const need=awake(S).length*COST,days=Math.floor(S.fund/(need||1)),mine=lockedOf(S,'you'),live=S.vill.filter(v=>livesIn(S,v).length).length;
-  html('stats',[['Day',num(S.t)],['Alive',`${S.folk.length} in ${plural(live,'village')}`],['Your SOL',S.you.sol.toFixed(1)],['Your tokens',num(S.you.tok)+(mine?` + ${num(mine)} locked`:'')],['Market cap',sol(price(S)*(SUPPLY-S.burned))],['Thinking paid for',S.asleep?`Out. ${S.asleep} of ${S.folk.length} asleep`:plural(days,'day'),days<25||S.asleep]].map(r=>`<div><dt>${r[0]}</dt><dd${r[2]?' class="low"':''}>${r[1]}</dd></div>`).join(''));
+  html('stats',[['Day',num(S.t)],['Alive',`${S.folk.length} in ${plural(live,'village')}`],...(SHARED?[['Decided by Claude',`${S.deeds.filter(q=>q.src==='claude').length} of the last ${S.deeds.length}`]]:[['Your SOL',S.you.sol.toFixed(1)],['Your tokens',num(S.you.tok)+(mine?` + ${num(mine)} locked`:'')]]),['Market cap',sol(price(S)*(SUPPLY-S.burned))],['Thinking paid for',S.asleep?`Out. ${S.asleep} of ${S.folk.length} asleep`:plural(days,'day'),days<25||S.asleep]].map(r=>`<div><dt>${r[0]}</dt><dd${r[2]?' class="low"':''}>${r[1]}</dd></div>`).join(''));
   html('laws',LAWS.map(L=>{const f=S.laws[L.id],r=f?null:L.test(S);return`<li><p>${L.truth}${f?`<span>Found, day ${f.day}</span>`:''}</p>${f?`<p class="f">${esc(f.text)}</p>`:`<div class="bar"><i style="width:${Math.round(r.f*100)}%"></i></div><p class="n">${r.note}</p>`}</li>`}).join(''));
   const c={faith:0,record:0,doubt:0};S.folk.forEach(b=>c[b.lean]++);
   html('lean',Object.keys(c).filter(k=>c[k]).map(k=>`<div style="flex-grow:${c[k]};background:${COL[k]}">${LEAN[k]} ${c[k]}</div>`).join(''));
@@ -1473,10 +1532,10 @@ function panels(){
   html('chips',here.map(b=>`<button data-b="${b.id}" aria-pressed="${b.id===sel}"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#9cc562" stroke-width="1.6" fill="none"/><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#9cc562"/><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="${CLOAK[b.role]}"/><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="${face(b)[0]}"/><circle cx="9.800" cy="13" r="1" fill="${face(b)[1]}"/><circle cx="13.400" cy="13" r="1" fill="${face(b)[1]}"/></svg>${b.name}</button>`).join(''));
   if(a&&!document.activeElement?.dataset?.b)$('chips').querySelector(`[data-b="${a}"]`)?.focus({preventScroll:true});
   if(S.minds){
-    html('deeds',S.deeds.slice(-7).reverse().map(q=>`<li>${byId(S,q.id)?`<button data-b="${q.id}">${esc(q.text)}</button>`:`<p>${esc(q.text)}</p>`}<span>${q.d===S.t?'Today':'Day '+q.d}${q.src==='claude'?', decided by Claude':''}${q.why?'. '+esc(q.why):''}</span></li>`).join(''));
+    html('deeds',S.deeds.slice(-7).reverse().map(q=>`<li>${byId(S,q.id)?`<button data-b="${q.id}">${esc(pub(q.text))}</button>`:`<p>${esc(pub(q.text))}</p>`}<span>${q.d===S.t?'Today':'Day '+q.d}${q.src==='claude'?', decided by Claude':''}${q.why?'. '+esc(pub(q.why)):''}</span></li>`).join(''));
     const p=S.plea;$('plea').hidden=!p||S.over;
-    if(p){const left=Math.max(20,(p.till-S.t-acc)*(pace||120)),n=Math.max(1,p.till-S.t),t=pace?`the next ${span_(left)}`:`the next ${plural(n,'day')}`;set($('pleat'),p.want==='warm'?`${p.name} lit a fire. They are asking you for warmth.`:`${p.name} lit a fire. They are asking you to stop the shaking.`);set($('pleas'),p.want==='warm'?`Buy in ${t} to answer them.`:`Make no big sell for ${t} to answer them.`)}
-    const h=S.heard+S.unheard;set($('asked'),h?`They have asked you for something ${h===1?'once':h===2?'twice':h+' times'}. You answered ${S.heard===0?'none of them':S.heard===h?(h===1?'it':'every time'):S.heard===1?'once':S.heard===2?'twice':S.heard+' times'}.`:'When a village wants something from you, it lights a fire.');
+    if(p){const left=Math.max(20,(p.till-S.t-acc)*(pace||120)),n=Math.max(1,p.till-S.t),t=pace?`the next ${span_(left)}`:`the next ${plural(n,'day')}`;set($('pleat'),SHARED?`${p.name} lit a fire. They are asking ${p.want==='warm'?'for warmth':'for the shaking to stop'}.`:p.want==='warm'?`${p.name} lit a fire. They are asking you for warmth.`:`${p.name} lit a fire. They are asking you to stop the shaking.`);set($('pleas'),SHARED?(p.want==='warm'?`If SOL climbs hard enough in ${t}, they will believe somebody heard.`:`If SOL holds still for ${t}, they will believe somebody heard.`):p.want==='warm'?`Buy in ${t} to answer them.`:`Make no big sell for ${t} to answer them.`)}
+    const h=S.heard+S.unheard;set($('asked'),SHARED?(h?`They have asked for something ${h===1?'once':h===2?'twice':h+' times'}. It came ${S.heard===0?'none of those times':S.heard===h?'every time':S.heard===1?'once':S.heard===2?'twice':S.heard+' times'}.`:'When a village wants something, it lights a fire.'):h?`They have asked you for something ${h===1?'once':h===2?'twice':h+' times'}. You answered ${S.heard===0?'none of them':S.heard===h?(h===1?'it':'every time'):S.heard===1?'once':S.heard===2?'twice':S.heard+' times'}.`:'When a village wants something from you, it lights a fire.');
   }
   if(sel){const b=S.folk.find(o=>o.id===sel);if(b)about(b);else{sel=null;card(null)}}
   if(S.over&&$('end').hidden){$('end').hidden=false;$('endh').textContent=S.over.why==='dark'?`The thinking stopped on day ${S.over.day}`:`The last of them died on day ${S.over.day}`;const k=Object.keys(S.laws).length;$('endp').textContent=`They had worked out ${k} of ${LAWS.length} things about their world.${S.laws.inside?' They knew what it was.':' They never learned what it was.'}`;const e=S.log[S.log.length-1];$('endq').textContent=e?`Last page, by ${e.who}: ${e.text}`:''}
@@ -1486,9 +1545,6 @@ function panels(){
   if(toSave&&Date.now()-savedAt>9000){toSave=false;save()}
 }
 function card(h,p,q,rows){const c=$('card');if(!h){c.hidden=true;return}c.hidden=false;html('cm',(rows||[]).map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join(''));$('cm').hidden=!rows;set($('ch'),h);set($('cp'),p||'');set($('cq'),q||'');$('cq').hidden=!q}
-const BELIEF={faith:'Somebody out there is listening',record:'Only what can be measured twice',doubt:'Nobody is out there'};
-const words_=m=>[m.bold>.66?'bold':m.bold<.34?'cautious':'',m.kind>.66?'kind':m.kind<.34?'hard to like':'',m.odd>.66?'curious':m.odd<.34?'set in old ways':''].filter(Boolean);
-const mood=m=>m.grief>.4?'Grieving':m.fear>.42?'Frightened':m.hope>.72?'Hopeful':'';
 function about(b){
   const e=[...S.log].reverse().find(q=>q.who===b.name),kid=S.t-b.born<40,v=villageOf(S,b),m=b.m,age=plural(S.t-b.born,'day');
   if(kid||!m)return card(b.name,`A child in ${v.name}, ${age} old${b.of?`, child of ${b.of}`:''}. Too young to have an opinion about the sky.`,e?.text);
@@ -1500,16 +1556,14 @@ function look(q){
   sel=null;
   if(q.k==='folk'){sel=q.b.id;town=q.b.home;about(q.b)}
   else if(q.k==='grave'){const o=q.q;card(o.name,o.age?`Buried in ${o.at} on day ${o.day}, aged ${o.age} days. Died of ${o.why}.`:`Buried on day ${o.day}.`)}
-  else if(q.k==='crack'){const h=S.hist[q.t-west()],p=S.hist[q.t-west()-1];card('A crack in the land',`Day ${q.t}. A big sell pushed the price down ${p?Math.round((1-h.p/p.p)*100):Math.round(h.q*100)}% in one day.`)}
+  else if(q.k==='crack'){const h=S.hist[q.t-west()],p=S.hist[q.t-west()-1];card('A crack in the land',`Day ${q.t}. ${SHARED?'A drop in SOL':'A big sell'} pushed the price down ${p?Math.round((1-h.p/p.p)*100):Math.round(h.q*100)}% in one day.`)}
   else if(q.k==='build'){const o=q.q,n=o.kind==='hut'&&o.note?'A grain store':{shrine:'A shrine',tower:"A measuring tower",stall:'The first stall',hut:'A hut',fire:'A signal fire'}[o.kind];card(n,o.kind==='fire'||o.note&&o.kind==='hut'?`Day ${o.day}. ${o.note}`:o.kind==='shrine'?`Day ${o.day}. ${o.note||'Raised after an earthquake.'}`:o.kind==='hut'?`Built on day ${o.day}.`:`Built on day ${o.day}, when they worked something out.`,o.kind==='shrine'||o.kind==='hut'||o.kind==='fire'?'':o.note)}
   else{const v=q.v,n=livesIn(S,v).length;town=v.id;card(v.name,`Founded on day ${v.day}. ${n?`${plural(n,'person').replace('persons','people')} now, ${v.peak} at its biggest.`:`Empty since day ${v.empty}. ${v.peak} people lived here once.`}`)}
   panelDue=true;
 }
 
 /* ---------- real minds ---------- */
-const PLACE='New land forms every day at the eastern edge of the world, and its height is different each day. Land in the west is old and does not change. Two moons hang in the sky and their sizes change. There are stars. Mountains sometimes appear overnight behind the land. Some days are warm, some are cold, and sometimes the ground breaks. Nobody knows why any of this happens.';
 const SEEN={quake:'The ground broke and the new land fell sharply.',quake0:'The ground broke and the new land fell sharply, but nobody was hurt.',summer:'Sudden great warmth, and the new land rose sharply.',star:'Stars went out and did not return.',rise:'A mountain appeared overnight.',fall:'A mountain that had stood for sixty days fell.',night:'The light has nearly gone and nothing moves.',slide:'The new land has been a little lower every day for twelve days.',famine:'The grain stores are empty.',ambient:'An ordinary day.',aware:'An ordinary day.'};
-const known=blind=>LAWS.filter(l=>S.laws[l.id]&&!(blind&&l.id==='inside')).map(l=>'- '+S.laws[l.id].text).join('\n')||'- Nothing certain yet.';
 async function think(e){
   const t0=Date.now();if(!AI||aiBusy||t0<aiNext)return;
   aiBusy=true;const world=S,older=S.log.filter(l=>l.id<e.id).slice(-5).map(l=>`${l.who}: ${l.text}`).join('\n');
@@ -1517,7 +1571,7 @@ async function think(e){
   const views={faith:'believes something out there is awake and may care about them',record:'trusts only what can be measured and written down',doubt:'distrusts big explanations and prefers practical work'};
   const seen=e.kind==='found'||e.kind==='empty'?e.truth:SEEN[e.kind]||'';
   try{
-    const r=await AI.json(`You are writing one journal entry for a small being in an imaginary world.\n\nThe world as its people know it: ${PLACE}\n\nThe writer: ${e.who}, a ${e.role} in the village of ${e.at}, who ${views[e.lean]}.\nToday is day ${e.day}. ${seen}${gone.length?' The dead: '+list(gone)+'.':''}\nPeople alive: ${S.folk.length}, in these villages from west to east: ${live.map(v=>v.name).join(', ')}. Stars left: ${100-lost(S)}.\nWhat the people have worked out so far:\n${known()}\nRecent entries by others, do not echo them:\n${older}\n\nWrite one or two sentences, at most 32 words, in the first person. Use plain words and one concrete, particular detail. The writer knows only what is listed here and guesses honestly about the cause. No title and no quotation marks.\n\nReply with JSON: {"text":"..."}`);
+    const r=await AI.json(`You are writing one journal entry for a small being in an imaginary world.\n\nThe world as its people know it: ${PLACE}\n\nThe writer: ${e.who}, a ${e.role} in the village of ${e.at}, who ${views[e.lean]}.\nToday is day ${e.day}. ${seen}${gone.length?' The dead: '+list(gone)+'.':''}\nPeople alive: ${S.folk.length}, in these villages from west to east: ${live.map(v=>v.name).join(', ')}. Stars left: ${100-lost(S)}.\nWhat the people have worked out so far:\n${known(S)}\nRecent entries by others, do not echo them:\n${older}\n\nWrite one or two sentences, at most 32 words, in the first person. Use plain words and one concrete, particular detail. The writer knows only what is listed here and guesses honestly about the cause. No title and no quotation marks.\n\nReply with JSON: {"text":"..."}`);
     const t=r&&typeof r.text==='string'?r.text.trim().slice(0,320):'';
     if(t&&S===world){e.text=t;e.src='claude';dirty=true}
     aiNext=Date.now()+12000;
@@ -1525,19 +1579,13 @@ async function think(e){
   aiBusy=false;
 }
 /* one of them, with their own life in front of them, chooses */
-const CAN={flee:o=>`Leave home and settle in ${o.to.name}, on old ground far from the edge`,edge:o=>`Move to ${o.to.name}, the newest village, on the new land`,join:o=>`Move to ${o.to.name} to live near ${o.who.name}`,store:()=>'Put grain aside in the village store',brace:()=>'Strengthen the houses against the next shaking',watch:()=>'Stand watch at the edge of the world',count:()=>'Measure both moons every night',persuade:o=>`Try to change the mind of ${o.who.name}, who believes: ${BELIEF[o.who.lean].toLowerCase()}`,mourn:o=>`Sit with the grave of ${o.n}`,sing:()=>'Get the village singing again',pray:()=>'Try to be heard by whoever is out there',west:()=>'Walk west and read the old ground',leave:o=>`Lead the whole village away to ${o.to.name}, on old ground. Some may refuse`,plea:()=>'Light a great fire and ask whatever is out there for something'};
-const recalls=(m)=>m.mem.slice(-6).map(q=>`- Day ${q.d}: ${q.k==='lost'?`${q.n} died of ${q.w}`:q.k==='quake'?'the ground shook':q.k==='heard'?'the village lit a fire and asked for something, and it was given':q.k==='unheard'?'the village lit a fire and asked for something, and nothing came':q.k==='hunger'?'there was nothing to eat':q.k==='turned'?`changed their own mind${q.n?' because of '+q.n:''}`:q.k}`).join('\n')||'- Nothing much. A quiet life so far';
 async function ponder(){
   const t0=Date.now();if(!AI||!aiOn||aiBusy||t0<aiNext||S.over||!pace||!S.minds)return;
-  const up=awake(S).filter(b=>b.m&&grown(S,b)),live=S.vill.filter(v=>livesIn(S,v).length);if(!up.length)return;
-  const fresh=b=>!(b.m.want&&b.m.want.src==='claude'&&S.t-b.m.want.d<2),near=up.filter(b=>S.t-villageOf(S,b).t<130&&fresh(b)),boss=near.filter(b=>villageOf(S,b).elder===b.id),hurt=near.filter(b=>b.m.grief>.4||b.m.fear>.4);
-  let b=byId(S,sel);if(!b||!b.m||!grown(S,b)||!fresh(b)){const q=Math.random(),from=q<.35&&boss.length?boss:q<.75&&hurt.length?hurt:near.length?near:up;b=from[Math.floor(Math.random()*from.length)]}
-  const v=villageOf(S,b),el=elderOf(S,v),lead_=el===b&&Math.random()<.75,seen=new Set(),L=(lead_?plans(S,v,live):options(S,b,live)).filter(o=>CAN[o.k]&&!seen.has(o.k)&&seen.add(o.k));if(L.length<2)return;
-  aiBusy=true;const world=S,m=b.m,love=byId(S,m.love),foe=byId(S,m.foe),nat=words_(m),home_=b.home;
+  const c=whose(S,Math.random,sel);if(!c)return;const {b,lead:lead_}=c,qn=question(S,b,lead_);if(!qn)return;
+  aiBusy=true;const world=S,home_=b.home;
   try{
-    const r=await AI.json(`You are deciding what one small being in an imaginary world does next. Decide as they would, not as you would.\n\nThe world as its people know it: ${PLACE}\n\nWho: ${b.name}, a ${b.role}, ${S.t-b.born} days old (few live past 800), in the village of ${v.name}${el===b?', and its elder':el?`, whose elder is ${el.name}`:''}.\nNature: ${nat.join(', ')||'ordinary in most ways'}. Believes: ${BELIEF[b.lean].toLowerCase()}.\nFeeling: ${mood(m).toLowerCase()||'steady'}. ${love?`Loves ${love.name}${love.home!==b.home?', who lives in '+villageOf(S,love).name:''}. `:''}${foe?`Not speaking to ${foe.name}. `:''}\nWas last trying to: ${wish(S,b).replace(/^./,c=>c.toLowerCase())||'nothing in particular'}.\nRemembers:\n${recalls(m)}\nToday is day ${S.t}. ${v.name} has ${crowd_(livesIn(S,v).length)}${v.store>=1?' and a full grain store':S.food<30?' and very little grain':''}. ${S.t-S.lastQuake<20?`The ground last shook ${S.t-S.lastQuake} days ago.`:''}\nWhat the people have worked out:\n${known(true)}\n\nWhat they could do now:\n${L.map(o=>`- ${o.k}: ${CAN[o.k](o)}`).join('\n')}\n\nChoose exactly one. Let their nature and memories decide it, even if it is not wise. "because" is the real reason, third person, at most 14 words. "say" is what they write in their journal about it: first person, at most 30 words, plain words, one concrete detail.\n\nReply with JSON: {"choice":"${L[0].k}","because":"...","say":"..."}`);
-    const o=r&&L.find(q=>q.k===r.choice),tx=(t,n)=>typeof t==='string'?t.trim().replace(/^["\u201c]|["\u201d]$/g,'').slice(0,n):'';
-    if(o&&S===world&&S.folk.includes(b)&&b.home===home_&&!S.over){const x={why:tx(r.because,130),say:tx(r.say,300),src:'claude'};if(lead_&&v.elder===b.id)lead(S,v,o,x);else if(!lead_)take(S,b,o,x);dirty=panelDue=true;minds()}
+    const a=settle(S,b,lead_,qn.L,await AI.json(qn.prompt));
+    if(a&&S===world&&b.home===home_&&!S.over&&decree(S,a)){dirty=panelDue=true;minds()}
     aiNext=Date.now()+14000;
   }catch(err){aiFail(err)}
   aiBusy=false;
@@ -1549,6 +1597,7 @@ function aiFail(err){
 }
 function minds(note){
   $('wake').hidden=!AI;$('wake').textContent=aiOn?'Go back to their own minds':'Give them real AI minds';$('wake').setAttribute('aria-pressed',aiOn);
+  if(SHARED){$('wake').hidden=true;$('mlead').textContent='Claude thinks for some of them every day. The rest go by their own nature.';$('mnote').textContent='Their biggest choices, and the words that go with them, are marked when Claude made them. Claude is told only what the person knows, and never that this is a coin.';return}
   $('mlead').textContent=aiOn?'Claude is living their lives now. Tap somebody and they will be next to decide.':'You cannot speak to them. You can only wonder what they would say.';
   $('mnote').textContent=note||(AI?(aiOn?'About every 15 seconds Claude becomes one of them, reads their memories and decides what they do next. This uses your Claude limits. Claude already knows what markets are, so if it guesses what the world is, that is not proof of discovery.':'They already decide for themselves, from their nature, memories and fears. With real AI minds, Claude does the deciding. That uses your own Claude limits.'):'Everyone here decides for themselves, from their nature, their memories, what they fear and who they love. Their sentences were written in advance. Their choices were not.');
 }
@@ -1560,7 +1609,7 @@ async function ask(){
   b.disabled=true;b.textContent='They are talking it over';
   const base=S.hist[0].p,row=S.hist.slice(-45).map(h=>{const x=Math.sqrt(S.k*h.p),y=Math.sqrt(S.k/h.p);return`${h.t} | ${(100*h.p/base).toFixed(1)} | ${h.w.toFixed(0)} | ${x.toFixed(1)} | ${(y/5000).toFixed(1)}${h.q?' | ground broke':''}`}).join('\n');
   try{
-    const r=await AI.json(`You are the shared mind of ${S.folk.length} small beings in an imaginary world. Reason only from their observations.\n\n${PLACE}\n\nObservations, one line per day: day | height of new land | warmth | size of first moon | size of second moon | notes\n${row}\n\nStars that have gone out: ${lost(S)} of 100. Mountains standing now: ${S.locks.length}. Mountains that have fallen: ${S.falls.length}${S.falls.length?', each after sixty days':''}.\nWhat they have worked out so far:\n${known(true)}\n\nThey meet to answer one question: what is this world, really? Commit to the single best explanation the observations support, even if it is strange. Speak as "we", in plain words, two or three sentences, at most 60 words.\n\nReply with JSON: {"answer":"..."}`);
+    const r=await AI.json(`You are the shared mind of ${S.folk.length} small beings in an imaginary world. Reason only from their observations.\n\n${PLACE}\n\nObservations, one line per day: day | height of new land | warmth | size of first moon | size of second moon | notes\n${row}\n\nStars that have gone out: ${lost(S)} of 100. Mountains standing now: ${S.locks.length}. Mountains that have fallen: ${S.falls.length}${S.falls.length?', each after sixty days':''}.\nWhat they have worked out so far:\n${known(S,true)}\n\nThey meet to answer one question: what is this world, really? Commit to the single best explanation the observations support, even if it is strange. Speak as "we", in plain words, two or three sentences, at most 60 words.\n\nReply with JSON: {"answer":"..."}`);
     const t=r&&typeof r.answer==='string'?r.answer.trim().slice(0,600):'';if(!t)throw{code:'empty'};
     out(t,'Checking how close that is.');
     let v='';
@@ -1570,10 +1619,40 @@ async function ask(){
   b.disabled=false;b.textContent='Ask again';
 }
 
+/* ---------- the shared world ---------- */
+const HOUR_=36e5,STORY=window.__story||'https://raw.githubusercontent.com/obashhh/underchart/story/now.json';let story=null,askedAt=0;
+/* in the shared world nobody is "you": the real market is */
+const pub=t=>!SHARED?t:t.replace(/^You bought with [^.]*\.\d+ SOL\./,'SOL climbed.').replace(/^You sold for [^.]*\.\d+ SOL\./,'SOL fell.').replace(/^You (bought|sold)[^.]*\./,(m,k)=>k==='sold'?'SOL fell.':'SOL climbed.')
+  .replace('is asking you for warmth. A buy would answer them.','is asking for warmth. They will think somebody heard if SOL climbs hard enough.').replace('is asking you for three days without a big sell.','is asking for three quiet days.')
+  .replace('They asked for warmth. You bought.','They asked for warmth, and SOL climbed.').replace('They asked for warmth. You sold.','They asked for warmth, and SOL fell.').replace('They asked for stillness. You sold.','They asked for stillness, and SOL fell.')
+  .replace('You left the ground alone for three days.','Three quiet days went by.').replace('Three days went by and you did not buy.','Three days went by and nothing came.')
+  .replace(/asked you for warmth, and you did$/,'asked for warmth, and it came').replace(/asked you for warmth, and you didn\u2019t$/,'asked for warmth, and nothing came').replace(/asked you to stop the shaking, and you did$/,'asked for the shaking to stop, and it did').replace(/asked you to stop the shaking, and you didn\u2019t$/,'asked for the shaking to stop, and it didn\u2019t')
+  .replace('changed their mind about you.','changed their mind about whoever is out there.').replace('of their own thinking money to move your chart','of their own thinking money to move the chart').replace('Your trading fee paid','Trading fees paid').replace('The fees ran out. Trade, or they stop thinking.','The fees that pay for their thinking ran out.');
+async function fetchStory(){askedAt=Date.now();try{const r=await fetch(STORY+'?h='+Math.floor(Date.now()/9e5));if(!r.ok)return null;const j=await r.json();return j&&j.v===1&&j.base&&Array.isArray(j.days)&&Array.isArray(j.base.folk)?j:null}catch(e){return null}}
+const dayNo=()=>S.t-story.base0;
+function follow(){
+  if(!story||S.over)return;const T=(Date.now()-story.start)/HOUR_,i=Math.floor(T);let n=dayNo(),guard_=0;
+  while(n<i&&n<story.days.length&&guard_++<4){playDay(S,story.days[n]);n=dayNo();panelDue=dirty=true}
+  if(n>=story.days.length){acc=.999;if(Date.now()-askedAt>6e4)refresh();$('sharedl').textContent='The next page is late. They are waiting, and so are we.';return}
+  if(n===i){acc=T-i;while(S.q<24&&acc>=(S.q+1)/25&&!S.over){step(S,story.days[n]);panelDue=true}}
+  if(story.said!==n){story.said=n;const q=story.sol&&story.sol[n];$('sharedl').textContent=q?`Yesterday at this hour SOL was $${q[0].toFixed(2)}, ${q[1]<0?'down':'up'} ${Math.abs(q[1]).toFixed(1)}% in the hour. That is moving their ground now.`:'SOL has no news for them this hour. The ground is quiet.'}
+  if(Date.now()-askedAt>12e5)refresh();
+}
+async function refresh(){const j=await fetchStory();if(!j||!story)return;j.base0=j.base.t;if(S.t<j.base0||S.t>j.base0+j.days.length){location.reload();return}story=j}
+async function openStory(){
+  const j=await fetchStory();if(!j){$('sharedl').textContent='The shared world is not running right now. You can still play a world of your own.';$('stage').hidden=true;$('voice').hidden=$('mapbar').hidden=$('book').hidden=$('folk').hidden=$('deck').hidden=true;return null}
+  story=j;story.base0=j.base.t;const s=j.base,n=Math.min(j.days.length,Math.max(0,Math.floor((Date.now()-j.start)/HOUR_)));for(let i=0;i<n;i++)playDay(s,j.days[i]);s.fx=[];return s;
+}
+function lastVisit(){
+  const was=+kept('underchart-shared-day')||0,d=S.t-was;keep('underchart-shared-day',S.t);if(!was||d<2)return;
+  const rank={leave:9,plea:7,heard:8,unheard:8,elder:4,turn:4,foe:4,flee:3},seen=new Set(),top=S.deeds.filter(q=>q.d>=was&&rank[q.k]).sort((a,b)=>rank[b.k]-rank[a.k]||b.d-a.d).filter(q=>!seen.has(q.k)&&seen.add(q.k)).slice(0,4).sort((a,b)=>a.d-b.d);if(!top.length)return;
+  $('goneh').textContent=`${plural(d,'day')} went by for them since you last looked.`;$('gonel').innerHTML=top.map(q=>`<li><b>Day ${q.d}</b> ${esc(pub(q.text))}. ${esc(/^No reason/.test(q.why)?'':pub(q.why))}</li>`).join('');$('gone').hidden=false;
+}
+
 /* ---------- running ---------- */
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let toSave=false,savedAt=0;
-function save(){if(!S||COIN)return;savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,fx:[],at:savedAt,acc}))}catch(e){}}
+function save(){if(!S||SHARED||COIN)return;savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,fx:[],at:savedAt,acc}))}catch(e){}}
 const good=d=>d&&(d.v===1||d.v===2)&&Array.isArray(d.hist)&&d.hist.length&&Array.isArray(d.folk)&&d.x>0&&!d.over;
 function start(world){S=upgrade(world);S.fx=[];vp=Math.log(price(S));vis={};parts=[];flares=[];ghosts=[];rises={};S.locks.forEach(l=>rises[l.id]=1);sel=null;town=null;shown=12;acc=0;C={};dirty=true;cam.follow=true;cam.snap=true;cam.to=null;cam.zt=cam.z=COIN?(W<620?15:25):W<620?12:16;card(null);$('theory').hidden=true;$('ask').textContent='Ask';camera(16);const r=range();lo=r[0];hi=r[1];crowdBtn();first();panels()}
 function range(){const [a,b]=viewDays(),h0=west(),h=S.hist;let l=1e9,q=-1e9;for(let i=Math.max(0,Math.floor(a-h0));i<Math.min(h.length,b-h0+1);i++){const v=Math.log(h[i].p);if(v<l)l=v;if(v>q)q=v}if(b>=S.t||l>q){l=Math.min(l,vp);q=Math.max(q,vp)}const need=.5-(q-l);if(need>0){l-=need/2;q+=need/2}return[l,q]}
@@ -1582,7 +1661,8 @@ function first(){const o=$('first');if(KEY===OLD){o.hidden=false;o.textContent='
 function frame(now){
   const dt=Math.min(250,now-last);last=now;if(COIN&&eye.off){requestAnimationFrame(frame);return}
   if(!lite&&dt<200){lag+=(dt-lag)*.05;slow=lag>30?slow+dt:0;if(slow>2500){lite=true;fit()}}
-  if(pace&&!S.over){
+  if(SHARED)follow();
+  else if(pace&&!S.over){
     acc+=dt/1000/pace;
     while(S.h<3&&acc>=(S.h+1)/4){hour(S);panelDue=true}
     while(S.minds&&S.q<24&&acc>=(S.q+1)/25&&!S.over){moment(S);panelDue=true}
@@ -1634,10 +1714,10 @@ document.addEventListener('visibilitychange',()=>{if(ac&&snd&&snd.on)document.hi
 function placeWipe(){const w=$('wipe');w.style.left=wipe*100+'%';w.setAttribute('aria-valuenow',Math.round(wipe*100));w.querySelector('.l').style.visibility=W*wipe<150?'hidden':'';w.querySelector('.r').style.visibility=W*(1-wipe)<150?'hidden':''}
 const stageRO=new ResizeObserver(fit);
 const clock=()=>{const d=new Date();return((d.getHours()-6+d.getMinutes()/60)/24+1)%1};     // their morning is six o'clock
-function sync(){if(pace!==REAL||!S)return;acc=clock();S.q=Math.min(S.q??0,Math.floor(acc*25));S.h=Math.min(S.h,Math.floor(acc*4))}
+function sync(){if(SHARED||pace!==REAL||!S)return;acc=clock();S.q=Math.min(S.q??0,Math.floor(acc*25));S.h=Math.min(S.h,Math.floor(acc*4))}
 const span_=s=>s<90?'a minute':s<5400?`${Math.round(s/60)} minutes`:s<172800?`${Math.round(s/3600)} hours`:`${Math.round(s/86400)} days`;
 function comeBack(ms,from){
-  if(COIN||!S||!S.minds||S.over||!pace||ms<12e5)return;
+  if(SHARED||COIN||!S||!S.minds||S.over||!pace||ms<12e5)return;
   const days=pace===REAL?Math.min(60,Math.floor((from||0)+ms/864e5)):Math.min(30,Math.floor(ms/36e5));if(days<1)return;
   const o=liveOn(S,days);vp=Math.log(price(S));acc=0;sync();cam.snap=true;dirty=panelDue=true;
   const born=o.born?`${o.born} ${o.born===1?'was':'were'} born`:'',dead=o.died.length?`${list(o.died)} died`:'';
@@ -1682,6 +1762,10 @@ $('wake').onclick=()=>{aiOn=!aiOn;aiNext=0;minds();if(aiOn)ponder()};
  cv.onkeydown=e=>{const s=span()*.12;if(e.key==='ArrowLeft'){cam.follow=false;cam.to=(cam.to??cam.c)-s}else if(e.key==='ArrowRight'){cam.follow=false;cam.to=(cam.to??cam.c)+s}else if(e.key==='+'||e.key==='=')zoom(1.25);else if(e.key==='-')zoom(.8);else if(e.key==='End')home();else return;e.preventDefault()}}
 {let on=false;const go=e=>{const r=mc.getBoundingClientRect(),t=west()+(e.clientX-r.left-10)/(MW-20)*(now_()-west());fly(clamp(t,west(),now_()));};
  mc.onpointerdown=e=>{on=true;mc.setPointerCapture(e.pointerId);go(e)};mc.onpointermove=e=>on&&go(e);mc.onpointerup=mc.onpointercancel=()=>on=false}
+async function bootShared(){
+  const w=await openStory();if(!w)return;pace=3600;S=w;if(innerWidth<620&&!COIN)wipe=.2;vp=Math.log(price(S));fit();start(S);acc=0;stageRO.observe($('stage'));minds();lastVisit();$('pnote').textContent='A day for them is an hour for you, and everybody sees the same one.';
+  last=performance.now();requestAnimationFrame(frame);
+}
 if(COIN){
   cv.setAttribute('aria-label','A price chart with a coin on it. Use the left and right arrow keys to slide the coin and see the people underneath.');
   const go=e=>{if(e.type==='pointermove'&&e.pointerType==='mouse'&&!e.movementX&&!e.movementY)return;eye.tx=e.clientX},near_=(x,y)=>{let b=null,bd=34;for(const q of hits){if(q.k!=='folk')continue;const l=Math.hypot(q.x-x,q.y-y);if(l<bd){bd=l;b=q.b}}return b};
@@ -1704,7 +1788,7 @@ function boot(d){
   window.claude?.use?.('sample').then(s=>{AI=s;minds()}).catch(()=>{});
 }
 try{window.claude?.hot?.snapshot?.(()=>({S:{...S,fx:[]},k:KEY}))}catch(e){}
-if(window.claude?.hot?.ready){window.claude.hot.ready(boot);setTimeout(()=>boot({}),1200)}else boot(window.claude?.hot?.data);
+if(SHARED)bootShared();else if(window.claude?.hot?.ready){window.claude.hot.ready(boot);setTimeout(()=>boot({}),1200)}else boot(window.claude?.hot?.data);
 window.__world=()=>S;window.__eye=eye;window.__look=(x)=>{eye.tx=x};window.__X=X;window.__cam=cam;window.__sound=makeSound;window.__lite=()=>lite;
 }
 </script>

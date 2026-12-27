@@ -70,6 +70,8 @@ h1{font-size:clamp(39px,6.1vw,96px);flex:1 0 100%}
 .heads{margin-bottom:clamp(28px,4vw,56px)}
 
 #voice.ask{background:#ff8468;color:var(--ink)}#voice.ask #by{color:var(--ink);font-weight:600}
+#live{background:#b5dbe6;color:var(--ink);padding:clamp(40px,5vw,72px) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px clamp(32px,6vw,96px);align-items:center}
+#live[hidden]{display:none}#live h2{font-size:clamp(30px,3.4vw,48px)}#live p{margin-top:12px;max-width:50ch}#live q{font-size:clamp(22px,2vw,29px);line-height:1.24;font-weight:500}#live .play{margin-top:18px}
 #minds{background:#ffdca3;color:var(--ink);padding:clamp(64px,8vw,110px) var(--pad)}
 #minds .lead{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:end;justify-content:space-between}
 #minds .lead p{max-width:52ch}
@@ -123,7 +125,7 @@ footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
   .row>:last-child{padding:14px var(--pad) 46px;margin-top:-62px}
   .row>:last-child h3{max-width:calc(100% - 214px)}
   .row q{margin-top:34px;max-width:none}
-  #notes,#ask dl{grid-template-columns:1fr}
+  #notes,#ask dl,#live{grid-template-columns:1fr}
   #three{grid-template-columns:1fr;gap:34px}#three li,#three li:first-child{padding:0 0 0 18px;border-left:2px solid #0a1f20}
   #island .map{overflow:hidden}#island img{width:170%;margin-left:-35%}
 }
@@ -145,6 +147,7 @@ footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
   </div>
 </div>
 
+<section id="live" hidden><div><h2>One world we all share</h2><p>Besides your own, there’s one world that everybody watches together. Claude thinks for its people every day, and the real price of SOL moves their ground. <span id="liven"></span></p></div><div><q id="lives"></q><p id="livew"></p><a class="play" href="world/">Watch it</a></div></section>
 <main>
 <section id="seam" aria-label="What you do, and what they feel">
   <div class="row heads"><h2>What you do</h2><span></span><h2>What they feel</h2></div>
@@ -207,6 +210,9 @@ addEventListener('message',e=>{
   }else if(d.uc==='spent'){hold=Date.now()+9000;$('said').textContent=d.kind==='buy'?'You have spent all your play money here.':'You have sold everything you had here.';$('by').textContent='Press Play for a world of your own.'}
 });
 for(const k of['buy','sell'])$(k).onclick=()=>send({uc:'act',kind:k});
+fetch((window.__live||'https://raw.githubusercontent.com/obashhh/underchart/story/live.json')+'?h='+Math.floor(Date.now()/9e5)).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||j.v!==1||!(j.until>Date.now()))return;$('liven').textContent=`It’s day ${j.day.toLocaleString('en-US')} there, and ${j.people} people are alive.`;
+  if(j.line){$('lives').textContent=j.line.text;$('livew').textContent=j.line.who}$('live').hidden=false}).catch(()=>{});
 if('IntersectionObserver'in window)new IntersectionObserver(([x])=>send({uc:'off',v:!x.isIntersecting})).observe(f);
 })();
 </script>
