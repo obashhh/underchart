@@ -3,7 +3,7 @@
 One world that every visitor watches at the same moment, at `/world/`.
 
 - Every three hours GitHub runs `story.mjs`. It writes the story up to 23 hours ahead, so a late run is never noticed.
-- **The ground** moves with the real hourly price of SOL, one day behind and magnified eight times.
+- **The ground** moves with the real hourly price of SOL, one day behind and magnified until it swings like a memecoin: a 0.7% hour for SOL is about 25% for them.
 - **Claude decides** what about nine people do in each of their days. Everyone else goes by the rules in the game.
 - The result is saved on the `story` branch. Browsers play it back, one of their days per hour.
 

@@ -21,16 +21,9 @@
 @font-face{font-family:"Alegreya";src:url(../fonts/alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Alegreya";src:url(../fonts/alegreya-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
 h1 a{color:inherit;text-decoration:none}
-.coin,.coin body{background:#fbfdfc;overflow:hidden;height:100%}.coin body>*:not(#stage){display:none!important}.coin #stage{height:100vh;height:100dvh;background:#fbfdfc;overflow:hidden}.coin #stage>*:not(#cv):not(#grab){display:none!important}.coin #cv{cursor:none;touch-action:pan-y}.coin #cv:focus-visible{outline-offset:-6px;outline-color:#0a1f20}
-#grab{position:absolute;left:-34px;top:-34px;width:68px;height:68px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;transition:opacity .25s;font-family:"Familjen Grotesk",system-ui,sans-serif}
-#grab b{width:44px;height:44px;border-radius:50%;background:#0a1f20;color:#fff;display:grid;place-items:center;grid-area:1/1;transition:transform .15s}
-#grab i{grid-area:1/1;width:44px;height:44px;border-radius:50%;background:#ff8468}
-#grab:not(.used) i{animation:ring 1.9s ease-out infinite}@keyframes ring{from{transform:scale(1);opacity:.75}to{transform:scale(2.1);opacity:0}}
-#grab.on b{transform:scale(1.14)}#grab.on[data-up="1"] b{background:#ffdca3;color:#0a1f20}#grab.on[data-up="-1"] b{background:#ff8468;color:#0a1f20}
-#grab span{position:absolute;right:62px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#0a1f20;color:#fff;font-weight:600;font-size:16px;padding:7px 14px;border-radius:10px;pointer-events:none}
-#grab.used:not(.on) span{opacity:0}#grab em{font-style:normal;font-weight:700;font-size:20px;margin-right:5px}
-@media(max-width:620px){#grab span{right:0;top:-34px;transform:none}}
-@media(prefers-reduced-motion:reduce){#grab i{animation:none!important;opacity:0}}
+.coin,.coin body{background:#fbfdfc;overflow:hidden;height:100%}.coin body>*:not(#stage){display:none!important}.coin #stage{height:100vh;height:100dvh;background:#fbfdfc;overflow:hidden}.coin #stage>*:not(#cv):not(#grab):not(#rungs){display:none!important}.coin #cv{cursor:none;touch-action:pan-y}.coin #cv:focus-visible{outline-offset:-6px;outline-color:#0a1f20}
+.coin #rungs li{padding-block:clamp(2px,.7vh,6px)}.coin #grab b{box-shadow:none}.coin #rungs{top:57%}@media(max-width:620px){.coin #rungs{top:53%}}
+.scene,.scene body{background:#12474c;overflow:hidden;height:100%}.scene body>*:not(#stage){display:none!important}.scene #stage{height:100vh;height:100dvh;overflow:hidden}.scene #stage>*:not(#cv){display:none!important}.scene #cv{cursor:default;touch-action:pan-y;pointer-events:none}
 .island body>*:not(#atlas):not(#stage){display:none!important}.island #stage{position:absolute;left:-9999px;width:800px;height:400px}.island #maptop{display:none}.island,.island body{background:#0e4147;overflow:hidden}.island #atlas{position:fixed;inset:0;width:100%;height:100%}.island #mapbox{overflow-y:hidden;touch-action:pan-x pan-y}
 </style>
 <style>
@@ -82,7 +75,7 @@ header p{flex:1 1 300px;color:var(--soft);line-height:1.35;max-width:62ch}
 #shared p{flex:1 1 320px;line-height:1.35}#shared b{display:block;font-size:18px}
 #shared a{min-height:44px;display:inline-flex;align-items:center;padding:4px 18px;border-radius:10px;background:var(--dark);color:#fff;font-weight:600;text-decoration:none}
 html:not([data-shared]) #shared{display:none}
-[data-shared] :is(#again,#bar,#speeds,#crowd,#tip,#reset,#first,#wake,#rules){display:none!important}
+[data-shared] :is(#again,#bar,#speeds,#crowd,#tip,#reset,#first,#wake,#rules,#toladder){display:none!important}
 </style>
 <section id="shared"><div class="wrap"><p><b>One world, shared by everyone</b><span id="sharedl" aria-live="polite">Finding out what time it is for them.</span></p><a href="../play/">Play your own</a></div></section>
 <div id="gone" role="status" hidden><div class="wrap"><h2 id="goneh"></h2><ul id="gonel"></ul><button id="gonex">Got it</button></div></div>
@@ -126,6 +119,7 @@ html:not([data-shared]) #shared{display:none}
   </div>
   <div id="card" hidden><b id="ch"></b><p id="cp"></p><dl id="cm" hidden></dl><q id="cq"></q><button id="cx" aria-label="Close">×</button></div>
   <div id="nav"><button id="today" hidden>Today</button><button id="openmap">Map</button><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div>
+  <div id="toast" role="status" hidden></div>
   <div id="end" hidden><h2 id="endh"></h2><p id="endp" class="soft"></p><q id="endq"></q><button class="go" id="again">Begin a new world</button></div>
 </section>
 <section id="mapbar"><div id="mc" role="img"><canvas id="mini"></canvas></div></section>
@@ -141,6 +135,29 @@ html:not([data-shared]) #shared{display:none}
 #deeds span{display:block;font-size:15px;color:var(--soft)}
 #asked{color:var(--soft);margin-top:4px}#pnote{color:var(--soft);font-size:15px;align-self:center}
 @media(max-width:620px){#card{max-height:calc(100% - 24px);width:calc(100% - 84px);right:auto;left:12px}#card:has(#cm[hidden]){left:auto;right:12px}#cm{gap:3px}#cm div{grid-template-columns:86px minmax(0,1fr);font-size:14px}}
+#grab{position:absolute;left:-34px;top:-34px;width:68px;height:68px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;z-index:4;transition:opacity .25s;font-family:"Familjen Grotesk",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#grab b{width:44px;height:44px;border-radius:50%;background:#0a1f20;color:#fff;display:grid;place-items:center;grid-area:1/1;transition:transform .15s;box-shadow:0 0 0 2px rgba(238,246,240,.85)}
+#grab b{position:relative;z-index:1}#grab i{grid-area:1/1;width:44px;height:44px;border-radius:50%;background:#ff8468}
+#grab:not(.used) i{animation:ring 1.9s ease-out infinite}@keyframes ring{from{transform:scale(1);opacity:.75}to{transform:scale(2.1);opacity:0}}
+#grab.used i{opacity:0}
+#grab.on b{transform:scale(1.14)}#grab.on[data-up="1"] b{background:#ffdca3;color:#0a1f20}#grab.on[data-up="-1"] b{background:#ff8468;color:#0a1f20}
+#grab span{position:absolute;right:62px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#0a1f20;color:#fff;font-weight:600;font-size:16px;padding:7px 14px;border-radius:10px;pointer-events:none}
+#grab.used:not(.on) span,#grab.on span{opacity:0}
+#rungs{position:absolute;top:50%;transform:translateY(-50%);z-index:4;pointer-events:none;display:grid;gap:3px;justify-items:end;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;font-family:"Familjen Grotesk",system-ui,sans-serif;font-size:15px;line-height:1.2;color:#fff;margin:0;padding:0;list-style:none}
+.pulling #rungs{opacity:1;visibility:visible}
+#rungs li{background:rgba(10,31,32,.78);border-radius:8px;padding:clamp(1px,.55vh,5px) 11px;white-space:nowrap;font-weight:500;transition:transform .16s,background-color .16s}
+#rungs b{display:inline-block;margin-right:8px;font-weight:700;font-variant-numeric:tabular-nums}
+#rungs .now{background:#eef6f0;color:#0a1f20;font-weight:700}#rungs em{font-style:normal}
+#rungs .on{background:#f3e0b9;color:#0a1f20}#rungs .on.sell{background:#f3b9ab}
+#rungs .at{background:#ffdca3;transform:scale(1.13);transform-origin:right center;font-weight:700}#rungs .at.sell{background:#ff8468}
+#nav button{box-shadow:0 0 0 1px rgba(238,246,240,.28)}
+.pulling #nav,.pulling #card,.pulling #toast{visibility:hidden}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;width:min(440px,calc(100% - 24px));background:var(--ink);color:var(--dark);border-radius:14px;padding:11px 18px 13px;line-height:1.35;font-size:16px;animation:drop .4s cubic-bezier(.3,1.4,.5,1)}
+@keyframes drop{from{transform:translate(-50%,130%)}}
+#toast p:first-child{font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin-bottom:2px}#toast .n{font-size:15px;color:#3c5957;margin-top:3px}
+#toast.buy{background:var(--sun);bottom:auto;top:12px;animation-name:sink}@keyframes sink{from{transform:translate(-50%,-130%)}}#toast.sell{background:var(--coral)}#toast.sell .n,#toast.buy .n{color:var(--dark)}
+@media(max-width:620px){#rungs{font-size:14px}#rungs li{padding:2px 9px}#nav{flex-direction:row!important}#toast{font-size:15px;padding:9px 14px 10px;bottom:auto;top:12px;animation-name:sink}#toast p:first-child{font-size:18px}#toast .n{display:none}#grab span{right:50px;font-size:15px;padding:5px 11px}}
+@media(prefers-reduced-motion:reduce){#grab i,#toast{animation:none!important}#grab i{opacity:0}}
 </style>
 <section id="plea" hidden aria-live="polite"><div class="wrap"><p><span id="pleat"></span><span id="pleas"></span></p><button id="pleago">See the fire</button></div></section>
 <section id="voice" aria-live="polite"><div class="wrap"><p id="vtext"></p><p id="vwho"></p></div></section>
@@ -169,9 +186,9 @@ html:not([data-shared]) #shared{display:none}
 #stats dt{font-size:14px;color:var(--soft)}#stats dd{margin:0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 dl{margin:0}
 .low{color:var(--coral)}
-#crowd,#sound{min-height:44px;padding:4px 12px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line);font-weight:500}
+#crowd,#sound,#toladder{min-height:44px;padding:4px 12px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line);font-weight:500}
 @media(max-width:1000px){#bar .wrap{flex-direction:column;align-items:stretch;gap:7px;padding-block:7px 8px}#sizes button{flex:1;min-height:44px}}
-@media(max-width:760px){#acts{gap:6px}#acts button{min-height:50px;padding:5px 4px 6px;text-align:center}#acts b{display:block;margin:0;font-size:17px}#acts span,#acts em{display:none}#acts i{display:block;font-size:14px}.seg button{padding-inline:12px}}
+@media(max-width:760px){#sizes button{padding-inline:2px}#acts{gap:6px}#acts button{min-height:50px;padding:5px 4px 6px;text-align:center}#acts b{display:block;margin:0;font-size:17px}#acts span,#acts em{display:none}#acts i{display:block;font-size:14px}.seg button{padding-inline:12px}}
 @media(max-width:620px){#stage{height:clamp(270px,46vh,560px)}header p{display:none}header .wrap{padding-block:10px}#nav{flex-direction:column;align-items:flex-end}}
 #atlas{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;background:#0e4147;color:var(--ink);overflow:hidden}
 #atlas::backdrop{background:#0a1f20}
@@ -200,6 +217,7 @@ dl{margin:0}
     <div class="seg" id="speeds" role="group" aria-label="Speed"></div>
     <button id="crowd" aria-pressed="true"></button>
     <button id="sound" aria-pressed="false">Sound: off</button>
+    <button id="toladder">What each trade does</button>
     <p id="pnote"></p>
   </div>
 </div></section>
@@ -289,25 +307,40 @@ dl{margin:0}
   <p id="chipsh"></p>
   <div id="chips"></div>
 </div></section>
+<style>
+#ladder{background:var(--ink);color:var(--dark)}
+#ladder .wrap{padding-block:36px 40px}#found{margin-top:6px;max-width:70ch}
+#groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:30px 34px;margin-top:22px}
+#groups details{grid-column:span 2}#groups .buy,#groups .sell{grid-column:span 3}
+#groups summary{cursor:pointer;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:7px 0 9px;border-bottom:3px solid var(--dark);line-height:1.25;list-style:none}#groups summary::-webkit-details-marker{display:none}
+#groups summary b{font-size:22px;letter-spacing:-.01em}#groups summary span{font-size:15px;color:#3c5957}
+#groups ol{list-style:none;padding:0;margin:0}
+#groups li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid #c5d5cf;line-height:1.35}
+#groups li>b{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#groups li p:first-child{font-weight:600}#groups li p+p{font-size:16px;color:#33504e}
+#groups i{font-style:normal;font-weight:600;font-size:14px;background:var(--dark);color:#fff;border-radius:99px;padding:1px 9px;margin-left:8px;white-space:nowrap}#groups i:empty{display:none}
+@media(max-width:820px){#groups{grid-template-columns:minmax(0,1fr);gap:8px}#groups details,#groups .buy,#groups .sell{grid-column:auto}#groups summary{border-width:2px;padding-block:11px;flex-wrap:nowrap}#groups summary b{white-space:nowrap}#groups summary::after{content:"+";margin-left:auto;font-size:26px;line-height:.8;font-weight:500}#groups [open] summary::after{content:"\2212"}}
+</style>
+<section id="ladder"><div class="wrap">
+  <h2>What each trade does to them</h2>
+  <p id="found"></p>
+  <div id="groups"></div>
+</div></section>
 <section id="rules"><div class="wrap">
-  <h2>What your trades become</h2>
+  <h2>How else the coin reaches them</h2>
   <ul id="map">
-    <li><b>Buy</b><span>Warmth, and the land climbs</span></li>
-    <li><b>Sell a little</b><span>A cold day</span></li>
-    <li><b>Sell a lot</b><span>An earthquake</span></li>
-    <li><b>Burn 10,000</b><span>One star goes out for good</span></li>
-    <li><b>Lock for 60 days</b><span>A mountain, until it falls</span></li>
-    <li><b>A village lights a fire</b><span>They want something from you</span></li>
-    <li><b>Nobody trades</b><span>Night, then silence</span></li>
-    <li><b>The two sides of the pool</b><span>Two moons in the sky</span></li>
     <li><b>Price history</b><span>All the land there is</span></li>
+    <li><b>The two sides of the pool</b><span>Two moons in the sky</span></li>
     <li><b>The 1% trading fee</b><span>Pays for their thinking</span></li>
+    <li><b>Nobody trades at all</b><span>Night, then silence</span></li>
+    <li><b>A village lights a fire</b><span>They want something from you</span></li>
+    <li><b>Other traders</b><span>Ordinary weather</span></li>
   </ul>
-  <p class="soft">Play money only: nothing here touches a blockchain. The first 1,000 days were played by a script. Since then nobody is told what to do: each person chooses from their own nature, memories, fears and the people they love, and villages choose their elders. One trade can move at most 15% of the pool. Quakes hit hardest near the newest land, and a second one soon after the first does less harm. A law is marked as found only when a test on what the beings measured passes; their wording for it is written in advance.</p>
+  <p class="soft">Play money only: nothing here touches a blockchain. The first 1,000 days were played by a script. Since then nobody is told what to do: each person chooses from their own nature, memories, fears and the people they love, and villages choose their elders. The pool is small, the way a memecoin’s is, so one trade can take the price up more than ten times or down more than 90%. Quakes hit hardest near the newest land, and a second one soon after the first does less harm. A law is marked as found only when a test on what the beings measured passes; their wording for it is written in advance.</p>
   <button id="reset">Start a new world</button> <button id="first" hidden></button>
 </div></section>
 
-<section id="sharedfoot"><div class="wrap soft">Nothing here is traded and no Underchart token exists. The real price of SOL is only used as their weather, one day behind and magnified eight times. Claude decides for about nine people in each of their days, and the rest decide by their own rules.</div></section>
+<section id="sharedfoot"><div class="wrap soft">Nothing here is traded and no Underchart token exists. The real price of SOL is only used as their weather, one day behind and magnified until it swings like a memecoin. Claude decides for about nine people in each of their days, and the rest decide by their own rules.</div></section>
 <style>#sharedfoot{padding-block:26px 34px;font-size:15px}html:not([data-shared]) #sharedfoot{display:none}</style>
 
 <dialog id="atlas" aria-label="Map of their whole world"><div id="mapbox"><canvas id="big" role="img" aria-label="Their island, seen from above"></canvas></div><div id="maptop"><div><h2>Their whole world</h2><p id="mapinfo"></p></div><button id="mapx">Close map</button></div><div id="mapsay" hidden></div></dialog>
@@ -467,6 +500,22 @@ m_still:["We have lit a fire where the ground broke. Please. Three quiet days. W
 m_heard:["It heard us. I do not know what to do with my hands.","We asked, and it was warm before we sat down. Even the ones who laughed are standing outside.","I have spent my life asking. Nobody ever told me what to do if it said yes."],
 m_calm:["Three days, and the ground has not so much as sighed. I think we were heard.","We asked it to stop, and it stopped. I keep stamping my foot to check.","It held still for us. I have never been more frightened, or more grateful."],
 m_unheard:["The fire is out. We swept it up. Nobody has said anything, and everybody has thought it.","We asked as clearly as we know how. I think we have our answer.","I told them it might be busy. I do not think I believed it as I said it."],
+s_breeze:["Flowers, all along the new ground, and nobody planted them.","I picked one flower and then felt I should apologise to somebody.","The edge smells sweet today. The children have eaten some of it."],
+s_rain:["It rained. We have a word for it now. We did not have one yesterday.","Every roof leaks and nobody minds. We are standing in it with our mouths open.","There is a pond where I used to sit. I like it better than sitting."],
+s_summer:["{name} was born at noon, on the hottest day I can remember, and shouted about both.","The heat came, and so did {name}. {village} has not slept since.","{name} opened both eyes and looked straight up. I looked too. I do not know what we were looking at."],
+s_harvest:["The stores will not close. We are sleeping beside the grain, because there is nowhere else to put it.","I sat next to somebody I have not spoken to in a year. We blamed the soup and began again.","We ate until we were sad about it. Then somebody sang, and we ate again."],
+s_aurora:["The sky moved. All of it. I have spent my life saying nobody was out there, and I would like to take that back.","Green, and then a colour none of us has a name for. The whole village lay down on the grass to see it.","I woke my mother so she would not miss it. She said she had been awake her whole life, waiting."],
+s_wind:["The flowers went over in the night. I had just learned which was which.","A thin, mean wind. We stayed in and pretended it was our idea.","Everyone is wearing everything they own."],
+s_snow:["The new ground is white. I walked to the first drift and walked straight back.","Nobody is going anywhere. We are finding out who we live with.","It is very quiet, and very beautiful, and the grain is going down."],
+s_flood:["First it shook, and then it filled. The grain is floating away in one piece, like a raft with nobody on it.","There is a lake now. I can see my door through it.","We carried the children and left the stores. I would do it the same way again."],
+s_rift:["{name} is on the other side of the air now. We could see our lamps still burning. Then we walked to {to}.","The land opened, and there was no bottom to it. {n} of us left {name} with what we were wearing.","There is nothing after the bridge. There is also no bridge. {name} was a good place."],
+s_const:["{name} is gone. My father taught me to walk home by it. I do not think I can teach anybody now.","They took {name} out of the sky, all at once. Nobody will set out until we can agree on north."],
+s_long:["Morning did not come. We lit everything we had, and then we lit the chairs.","I counted a whole day by my own breathing. I am not the same person who started."],
+s_hill:["There is a hill where there was not one. I sat on it and thought about the ones who are gone, and for once it was all right.","Somebody has given us a place to sit down."],
+s_stream:["There is water coming off the mountain, and it is coming here. Nobody dug anything.","I followed the stream up as far as the snow. Then I lay down and drank until my teeth hurt."],
+s_fog:["There is fog at the edge, and it does not smell of weather. It smells like a room somebody has left.","I shouted into the fog. It was not rude about it. It just did not answer."],
+s_seeker:["I am at the edge. I have brought bread for two. If you are only late, I can wait.","Somebody should go and look. I have the warmest coat, so it is me."],
+s_forget:["I put the lamp away today. I kept meaning to, and then I did.","I noticed I had not looked up in a week. I think that is how it ends."],
 aware:["We know you are there. We have decided to keep planting anyway.",
  "The children have stopped playing Hand. Now they play Trader. It is much the same game.",
  "I used to write to god. I still do. I have only corrected the address.",
@@ -503,7 +552,32 @@ const REGIONS={
 <script id="engine">
 /* The world. Plain data in, plain data out, so it can be saved and tested. */
 const PAST=1000,COST=.00006,SUPPLY=1e6,FEE=.01,LOCK_DAYS=60,STAR=1e4,CAP=.15;
-const SIZES=[{name:'Small',pool:.02,tok:1e4},{name:'Big',pool:.07,tok:3e4},{name:'Whale',pool:CAP,tok:6e4}];
+const SIZES=[{name:'Tiny',pool:.066,tok:1e4},{name:'Small',pool:.27,tok:2e4},{name:'Medium',pool:.5,tok:3e4},{name:'Big',pool:1.36,tok:4e4},{name:'Whale',pool:2.34,tok:6e4}],REACH=2.4,THIN=8;
+/* every threshold does one thing that nothing else does */
+const LADDER=[
+ {id:'breeze',g:'buy',at:.1,name:'Flowers open',does:'Flowers come up on the newest land and stay there.'},
+ {id:'rain',g:'buy',at:.5,name:'Soft rain',does:'It rains. Every grain store fills a little, and a pond is left behind.'},
+ {id:'summer',g:'buy',at:1,name:'A sudden summer',does:'The day turns hot, and a child is born in the newest village.'},
+ {id:'harvest',g:'buy',at:4,name:'The great harvest',does:'Every store is filled to the roof. There is a feast, and half of all feuds end.'},
+ {id:'aurora',g:'buy',at:9,name:'Lights in the sky',does:'Everyone sees them. Half of those who believed in nobody start to believe, and people set out to found a new village.'},
+ {id:'wind',g:'sell',at:.1,name:'A cold wind',does:'The newest flowers die, and people stay close to home.'},
+ {id:'snow',g:'sell',at:.3,name:'Snow',does:'The newest land goes white and food runs down. Nobody can travel for three days.'},
+ {id:'quake',g:'sell',at:.5,name:'An earthquake',does:'The ground cracks open. Roofs fall, and people near the edge can die.'},
+ {id:'flood',g:'sell',at:.8,name:'A flood',does:'After the shaking, water covers the low land. Villages near the edge lose all their grain, and a lake never drains.'},
+ {id:'rift',g:'sell',at:.9,name:'The land splits',does:'A chasm opens at the edge. The newest village is lost for good, and everyone left in it has to walk away.'},
+ {id:'star',g:'burn',at:1,name:'A star goes out',does:'One star for every 10,000 tokens, and it never comes back. Somebody grieves for it.'},
+ {id:'constellation',g:'burn',at:3,name:'A constellation goes dark',does:'Three or more at once. Travellers steered by it, so nobody travels for five days.'},
+ {id:'longnight',g:'burn',at:6,name:'The longest night',does:'Six at once. The sun does not come up for a day, and one person in eight changes what they believe.'},
+ {id:'hill',g:'lock',at:1e4,name:'A hill',does:'Somewhere to sit. Grief passes faster in the villages around it, for 60 days.'},
+ {id:'mountain',g:'lock',at:3e4,name:'A mountain',does:'It shelters the villages beside it. For 60 days an earthquake does them half the harm.'},
+ {id:'stream',g:'lock',at:6e4,name:'A mountain with a stream',does:'Snow melts off the top and waters every village nearby. Their stores fill by themselves for 60 days.'},
+ {id:'fog',g:'wait',at:2,name:'Fog',does:'Two of their days without you. Fog comes in over the edge and does not lift until you do something.'},
+ {id:'seeker',g:'wait',at:5,name:'Somebody comes looking',does:'Five days. One person walks out to the edge of the world to find out where you went.'},
+ {id:'forget',g:'wait',at:10,name:'They stop waiting',does:'Ten days. Every day, somebody else gives up on you.'}];
+const STEP=Object.fromEntries(LADDER.map(l=>[l.id,l]));
+const stepFor=(g,v)=>{let f=null;for(const l of LADDER)if(l.g===g&&v>=l.at-1e-9)f=l;return f};
+const stepOf=i=>i>0?stepFor('buy',i):stepFor('sell',-i);
+const CONST=['The Kettle','The Two Sisters','The Open Door','The Goat','The Long Ladle','The Lost Shoe','The Bell','The Widow\u2019s Chair','The Fence','The Sleeping Dog'];
 const NAMES='Ilo Maren Tove Osk Wenna Brill Hesper Pell Anka Dov Corrin Yarrow Fenn Ludo Mirre Quill Rook Sabe Teasel Umber Vesna Wick Yul Orrin Bex Calla Desh Edda Finch Garnet Hob Imre Jessamy Kit Linnet Moss Nessa Otis Perrin Rue Sorrel Tam Una Voss Willa Zeb Alder Bram Cleo Dagny Elm Flax Greta Hale Isa Jory Kestrel Lark Mabry Noor Abel Anise Arlo Basil Birdie Briar Cade Cass Cedar Clem Colm Cress Dell Dill Dora Eben Effie Eli Ember Esme Ezra Faye Fern Flint Gale Gil Gwen Hattie Hazel Heath Hugo Ida Ines Ivo Jasper Jem Joss Juna Keir Kerr Lena Leif Lior Lotte Mabel Marlo Mica Milo Minna Nell Nico Odd Olive Oona Orla Pax Perla Petra Pip Posy Quinn Remy Rhea Roan Robin Rosa Rufus Saba Sage Selby Senna Silas Sol Sunny Sylvie Tansy Tavi Tess Theo Thora Tilda Toby Ula Uri Vera Vida Viggo Wade Wilf Wren Xan Yara Zadie Zora Ada Aldo Alma Amos Ansel Arden Asa Astrid Avery Bea Beck Benno Bertie Blythe Bo Bruno Cai Calder Cara Celia Cosmo Cora Cyrus Dara Delia Denny Dex Dilys Dot Edie Eero Elin Elio Elsa Emrys Enid Erin Etta Evan Fable Felix Fia Fitch Flora Ford Freya Gable Gemma Gideon Ginny Glen Goldie Gus Hanna Harlan Hetty Hollis Honor Idris Iggy Ingrid Iona Isla Ivy Jago Jay Jonah Jude Juno Kai Kaya Keziah Kip Kira Knox Lana Lars Laurel Leda Lila Linus Lotus Lowell Lula Lyle Mae Magnus Maia Mars Maud Mercy Merle Mina Moe Myrtle Nan Ned Nils Nina Noa Nola Oak Odette Olga Omar Opal Oren Osha Otto Paloma Paz Penny Percy Phoebe Pia Pike Poppy Prue Quincy Rafe Raya Reed Reuben Rhys Rio Roma Rory Roz Ruby Ruth Sable Sadie Sasha Saul Shay Sibyl Sky Solveig Stellan Suki Tabitha Tal Tate Teddy Thane Tilly Tomas Tristan Tuva Ulla Umi Ursa Vance Velma Vik Viola Walt Warren Wendell Wilma Winnie Wolf Xavi Yael Yann Yuki Zane Zelda Zia Zola'.split(' ');
 const ROLES=[['keeper','record'],['listener','faith'],['mender','doubt'],['grower','doubt'],['singer','faith'],['builder','doubt'],['wanderer','record']];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -517,7 +591,7 @@ const lockedOf=(S,who)=>S.locks.reduce((a,l)=>a+(!who||l.who===who?l.tok:0),0);
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:0});
 const sol=n=>n.toLocaleString('en-US',{minimumFractionDigits:n<10?2:1,maximumFractionDigits:n<10?2:1})+' SOL';
-const pctTxt=v=>(v<0?'−':'+')+Math.abs(v*100).toFixed(1)+'%';
+const pctTxt=v=>v>=1?(1+v).toFixed(1)+'x':(v<0?'−':'+')+Math.abs(v*100).toFixed(1)+'%';
 const list=a=>a.length>3?a.slice(0,2).join(', ')+` and ${a.length-2} others`:names(a);
 const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const subj=who=>who==='you'?'You':who==='them'?'They':'An early whale';
@@ -561,11 +635,11 @@ function createWorld(seed,prelude=true){
     }
     S.fx=[];
   }
-  return awaken(S);
+  return thin(awaken(S));
 }
 /* worlds saved by the first version */
 function upgrade(S){
-  if(S.v===2)return awaken(S);
+  if(S.v===2)return thin(awaken(S));
   const h0=S.hist[0].t;
   Object.assign(S,{v:2,h:0,vill:[],graves:[],regions:[],rubble:[],lastFound:S.t,lastBirth:-99,lastLife:-99});
   const v=newVillage(S,Math.max(h0+4,S.t-24));v.day=h0;v.peak=S.folk.length;
@@ -573,7 +647,7 @@ function upgrade(S){
   for(const d of S.dead||[])S.graves.push({t:Math.max(h0+1,v.t-8-rnd(S)*4),name:d.name,day:d.day,at:v.name});
   delete S.dead;for(const b of S.builds){b.day=b.t;b.at=v.name;b.t=Math.max(b.t,h0+1)}
   for(let a=Math.ceil(h0/50)*50;a+50<=S.t;a+=50)nameRegion(S,a,a+50);
-  return awaken(S);
+  return thin(awaken(S));
 }
 function nameRegion(S,a,b){
   const h0=S.hist[0].t,h=S.hist.slice(Math.max(0,a-h0),b-h0+1);if(h.length<10)return;
@@ -610,22 +684,23 @@ function write(S,kind,ctx={},truth='',opt={}){
 function trade(S,who,side,amt){
   const a=S[who],before=price(S);let r;
   if(side==='buy'){
-    amt=Math.min(amt,a.sol,CAP*S.x);if(!(amt>1e-9))return null;
+    amt=Math.min(amt,a.sol,(who==='you'&&S.thin?REACH:CAP)*S.x);if(!(amt>1e-9))return null;
     const fee=amt*FEE,nx=S.x+amt-fee,ny=S.k/nx,out=S.y-ny;
     a.sol-=amt;a.tok+=out;S.fund+=fee;S.x=nx;S.y=ny;S.flow.in+=amt;
     r={side,sol:amt,tok:out};
   }else{
-    amt=Math.min(amt,a.tok,CAP*S.y);if(!(amt>1e-9))return null;
+    amt=Math.min(amt,a.tok,(who==='you'&&S.thin?REACH:CAP)*S.y);if(!(amt>1e-9))return null;
     const ny=S.y+amt,nx=S.k/ny,gross=S.x-nx,fee=gross*FEE;
     a.tok-=amt;a.sol+=gross-fee;S.fund+=fee;S.x=nx;S.y=ny;S.flow.out+=gross;
     r={side,sol:gross-fee,tok:amt};
   }
   r.impact=price(S)/before-1;
-  if(who==='you'){S.flow.you+=side==='buy'?1:-1;if(side==='buy'&&S.plea&&S.plea.want==='warm'&&(!S.market||r.impact>=.05))S.plea.ok=true}
+  if(who==='you'){S.flow.you+=side==='buy'?1:-1;if(side==='buy'&&S.plea&&S.plea.want==='warm'&&(!S.market||r.impact>=.25))S.plea.ok=true}
   if(who==='them')S.flow.them+=side==='buy'?1:-1;
   const deed=`${subj(who)} ${side==='buy'?'bought with':'sold for'} ${sol(r.sol)}. Price ${pctTxt(r.impact)}.`;
   r.deed=deed;
-  if(who!=='them'){
+  if(who==='you'&&S.minds)weather(S,r.impact,deed);
+  else if(who!=='them'){
     const pct=Math.round(Math.abs(r.impact)*100);
     if(r.impact<=-.1)quake(S,-r.impact,deed,pct);
     else if(r.impact>=.1){S.fx.push({kind:'summer',v:r.impact});write(S,'summer',{pct},deed)}
@@ -643,7 +718,7 @@ function kill(S,b,why){
   S.graves.push({t:clamp(v.t-5-v.peak*.12-rnd(S)*5,.5,Math.max(.6,S.t-.5)),name:b.name,age:S.t-b.born,day:S.t,why,at:v.name});if(S.graves.length>500)S.graves.shift();
   S.fx.push({kind:'death',by:b.id});bereave(S,b,why);
 }
-function quake(S,mag,deed,pct){
+function quake(S,mag,deed,pct,mute){
   const since=S.t-S.lastQuake,soft=clamp(since/40,.15,1),before=S.folk.length;
   const mean=S.hist.slice(-30).reduce((a,h,_,l)=>a+Math.log(h.p)/l.length,0),top=S.hist[S.hist.length-1];
   S.quakes.push({t:S.t,climb:Math.log(top.p)>mean});
@@ -655,17 +730,17 @@ function quake(S,mag,deed,pct){
   if(!S.minds)for(const b of S.folk){if(b.lean==='doubt'&&rnd(S)<.3)b.lean='faith';else if(b.lean==='record'&&b.role!=='keeper'&&rnd(S)<.12)b.lean='faith'}
   S.flow.q=Math.max(S.flow.q,mag);S.panic=6;S.lastQuake=S.t;
   S.fx.push({kind:'quake',v:mag});
-  const w=write(S,gone.length?'quake':'quake0',{dead:list(gone),pct,since:S.quakes.length>1?since:'nobody remembers one'},deed+(gone.length?` ${gone.length} died in ${list([...where])}.`:' Nobody died.'));
+  const toll=gone.length?` ${gone.length} died in ${list([...where])}.`:' Nobody died.',w=mute?null:write(S,gone.length?'quake':'quake0',{dead:list(gone),pct,since:S.quakes.length>1?since:'nobody remembers one'},deed+toll);
   if(w&&w.lean==='faith')place(S,S.vill.find(v=>v.name===w.at),'shrine',S.t,'Raised after the earthquake.');
-  afterQuake(S,mag);
+  afterQuake(S,mag);return toll;
 }
 const houses=v=>clamp(Math.ceil(v.peak/2.6),2,14);
 function doBurn(S,who,n){
   if(S[who].tok<n)return null;
   const was=lost(S);S[who].tok-=n;S.burned+=n;S.firstStar??=S.t;const d=lost(S)-was;
   S.fx.push({kind:'burn',v:d});
-  for(const b of S.folk)if(b.lean==='doubt'&&rnd(S)<.12)b.lean='faith';
-  write(S,'star',{lost:plural(d,'star')},`${subj(who)} burned ${num(n)} tokens. ${num(SUPPLY-S.burned)} are left.`);
+  if(!(S.minds&&who==='you'))for(const b of S.folk)if(b.lean==='doubt'&&rnd(S)<.12)b.lean='faith';
+  const tell=`${subj(who)} burned ${num(n)} tokens. ${num(SUPPLY-S.burned)} are left.`,mine=S.minds&&who==='you';if(!mine||d<3)write(S,'star',{lost:plural(d,'star')},tell);if(mine)burnt(S,d,tell);
   return{tok:n,stars:d};
 }
 function doLock(S,who,n){
@@ -673,16 +748,16 @@ function doLock(S,who,n){
   S[who].tok-=n;
   S.locks.push({id:S.lockId++,who,tok:n,t:S.t});
   S.fx.push({kind:'rise'});
-  write(S,'rise',{},`${subj(who)} locked ${num(n)} tokens for ${LOCK_DAYS} days.`);
+  const tell=`${subj(who)} locked ${num(n)} tokens for ${LOCK_DAYS} days.`,mine=S.minds&&who==='you';if(!mine||(n>=3e4&&n<6e4))write(S,'rise',{},tell);if(mine)raised(S,n,tell);
   return{tok:n};
 }
 /* what one press of a button would do */
 function preview(S,kind,i){
   const z=SIZES[i];
-  if(kind==='buy'){const a=z.pool*S.x;return{ok:S.you.sol>=a,why:'Not enough SOL',amt:sol(a),val:a,impact:((S.x+a*(1-FEE))/S.x)**2-1,effect:i?'A sudden summer':'A warm day'}}
-  if(kind==='sell'){const a=z.pool*S.y,im=(S.y/(S.y+a))**2-1;return{ok:S.you.tok>=a,why:'Not enough tokens',amt:num(a)+' tokens',val:a,impact:im,effect:im<=-.2?'A great earthquake':im<=-.1?'An earthquake':'A cold day'}}
-  if(kind==='burn'){const d=Math.floor((S.burned+z.tok)/STAR+1e-9)-lost(S);return{ok:S.you.tok>=z.tok,why:'Not enough tokens',amt:num(z.tok)+' tokens',val:z.tok,effect:plural(d,'star')+(d===1?' goes':' go')+' out'}}
-  return{ok:S.you.tok>=z.tok&&S.locks.length<6,why:S.locks.length>=6?'Six locks is the limit':'Not enough tokens',amt:num(z.tok)+' tokens',val:z.tok,effect:['A hill rises','A mountain rises','A great mountain rises'][i]};
+  if(kind==='buy'){const a=z.pool*S.x;return{ok:S.you.sol>=a,why:'Not enough SOL',amt:sol(a),val:a,impact:((S.x+a*(1-FEE))/S.x)**2-1,effect:stepOf(((S.x+a*(1-FEE))/S.x)**2-1)?.name||'A warm day'}}
+  if(kind==='sell'){const a=z.pool*S.y,im=(S.y/(S.y+a))**2-1;return{ok:S.you.tok>=a,why:'Not enough tokens',amt:num(a)+' tokens',val:a,impact:im,effect:stepOf(im)?.name||'A cold day'}}
+  if(kind==='burn'){const d=Math.floor((S.burned+z.tok)/STAR+1e-9)-lost(S);return{ok:S.you.tok>=z.tok,why:'Not enough tokens',amt:num(z.tok)+' tokens',val:z.tok,effect:d?stepFor('burn',d).name:'Nothing yet'}}
+  return{ok:S.you.tok>=z.tok&&S.locks.length<6,why:S.locks.length>=6?'Six locks is the limit':'Not enough tokens',amt:num(z.tok)+' tokens',val:z.tok,effect:stepFor('lock',z.tok).name};
 }
 function act(S,kind,i){
   if(S.over)return null;
@@ -748,10 +823,16 @@ function befriend(S,b){
   const near=S.folk.filter(o=>o!==b&&o.home===b.home&&o.m&&o.m.love==null&&grown(S,o)&&o.of!==b.name&&b.of!==o.name&&b.m.foe!==o.id&&o.m.foe!==b.id);
   if(!near.length)return;const o=mpick(S,near);b.m.love=o.id;o.m.love=b.id;
 }
+/* a memecoin has a thin pool, so every push moves it a long way. What comes out of the pool goes to you. */
+function thin(S){
+  if(S.thin||!S.minds)return S;S.thin=THIN;const dx=S.x*(1-1/THIN),dy=S.y*(1-1/THIN);
+  S.x-=dx;S.y-=dy;S.k=S.x*S.y;S.you.sol+=dx;S.you.tok+=dy;for(const o of S.obs){o.a/=THIN;o.b/=THIN}
+  S.X0=100/THIN;S.Y0=5e5/THIN;S.marks=S.marks||[];S.seen=S.seen||{};S.lastYou=S.lastYou??S.t;return S;
+}
 /* the first morning they think for themselves: they already have a past */
 function awaken(S){
   if(S.minds)return S;
-  S.minds=1;S.q=0;S.mr=Math.imul(S.seed|0,48271)^0x51ed27;S.deeds=[];S.plea=null;S.lastPlea=S.t-4;S.heard=0;S.unheard=0;S.lastMind=0;S.lastDeed=0;
+  S.minds=1;S.q=0;S.mr=Math.imul(S.seed|0,48271)^0x51ed27;S.deeds=[];S.plea=null;S.lastPlea=S.t-4;S.heard=0;S.unheard=0;S.lastMind=0;S.lastDeed=0;S.lastYou=S.t;S.marks=[];S.seen={};
   for(const v of S.vill){v.store=0;v.brace=0;v.watch=-99;v.elder=null;v.plan=null;v.voted=-99;v.next=soon(S,14,300)}
   for(const b of S.folk)mind(S,b);
   for(const b of S.folk){
@@ -774,10 +855,10 @@ function options(S,b,live){
   const m=b.m,v=villageOf(S,b),L=[],age=S.t-v.t,edge=S.vill[S.vill.length-1],add=(k,score,o={})=>L.push({k,score,...o});
   const lost=recall(b,'lost',S,120),q=recall(b,'quake',S,160),love=byId(S,m.love),foe=byId(S,m.foe);
   const scare=lost&&lost.w==='an earthquake'?`The shaking on day ${lost.d} took ${lost.n}.`:q?`The shaking on day ${q.d}.`:'The ground does not feel safe.';
-  const old=live.filter(o=>o.t<v.t-30);
+  const shut=S.t<(S.shut||0),old=shut?[]:live.filter(o=>o.t<v.t-30);
   if(old.length&&age<150&&S.t-m.moved>12){const to=love&&old.some(o=>o.id===love.home)?villageOf(S,love):old[Math.max(0,old.length-1-Math.floor(mr(S)*4))];add('flee',m.fear*1.5+m.grief*.2-m.bold*.5-.12,{move:true,to,why:scare})}
-  if(v!==edge&&livesIn(S,edge).length&&S.t-m.moved>30)add('edge',m.bold*.75+m.hope*.35-m.fear*1.3-.42-Math.max(0,livesIn(S,edge).length-13)*.06,{move:true,to:edge,why:mpick(S,m.bold>.6?['Always wanted to see what comes next.','Somebody has to go first.','The old village knows everyone too well.']:['The new ground is warm, and nobody has argued over it yet.','A roof of one\u2019s own, at last.','You cannot be scared of a place forever.'])});
-  if(love&&love.home!==b.home&&S.t-m.moved>25)add('join',.12+m.kind*.5+(m.grief*.2),{move:true,to:villageOf(S,love),who:love,why:`${love.name} lives there.`});
+  if(!shut&&v!==edge&&livesIn(S,edge).length&&S.t-m.moved>30)add('edge',m.bold*.75+m.hope*.35-m.fear*1.3-.42-Math.max(0,livesIn(S,edge).length-13)*.06,{move:true,to:edge,why:mpick(S,m.bold>.6?['Always wanted to see what comes next.','Somebody has to go first.','The old village knows everyone too well.']:['The new ground is warm, and nobody has argued over it yet.','A roof of one\u2019s own, at last.','You cannot be scared of a place forever.'])});
+  if(!shut&&love&&love.home!==b.home&&S.t-m.moved>25)add('join',.12+m.kind*.5+(m.grief*.2),{move:true,to:villageOf(S,love),who:love,why:`${love.name} lives there.`});
   if(v.store<3)add('store',(62-S.food)/62*.95+(recall(b,'hunger',S,400)?.4:0)+(b.lean==='doubt'?.14:0)+(b.role==='grower'?.16:0),{why:recall(b,'hunger',S,400)?'Remembers being hungry.':S.food<45?'The stores are running low.':'Cold days always come back.'});
   if(v.brace<.95&&S.quakes.length)add('brace',m.fear*.75+m.kind*.2+(b.role==='builder'||b.role==='mender'?.2:0)-.05,{why:scare});
   if(S.quakes.length)add('watch',.06+(b.lean==='record'?.08:0)+m.kind*.16+m.fear*.3,{why:lost&&lost.w==='an earthquake'?scare:mpick(S,['Somebody should see it coming next time.','Nobody else wanted the cold shift.','There was no warning last time.'])});
@@ -836,7 +917,7 @@ function vote(S,v,quiet){
 const PLANS={leave:'leave together',brace:'strengthen every house',store:'fill the grain store',watch:'keep watch at the edge',sing:'keep everyone singing',plea:'light a fire and ask'};
 function plans(S,v,live){
   const e=elderOf(S,v),all=livesIn(S,v),m=e.m,avg=k=>all.reduce((s,b)=>s+(b.m?b.m[k]:0),0)/all.length,fear=avg('fear'),L=[],add=(k,score,o={})=>L.push({k,score,...o});
-  const faith=all.filter(b=>b.lean==='faith').length/all.length,since=S.t-S.lastQuake,old=live.filter(o=>o.t<v.t-60);
+  const faith=all.filter(b=>b.lean==='faith').length/all.length,since=S.t-S.lastQuake,old=S.t<(S.shut||0)?[]:live.filter(o=>o.t<v.t-60);
   if(old.length&&since<35&&S.t-v.t<130&&all.length>=6)add('leave',fear*1.6-m.bold*.5+v.broken/houses(v)*.4-.1,{to:old[Math.max(0,old.length-1-Math.floor(mr(S)*3))]});
   if(v.brace<.8&&S.quakes.length)add('brace',fear*.7+m.kind*.25+.1);
   if(v.store<2)add('store',(65-S.food)/65*.9+(e.lean==='doubt'?.22:.05));
@@ -879,7 +960,53 @@ function answer(S,ok,why){
   S.fx.push({kind:ok?'heard':'unheard'});
 }
 /* what a village has prepared softens the next shaking */
-const guard=(S,v)=>S.minds?1-.45*cl1(v.brace||0)-(S.t-(v.watch??-99)<=2?.18:0):1;
+const guard=(S,v)=>S.minds?(1-.45*cl1(v.brace||0)-(S.t-(v.watch??-99)<=2?.18:0))*(S.locks.some(l=>l.tok>=3e4&&Math.abs(l.t-v.t)<=25)?.5:1):1;
+/* ---- the ladder: what each threshold does ---- */
+function mark(S,k,t,n=''){S.marks=S.marks||[];S.marks.push({k,t:Math.round(clamp(t,S.hist[0].t+.6,Math.max(S.hist[0].t+.7,S.t-.25))*100)/100,d:S.t,n});if(S.marks.length>90)S.marks.shift()}
+function saw(S,id){S.seen=S.seen||{};const first=!S.seen[id];S.seen[id]=(S.seen[id]||0)+1;S.fx.push({kind:'step',id,first});return first}
+const lived=S=>S.vill.filter(v=>livesIn(S,v).length);
+const pctAt=l=>l.g==='buy'&&l.at>=1?(1+l.at)+'x':(l.g==='buy'?'+':'\u2212')+Math.round(l.at*100)+'%';
+function weather(S,imp,deed){
+  const l=stepOf(imp),pct=Math.round(Math.abs(imp)*100);S.lastYou=S.t;S.fog=0;
+  if(!l){S.fx.push({kind:imp>0?'warm':'cold',v:Math.abs(imp)});return}
+  const tell=deed+` That passed ${pctAt(l)}: ${l.name[0].toLowerCase()+l.name.slice(1)}.`,say=(k,c,big)=>voice(S,mpick(S,voices(S).length?voices(S):S.folk),k,c,tell,big),live=lived(S),edge=live[live.length-1];
+  if(!S.folk.length)return;
+  if(l.id==='breeze'){S.fx.push({kind:'warm',v:imp});mark(S,'flowers',S.t-1.9-mr(S)*2.4);for(const b of livesIn(S,edge))if(b.m)b.m.hope=cl1(b.m.hope+.06);if(now(S)-S.lastMind>4||S.seen?.breeze===undefined)say('s_breeze',{},true)}
+  else if(l.id==='rain'){S.fx.push({kind:'rain'});S.food=Math.min(100,S.food+12);for(const v of live)v.store=Math.min(3,(v.store||0)+.5);mark(S,'pond',S.t-2.4-mr(S)*2);say('s_rain',{},true)}
+  else if(l.id==='summer'){S.fx.push({kind:'summer',v:imp});let kid=null;if(S.folk.length<250){const near=livesIn(S,edge).filter(b=>grown(S,b)),mum=near.length?mpick(S,near):null;if(mum){kid=newBeing(S,0,mum.home);kid.of=mum.name;S.folk.unshift(kid);deed_(S,kid,`${kid.name} was born in ${edge.name}, in the heat`)}}say(kid?'s_summer':'summer',{pct,name:kid?kid.name:'',village:edge.name},true)}
+  else if(l.id==='harvest'){S.fx.push({kind:'harvest'});S.food=100;let ended=0;for(const v of live)v.store=3;for(const b of S.folk){if(!b.m)continue;b.m.fear*=.5;b.m.hope=cl1(b.m.hope+.2);const f=byId(S,b.m.foe);if(f&&mr(S)<.5){b.m.foe=null;if(f.m&&f.m.foe===b.id)f.m.foe=null;if(!ended++)deed_(S,b,`${b.name} and ${f.name} are speaking again`,'There was a feast.')}}mark(S,'wheat',S.t-4.4);say('s_harvest',{n:ended},true)}
+  else if(l.id==='aurora'){S.fx.push({kind:'aurora'});let n=0;for(const b of S.folk){if(!b.m)continue;b.m.hope=cl1(b.m.hope+.35);b.m.fear*=.4;remember(S,b,'aurora');if(b.lean==='doubt'&&mr(S)<.5){turn(S,b,'faith','The whole sky moved.');n++}}if(S.t-S.vill[S.vill.length-1].t>=14)S.settle=true;mark(S,'stone',S.t-3,'Raised by everyone, the morning after the lights.');say('s_aurora',{n},true)}
+  else if(l.id==='wind'){S.fx.push({kind:'cold',v:-imp});for(let i=S.marks?S.marks.length-1:-1;i>=0;i--)if(S.marks[i].k==='flowers'){S.marks[i].k='stems';break}for(const b of livesIn(S,edge))if(b.m){b.m.hope=cl1(b.m.hope-.05);b.m.next=Math.max(b.m.next,now(S)+20)}if(now(S)-S.lastMind>4||S.seen?.wind===undefined)say('s_wind',{},true)}
+  else if(l.id==='snow'){S.fx.push({kind:'snow'});S.food=Math.max(0,S.food-10);S.shut=S.t+3;mark(S,'snow',S.t-5);say('s_snow',{},true)}
+  else{
+    const toll=quake(S,.08-.21*imp,tell,pct,l.id!=='quake'),told=tell+toll,cry=(k,c)=>voice(S,mpick(S,voices(S).length?voices(S):S.folk),k,c,told,true);let done=l.id==='quake';
+    if(l.id==='flood'){S.fx.push({kind:'flood'});S.food=Math.max(0,S.food-18);let n=0;for(const v of live)if(S.t-v.t<70){if(v.store>0)n++;v.store=0}mark(S,'lake',S.t-4.6);cry('s_flood',{n});done=true}
+    if(l.id==='rift'){S.fx.push({kind:'rift'});const v=lived(S).pop();mark(S,'chasm',v&&S.t-v.t<60?v.t-houses(v)*.78-2.3:S.t-6);if(v&&S.t-v.t<60){const all=livesIn(S,v),to=lived(S).filter(o=>o!==v&&o.t<v.t-20).pop();if(to){for(const b of all){b.home=to.id;if(b.m){b.m.moved=S.t;b.m.fear=cl1(b.m.fear+.25);b.m.want={k:'flee',d:S.t,at:to.name,to:to.name,who:'',id:null,text:'',why:`The land split. ${v.name} is gone.`,led:'',src:''};b.m.next=soon(S,60,160)}}
+      v.lost=S.t;v.broken=houses(v);v.elder=null;v.plan=null;v.store=0;if(S.plea&&S.plea.v===v.id)S.plea=null;deed_(S,all[0]||null,`${v.name} was lost`,`${crowd_(all.length)} walked to ${to.name}.`);cry('s_rift',{name:v.name,to:to.name,n:all.length});done=true}}
+      if(!done)cry('quake0',{pct,since:pct})}
+  }
+  saw(S,l.id);
+}
+const deed_=(S,b,text,why)=>deed(S,b,'step',text,why);
+function burnt(S,d,tell){
+  S.lastYou=S.t;S.fog=0;const l=stepFor('burn',d);if(!l||!S.folk.length)return;
+  if(l.id==='star'){const b=mpick(S,S.folk.filter(b=>b.m&&grown(S,b)));if(b){b.m.grief=cl1(b.m.grief+.5);remember(S,b,'star');deed_(S,b,`${b.name} is mourning a star`)}}
+  else if(l.id==='constellation'){S.shut=S.t+5;S.cons=(S.cons||0)+1;const name=CONST[(S.cons-1)%CONST.length];S.fx.push({kind:'constellation',n:d});voice(S,mpick(S,S.folk),'s_const',{name},tell+` ${name} is gone.`,true)}
+  else{S.long=S.t+1;S.fx.push({kind:'longnight'});let n=0;for(const b of S.folk)if(b.m&&grown(S,b)&&mr(S)<.125){turn(S,b,b.lean==='faith'?'doubt':b.lean==='doubt'?'faith':mr(S)<.5?'faith':'doubt','The sun did not come up.');n++}voice(S,mpick(S,S.folk),'s_long',{n},tell+' The sun stayed down for a day.',true)}
+  saw(S,l.id);
+}
+function raised(S,n,tell){
+  S.lastYou=S.t;S.fog=0;const l=stepFor('lock',n);if(!l||!S.folk.length)return;
+  if(l.id!=='mountain')voice(S,mpick(S,S.folk),l.id==='hill'?'s_hill':'s_stream',{},tell,true);saw(S,l.id);
+}
+/* what hills and streams do every day, and what happens when you do nothing */
+function slow(S,live){
+  for(const l of S.locks)for(const v of live){const far=Math.abs(l.t-v.t);if(l.tok<3e4&&far<=25)for(const b of livesIn(S,v)){if(b.m)b.m.grief*=.95}if(l.tok>=6e4&&far<=40)v.store=Math.min(3,(v.store||0)+.07)}
+  if(S.away||S.market)return;const n=S.t-(S.lastYou??S.t);
+  if(n===2){S.fog=1;voice(S,mpick(S,S.folk),'s_fog',{},'Two days without a trade from you. Fog.',true);saw(S,'fog')}
+  if(n===5){const v=live[live.length-1],w=livesIn(S,v).filter(b=>b.m&&grown(S,b)),b=w.length?mpick(S,w):null;if(b){b.m.want={k:'watch',d:S.t,at:v.name,to:'',who:'',id:null,text:'',why:'Went to the edge to look for whoever is out there.',led:'',src:''};b.m.next=soon(S,90,140);S.seeker=b.id;deed_(S,b,`${b.name} walked to the edge to look for you`);voice(S,b,'s_seeker',{},'Five days without a trade from you.',true)}saw(S,'seeker')}
+  if(n>=10&&(mr(S)<.7||n===10)){const f=S.folk.filter(b=>b.m&&b.lean==='faith');if(f.length>3){const b=mpick(S,f);turn(S,b,'doubt','You had been gone too long.');if(n===10||mr(S)<.2)voice(S,b,'s_forget',{},`${n} days without a trade from you.`,true)}if(n===10)saw(S,'forget')}
+}
 function afterQuake(S,mag){
   if(!S.minds)return;
   for(const b of S.folk){const m=mind(S,b),v=villageOf(S,b),near=Math.exp(-(S.t-v.t)/140);m.fear=cl1(m.fear+mag*3.2*near*(1.15-m.bold*.5));m.hope=cl1(m.hope-mag*.6*near);remember(S,b,'quake');if(near>.3)m.next=Math.min(m.next,soon(S,3,26));
@@ -925,14 +1052,16 @@ function moment(S){
   if(S.later&&n>=S.later.d){const b=byId(S,S.later.id);if(b)voice(S,b,'m_stay',{from:S.later.from,name:S.later.e},`${b.name} refused to leave ${S.later.from}.`,true);S.later=null}
 }
 function evening(S){
+  slow(S,lived(S));
   if(mr(S)<.16){const c=awake(S).filter(b=>grown(S,b)&&b.m.odd>.5&&b.lean!=='record');if(c.length&&S.folk.filter(b=>b.lean==='record').length<S.folk.length*.3)turn(S,mpick(S,c),'record',mpick(S,['Started counting to pass the time, and could not stop.','Wanted to win an argument.','Found an old notebook in the grass.']))}
   if(S.plea&&S.t>=S.plea.till&&!S.away)answer(S,S.plea.want==='still',S.plea.want==='still'?'You left the ground alone for three days.':'Three days went by and you did not buy.');
 }
 /* days that pass while you are gone; a fire that is lit waits for you */
 function liveOn(S,days){
+  const idle=S.t-(S.lastYou??S.t);
   const d0=S.t,p0=S.folk.map(b=>b.name),left=S.plea?S.plea.till-S.t:3;S.away=true;let n=0;
   while(n<days&&!S.over&&S.folk.length>8){tick(S);n++}
-  S.away=false;if(S.plea)S.plea.till=S.t+Math.max(2,Math.min(3,left));S.fx=[];
+  S.away=false;S.lastYou=S.t-idle;if(S.plea)S.plea.till=S.t+Math.max(2,Math.min(3,left));S.fx=[];
   const now_=new Set(S.folk.map(b=>b.name)),rank={leave:9,unheard:8,heard:8,plea:7,turn:5,elder:4,foe:4,flee:4,join:3,edge:3};
   const seen=new Set(),top=S.deeds.filter(q=>q.d>d0&&rank[q.k]).map((q,i)=>[rank[q.k]+i/200,q]).sort((a,b)=>b[0]-a[0]).filter(([,q])=>{const c=q.k+(q.k==='turn'?q.text.slice(-18):'');if(seen.has(c))return false;seen.add(c);return true}).slice(0,4).map(q=>q[1]).sort((a,b)=>a.d-b.d);
   return{days:n,born:[...now_].filter(q=>!p0.includes(q)).length,died:p0.filter(q=>!now_.has(q)),top};
@@ -946,7 +1075,7 @@ const BELIEF={faith:'Somebody out there is listening',record:'Only what can be m
 const words_=m=>[m.bold>.66?'bold':m.bold<.34?'cautious':'',m.kind>.66?'kind':m.kind<.34?'hard to like':'',m.odd>.66?'curious':m.odd<.34?'set in old ways':''].filter(Boolean);
 const mood=m=>m.grief>.4?'Grieving':m.fear>.42?'Frightened':m.hope>.72?'Hopeful':'';
 const CAN={flee:o=>`Leave home and settle in ${o.to.name}, on old ground far from the edge`,edge:o=>`Move to ${o.to.name}, the newest village, on the new land`,join:o=>`Move to ${o.to.name} to live near ${o.who.name}`,store:()=>'Put grain aside in the village store',brace:()=>'Strengthen the houses against the next shaking',watch:()=>'Stand watch at the edge of the world',count:()=>'Measure both moons every night',persuade:o=>`Try to change the mind of ${o.who.name}, who believes: ${BELIEF[o.who.lean].toLowerCase()}`,mourn:o=>`Sit with the grave of ${o.n}`,sing:()=>'Get the village singing again',pray:()=>'Try to be heard by whoever is out there',west:()=>'Walk west and read the old ground',leave:o=>`Lead the whole village away to ${o.to.name}, on old ground. Some may refuse`,plea:()=>'Light a great fire and ask whatever is out there for something'};
-const recalls=(m)=>m.mem.slice(-6).map(q=>`- Day ${q.d}: ${q.k==='lost'?`${q.n} died of ${q.w}`:q.k==='quake'?'the ground shook':q.k==='heard'?'the village lit a fire and asked for something, and it was given':q.k==='unheard'?'the village lit a fire and asked for something, and nothing came':q.k==='hunger'?'there was nothing to eat':q.k==='turned'?`changed their own mind${q.n?' because of '+q.n:''}`:q.k}`).join('\n')||'- Nothing much. A quiet life so far';
+const recalls=(m)=>m.mem.slice(-6).map(q=>`- Day ${q.d}: ${q.k==='lost'?`${q.n} died of ${q.w}`:q.k==='quake'?'the ground shook':q.k==='heard'?'the village lit a fire and asked for something, and it was given':q.k==='unheard'?'the village lit a fire and asked for something, and nothing came':q.k==='hunger'?'there was nothing to eat':q.k==='aurora'?'lights filled the whole sky':q.k==='star'?'a star they loved went out':q.k==='turned'?`changed their own mind${q.n?' because of '+q.n:''}`:q.k}`).join('\n')||'- Nothing much. A quiet life so far';
 const known=(S,blind)=>LAWS.filter(l=>S.laws[l.id]&&!(blind&&l.id==='inside')).map(l=>'- '+S.laws[l.id].text).join('\n')||'- Nothing certain yet.';
 /* whose turn it is: the one you picked, an elder, somebody hurting, or anybody near the new land */
 function whose(S,rand,first){
@@ -978,7 +1107,7 @@ function decree(S,a){
   return true;
 }
 /* the shared world: the real market pushes the pool, and every visitor plays back the same acts in the same order */
-function market(S,imp){const m=Math.sqrt(1+imp);return imp>0?trade(S,'you','buy',S.x*(m-1)/(1-FEE)):trade(S,'you','sell',S.y*(1/m-1))}
+function market(S,imp){const m=Math.sqrt(1+clamp(imp,-.915,10.4));return imp>0?trade(S,'you','buy',S.x*(m-1)/(1-FEE)):trade(S,'you','sell',S.y*(1/m-1))}
 function step(S,acts){
   if(S.q%6===5)hour(S);
   for(const a of acts)if(a.q===S.q){if(a.m!==undefined)market(S,a.m);else decree(S,a)}
@@ -992,7 +1121,7 @@ function hour(S){
   if(S.knock||!S.crowdOn||rnd(S)>=.5)return;
   const g=Math.log(price(S)),h=S.hist[Math.max(0,S.hist.length-8)],mom=g-Math.log(h.p);
   let pb=.5+.2*Math.tanh(5*mom)-.32*Math.tanh(1.6*(g-S.anchor));if(S.panic>0)pb-=.22;
-  const z=Math.min(.011,.0036*Math.exp((rnd(S)+rnd(S)+rnd(S)-1.5)*1.4));
+  const z=Math.min(.011,.0036*Math.exp((rnd(S)+rnd(S)+rnd(S)-1.5)*1.4))*(S.thin?3.6:1);
   let buy=rnd(S)<pb;if(buy&&S.crowd.sol<z*S.x)buy=false;else if(!buy&&S.crowd.tok<z*S.y)buy=true;
   trade(S,'crowd',buy?'buy':'sell',buy?z*S.x:z*S.y);
 }
@@ -1006,10 +1135,10 @@ function tick(S){
     if(S.knock.i>=8){S.fund+=S.them.sol;S.them.sol=0;S.knock=null}
   }
   if(S.panic>0)S.panic--;
-  const g=Math.log(price(S));S.anchor+=(g-S.anchor)*.012;
+  const g=Math.log(price(S));S.anchor+=(g-S.anchor)*(S.thin?.03:.012);
 
   /* weather */
-  const net=(S.flow.in-S.flow.out)/S.x,vol=(S.flow.in+S.flow.out)/S.x;
+  const net=(S.flow.in-S.flow.out)/(S.thin?Math.sqrt(S.x*(S.xd||S.x)):S.x),vol=(S.flow.in+S.flow.out)/S.x;
   S.warm=clamp(S.warm+160*net,0,100);S.warm+=(50-S.warm)*.03;
   const wasDark=S.light<12;
   S.light=clamp(S.light*.965+Math.min(30,vol*700),0,100);
@@ -1079,6 +1208,7 @@ function tick(S){
     if(!S.asleep&&S.t-S.lastFade>30){S.lastFade=S.t;write(S,'fade',{},'The fees ran out. Trade, or they stop thinking.')}
     S.asleep=Math.min(S.folk.length,S.asleep+Math.ceil(S.folk.length/20));
   }
+  if(S.thin)S.xd=S.x;
   S.hist.push({t:S.t,p:price(S),w:Math.round(S.warm*10)/10,q:S.flow.q,you:S.flow.you,them:S.flow.them});
   if(S.hist.length>3000)S.hist.shift();
   S.flow={in:0,out:0,q:0,you:0,them:0};
@@ -1095,13 +1225,14 @@ const CLOAK={keeper:'#a07bb5',listener:'#f2b45c',mender:'#5f9c95',grower:'#8fb35
 const FACE=[['#f6d9b8','#152726'],['#dcab7c','#152726'],['#a9714a','#fff4e0'],['#7d5038','#fff4e0']],face=b=>FACE[Math.floor(hash(b.id*61+5)*4)];
 const CREED={faith:'Believes somebody is out there and listening.',record:'Believes in whatever can be measured twice.',doubt:'Believes in fences and stored grain.'};
 const REAL=86400,PACE=[['Pause',0],['Real time',REAL],['Normal',120],['Fast',8]];          // seconds per day
-let KEY=NEW,S,size=1,pace=120,wipe=.24,W=800,H=400,acc=0,last=0,shake=0,vp=0,lo=0,hi=1,shown=12,sel=null,town=null,vis={},parts=[],flares=[],rises={},ghosts=[],flash=0,cold=0,cyc=1,booted=false,hits=[];
+let KEY=NEW,S,size=2,pace=120,wipe=.24,W=800,H=400,acc=0,last=0,shake=0,vp=0,lo=0,hi=1,shown=12,sel=null,town=null,vis={},parts=[],flares=[],rises={},ghosts=[],flash=0,cold=0,cyc=1,booted=false,hits=[];
 let AI=null,aiOn=false,aiBusy=false,aiNext=0,speak={by:null,till:0};
 const cam={c:0,z:16,zt:16,follow:true,to:null};
 let lite=false,lag=0,slow=0;                                            // drops the costly extras when a device struggles
 const SHARED=document.documentElement.dataset.shared==='1';           // one world for everybody, played back from a file
-const COIN=window.name==='coin'||/[?&]coin\b/.test(location.search),MAPPED=window.name==='island',eye={x:0,y:0,r:1,R:1,X:0,Y:0,tx:null,k:0,t:0,d:0,dt:0,n:null,nn:0,grab:null,top:0,bottom:0,lx:null,ly:0,la:0,home:0,fire:false,off:false};if(COIN){document.documentElement.classList.add('coin');wipe=0}if(MAPPED)document.documentElement.classList.add('island');
-const STILL=!!window.__still||COIN||MAPPED,sway={x:0,y:0,tx:0,ty:0};                  // the view leans a little towards the pointer
+const COIN=window.name==='coin'||/[?&]coin\b/.test(location.search),MAPPED=window.name==='island',SCENE=window.name==='scene',eye={x:0,y:0,r:1,R:1,X:0,Y:0,tx:null,k:0,t:0,d:0,dt:0,n:null,nn:0,top:0,bottom:0,lx:null,ly:0,la:0,home:0,fire:false,off:false};if(COIN){document.documentElement.classList.add('coin');wipe=0}if(MAPPED)document.documentElement.classList.add('island');if(SCENE){document.documentElement.classList.add('scene');wipe=0}
+const STILL=!!window.__still||COIN||MAPPED||SCENE,sway={x:0,y:0,tx:0,ty:0};                  // the view leans a little towards the pointer
+const COINISH=COIN,SCENIC=SCENE,MOONS=()=>COIN?eye.d*.12:0,grabOn=()=>COIN?eye.d<=.04&&eye.k>=1:!S.over;
 const deep=u=>clamp(14*u,5,26);                                          // how far back the ground goes, in pixels
 
 /* ---------- where things are ---------- */
@@ -1112,12 +1243,14 @@ const now_=()=>S.t+(S.over?0:Math.min(.999,acc));                       // the e
 const X=t=>W/2+(t-cam.c)*cam.z,T=x=>cam.c+(x-W/2)/cam.z;
 const yb=()=>COIN?(H-eye.bottom-Math.max(150,H-eye.bottom-eye.top)*.26)*(1-eye.d)+H*.8*eye.d:H*.8,ya=()=>COIN?Math.max(60,H-eye.bottom-eye.top)*.4*(1-eye.d)+H*.36*eye.d:H*.36,Y=lp=>yb()-(lp-lo)/(hi-lo)*ya();
 const ease=k=>k*k*(3-2*k);
+/* the land settles: each day leans on the two either side of it, so a wild week is a range of hills and not a saw */
+const SM={h:null,n:0,t:0,a:[]},settled=()=>{const h=S.hist,n=h.length;if(SM.h!==h||SM.n!==n||SM.t!==h[0].t){const l=h.map(q=>Math.log(q.p)),w=[4,3,1];SM.a=l.map((v,i)=>{let s=0,k=0;for(let d=-2;d<=2;d++){const q=l[i+d];if(q!==undefined){s+=q*w[Math.abs(d)];k+=w[Math.abs(d)]}}return s/k});SM.h=h;SM.n=n;SM.t=h[0].t}return SM.a};
 function high(t){                                                       // log height of the land at a day
-  const h=S.hist,i0=t-h[0].t;if(i0<=0)return Math.log(h[0].p);
-  const i=Math.floor(i0),a=Math.log(h[Math.min(i,h.length-1)].p);
-  if(i>=h.length-1)return a+(vp-a)*ease(clamp((t-S.t)/Math.max(acc,.001),0,1));
-  return a+(Math.log(h[i+1].p)-a)*ease(i0-i);
+  const h=settled(),i0=t-S.hist[0].t;if(i0<=0)return h[0];
+  const i=Math.min(Math.floor(i0),h.length-1),e=i>=h.length-1?h[i]:h[i]+(h[i+1]-h[i])*ease(i0-i),end=now_(),w=Math.max(2.1,62/cam.z);
+  return t<=end-w?e:e+(vp-e)*ease(clamp((t-end+w)/w,0,1));
 }
+const flat=(t,k=1)=>clamp(1.75-Math.abs(groundY(t-.4)-groundY(t+.4))/(cam.z*.8)*.8*k,0,1);     // 1 on level ground, 0 on a cliff: things need somewhere to stand
 const groundY=t=>Y(high(t));
 const west=()=>S.hist[0].t;
 const viewDays=()=>[T(0),T(W)];
@@ -1128,8 +1261,8 @@ const SKY={cold:['#1f3f50','#b4cad0','#66899a'],mild:['#12474c','#f0bd96','#6f9f
 let nightK=0;
 function sky(){
   const w=S.warm,cool=w<50,k=cool?clamp((w-12)/38,0,1):clamp((w-50)/32,0,1),pick=i=>cool?mix(SKY.cold[i],SKY.mild[i],k):mix(SKY.mild[i],SKY.warm[i],k);
-  const dead=clamp(1-S.light/45,0,.95),d=Math.max(dead,nightK*.86);
-  return[mix(pick(0),SKY.dark[0],d),mix(pick(1),SKY.dark[1],d),d,mix(pick(2),SKY.dark[2],d)];
+  const L=lookNow(),dead=clamp(1-S.light/45,0,.95),d=Math.max(dead,nightK*.86,L.aur*.9,longK*.98),wet=(c,i)=>mix(mix(c,['#456a72','#a3b9b6','#7b999b'][i],.74*L.rain),['#8fa9b6','#e2ebec','#bccdd3'][i],Math.min(.8,.9*L.snow)),hot=(c,i)=>mix(c,['#2f8f7c','#ffc860','#f4c98a'][i],.85*L.heat);
+  return[mix(hot(wet(pick(0),0),0),SKY.dark[0],d),mix(hot(wet(pick(1),1),1),SKY.dark[1],d),d,mix(hot(wet(pick(2),2),2),SKY.dark[2],d),L];
 }
 
 /* ---------- drawing the world ---------- */
@@ -1141,24 +1274,25 @@ function draw(now){
   if(on){land.moveTo(x0,groundY(T(x0)));for(let x=x0+step;x<x1;x+=step)land.lineTo(x,groundY(T(x)));land.lineTo(x1,groundY(T(x1)))}
   const fillLand=new Path2D(land);if(on){fillLand.lineTo(x1,H+30);fillLand.lineTo(x0,H+30);fillLand.closePath()}
   g.save();g.beginPath();if(COIN&&eye.d<.985)g.arc(eye.X,eye.Y,eye.R,0,7);else g.rect(wx,0,W-wx,H);g.clip();
-  const [s0,s1,d,sm]=sky();
+  const [s0,s1,d,sm,sk]=sky();
   let gr=g.createLinearGradient(0,0,0,H*.82);gr.addColorStop(0,s0);gr.addColorStop(.5,sm);gr.addColorStop(1,s1);g.fillStyle=gr;g.fillRect(0,0,W,H);
   if(flash>0){g.globalAlpha=flash*.55;gr=g.createRadialGradient(W*.8,H*.1,0,W*.8,H*.1,H*1.2);gr.addColorStop(0,'#fff3cf');gr.addColorStop(1,'rgba(255,243,207,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.globalAlpha=1}
   if(shake>0&&!still)g.translate(Math.sin(now/19)*shake,Math.cos(now/23)*shake*.6);
   const heavens=()=>{const gone=lost(S);g.fillStyle='#fff';
   STARS.forEach((s,i)=>{if(i<gone)return;const tw=still?1:.75+.25*Math.sin(now/700+i*2.1);g.globalAlpha=clamp((.42+.6*d)*tw*(1-s.y*.8),.1,1);g.beginPath();g.arc(s.x*W,s.y*H,s.r*(1+d*.4),0,7);g.fill()});
-  for(const q of flares){const s=STARS[q.i],k=(now-q.t)/1600;if(k<0||k>1)continue;g.globalAlpha=1-k;g.strokeStyle='#ff8468';g.lineWidth=2.5;g.beginPath();g.arc(s.x*W,s.y*H,3+k*34,0,7);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(s.x*W,s.y*H,Math.max(0,5*(1-k*1.6)),0,7);g.fill()}
+  for(const q of flares){const s=STARS[q.i],k=(now-q.t)/2600;if(k<0||k>1)continue;g.globalAlpha=1-k;g.strokeStyle='#ff8468';g.lineWidth=2.5;g.beginPath();g.arc(s.x*W,s.y*H,3+k*34,0,7);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(s.x*W,s.y*H,Math.max(0,5*(1-k*1.6)),0,7);g.fill()}
   g.globalAlpha=1;
-  const R=clamp(H*.07,20,40),moon=(x,y,v,c,sh)=>{const r=R*Math.sqrt(clamp(v,.1,6));if(d>.4)glow(x,y,r*2.6,(d-.4)*.8);g.save();g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.clip();g.fillStyle=sh;g.beginPath();g.arc(x+r*.42,y+r*.3,r,0,7);g.fill();g.globalAlpha=.35;g.fillStyle=c;for(const[a,b,q]of[[.25,.2,.16],[-.35,.35,.12],[.5,-.2,.1]]){g.beginPath();g.arc(x+r*a,y+r*b,r*q,0,7);g.fill()}g.restore()};
-  moon(W*.58,H*.18,S.x/100,'#fff0c9','#f2d191');moon(W*.8,H*.15,S.y/5e5,'#f1f7f7','#c2d8da');
+  if(sk.heat>0&&d<.8)sun_(sk.heat*(1-d));if(sk.bow>0)rainbow(sk.bow*(1-d));if(sk.aur>0)aurora(now,sk.aur,still);lines_(now);
+  const R=clamp(H*.07,20,40),moon=(x,y,v,c,sh)=>{const r=R*Math.sqrt(clamp(v,.1,3.4));if(d>.4)glow(x,y,r*2.6,(d-.4)*.8);g.save();g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.clip();g.fillStyle=sh;g.beginPath();g.arc(x+r*.42,y+r*.3,r,0,7);g.fill();g.globalAlpha=.35;g.fillStyle=c;for(const[a,b,q]of[[.25,.2,.16],[-.35,.35,.12],[.5,-.2,.1]]){g.beginPath();g.arc(x+r*a,y+r*b,r*q,0,7);g.fill()}g.restore()};
+  const low=SCENIC?.03:MOONS();moon(W*.58,H*(.18+low),S.x/(S.X0||100),'#fff0c9','#f2d191');moon(W*.8,H*(.15+low),S.y/(S.Y0||5e5),'#f1f7f7','#c2d8da');
   /* clouds */
   g.fillStyle=mix(s1,'#ffffff',.45*(1-d));
   for(let i=0;i<6;i++){const w=W*(.09+.07*hash(i+50)),span=W+w*3,x=((hash(i+9)*span+(still?0:now/1000*(3+4*hash(i)))-cam.c*cam.z*.05)%span+span)%span-w*1.5,y=H*(.24+.24*hash(i+21));g.globalAlpha=.3;g.beginPath();g.ellipse(x,y,w,H*.012,0,0,7);g.ellipse(x+w*.2,y-H*.012,w*.55,H*.014,0,0,7);g.fill()}
   g.globalAlpha=1};
-  const snap=v=>Math.round(v*dpr)/dpr,eR=F<W+60?snap(F)-48:W+80,eL=L>-60?snap(L)+48:-80,skyIn=(a,b)=>{if(b<=a)return;g.save();g.beginPath();g.rect(a,-20,b-a,H*.62+20);g.clip();heavens();g.restore()};
+  const snap=v=>Math.round(v*dpr)/dpr,eR=F<W+60?snap(F)-20:W+80,eL=L>-60?snap(L)+48:-80,skyIn=(a,b)=>{if(b<=a)return;g.save();g.beginPath();g.rect(a,-20,b-a,H*.62+20);g.clip();heavens();g.restore()};
   g.save();g.translate(W*.52,H*.66);g.scale(1,.62*H/(W*.32)<1?.62*H/(W*.32):1);const glowSky=g.createRadialGradient(0,0,0,0,0,W*.3);glowSky.addColorStop(0,mix(s1,'#fff3dc',.4)+'9c');glowSky.addColorStop(1,s1+'00');g.globalAlpha=1-d*.85;g.fillStyle=glowSky;g.beginPath();g.arc(0,0,W*.3,0,7);g.fill();g.restore();
   skyIn(eL,eR);
-  if(!still&&d<.3&&S.warm>34)birds(now,1-d/.3);
+  if(!still&&d<.3&&S.warm>34&&!sk.rain&&!sk.snow&&fogK<.2)birds(now,1-d/.3);
   /* hills: each layer nearer, greener and quicker to move */
   const hill=(k,base,amp,c,lean,wood)=>{const off=cam.c*cam.z*k+sway.x*lean,hy=x=>{const q=(x+off)/1000;return H*(base-amp*(Math.sin(q*5.1)+.6*Math.sin(q*11.3+1)+.3*Math.sin(q*23+2)))+sway.y*lean*.35};
     g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+12;x+=12)g.lineTo(x,hy(x));g.lineTo(W+12,H);g.fill();
@@ -1166,10 +1300,13 @@ function draw(now){
   const mist=(y,h,a)=>{const q=g.createLinearGradient(0,y-h,0,y+h*.7);q.addColorStop(0,s1+'00');q.addColorStop(.6,s1+Math.round(255*a).toString(16).padStart(2,'0'));q.addColorStop(1,s1+'00');g.fillStyle=q;g.fillRect(-20,y-h,W+40,h*1.7)};
   hill(.08,.51,.045,mix(s1,s0,.34),5,0);mist(H*.61,H*.12,.4);
   /* locks are mountains, standing where they were made */
-  const mount=(t,n,k)=>{const cx=X(t);if(k<=0||cx<-W*.4||cx>W*1.4)return;const top=groundY(clamp(t,west(),TN)),hh=H*(.13+n/6e4*.2)*Math.min(1.25,Math.max(.5,u))*k,by=H*1.02,full=by-(top-hh),ww=full*.72,c=mix(s1,'#3c4a4c',.62-d*.2),ty=top-hh;
+  const mount=(t0,n,k)=>{const t=t0-4.5,cx=X(t);if(k<=0||cx<-W*.4||cx>W*1.4)return;const top=groundY(clamp(t,west(),TN)),low=n<3e4,hh=H*(low?.13:.13+n/6e4*.2)*Math.min(1.25,Math.max(.95,u))*k,by=H*1.02,full=by-(top-hh),ww=full*(low?1.05:.72),c=low?mix(mix(s1,'#4f8a63',.72),'#0f2a2b',d*.6):mix(s1,'#3c4a4c',.62-d*.2),ty=top-hh;
+    if(low){g.fillStyle=c;g.beginPath();g.moveTo(cx-ww,by);g.bezierCurveTo(cx-ww*.5,by-full*.2,cx-ww*.42,ty,cx,ty);g.bezierCurveTo(cx+ww*.42,ty,cx+ww*.5,by-full*.2,cx+ww,by);g.fill();g.fillStyle=mix(c,'#0a1f20',.16);g.beginPath();g.moveTo(cx+ww,by);g.bezierCurveTo(cx+ww*.5,by-full*.2,cx+ww*.42,ty,cx,ty);g.bezierCurveTo(cx+ww*.2,ty+full*.1,cx+ww*.2,by-full*.3,cx+ww*.3,by);g.fill();tree(cx+4*u,ty+2,34*u*k,Math.max(40,S.warm),d,.7);return}
     g.fillStyle=c;g.beginPath();g.moveTo(cx-ww,by);g.quadraticCurveTo(cx-ww*.35,by-full*.55,cx,ty);g.quadraticCurveTo(cx+ww*.3,by-full*.62,cx+ww,by);g.fill();
     g.fillStyle=mix(c,'#0a1f20',.28);g.beginPath();g.moveTo(cx,ty);g.quadraticCurveTo(cx+ww*.3,by-full*.62,cx+ww,by);g.lineTo(cx+ww*.12,by);g.quadraticCurveTo(cx+ww*.16,by-full*.5,cx,ty);g.fill();
-    const q=hh*.36;g.fillStyle=mix('#f4faf8',c,d*.55);g.beginPath();g.moveTo(cx,ty);g.lineTo(cx+q*.62,ty+q*.95);g.lineTo(cx+q*.22,ty+q*.8);g.lineTo(cx-q*.05,ty+q*1.2);g.lineTo(cx-q*.3,ty+q*.82);g.lineTo(cx-q*.66,ty+q*1.05);g.closePath();g.fill()};
+    const q=hh*.36;
+    if(n>=6e4){const at=(a,b)=>[cx+q*a,ty+q*b];for(const [lw,col] of [[1,mix('#5fa9bd',c,d*.5)],[.42,mix('#e2f5f8',c,d*.4)]]){g.fillStyle=col;const w=lw*q*.15;g.beginPath();g.moveTo(...at(-.04,.8));g.bezierCurveTo(...at(-.3,1.3),...at(.16,1.7),...at(-.12,2.2));g.bezierCurveTo(...at(-.34,2.7),...at(.06,3.2),...at(-.1,4.6));g.lineTo(cx-q*.1+w*2.6,ty+q*4.6);g.bezierCurveTo(cx+q*.06+w*2.2,ty+q*3.2,cx-q*.34+w*2,ty+q*2.7,cx-q*.12+w*1.5,ty+q*2.2);g.bezierCurveTo(cx+q*.16+w*1.1,ty+q*1.7,cx-q*.3+w*.8,ty+q*1.3,...at(-.04+lw*.05,.8));g.fill()}}
+    g.fillStyle=mix('#f4faf8',c,d*.55);g.beginPath();g.moveTo(cx,ty);g.lineTo(cx+q*.62,ty+q*.95);g.lineTo(cx+q*.22,ty+q*.8);g.lineTo(cx-q*.05,ty+q*1.2);g.lineTo(cx-q*.3,ty+q*.82);g.lineTo(cx-q*.66,ty+q*1.05);g.closePath();g.fill()};
   for(const l of S.locks){const k=rises[l.id]=still?1:Math.min(1,(rises[l.id]??0)+.014);mount(l.t,l.tok,1-(1-k)**3)}
   ghosts=ghosts.filter(q=>(q.k-=.012)>0);for(const q of ghosts)mount(q.t,q.n,q.k);
   hill(.2,.6,.036,mix(mix(s1,s0,.56),'#2f6a5c',.24),9,clamp(H*.024,9,15));if(!lite)mist(H*.7,H*.1,.34);
@@ -1183,10 +1320,14 @@ function draw(now){
   }
   /* where the world stops: empty sky to the east, and before the first day */
   gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,s0);gr.addColorStop(.4,sm);gr.addColorStop(.74,mix(s1,sm,.25));gr.addColorStop(1,mix(s1,'#10302f',.9));g.fillStyle=gr;
-  if(F<W+60){const e=eR;for(let i=0;i<24;i++){g.globalAlpha=((i+1)/25)**1.6;g.fillRect(e+i*2,0,2,H)}g.globalAlpha=1;g.fillRect(e+48,0,W-F+90,H);skyIn(eR,W+80)}
+  if(F<W+60){const e=eR;for(let i=0;i<10;i++){g.globalAlpha=((i+1)/11)**1.6;g.fillRect(e+i*2,0,2,H)}g.globalAlpha=1;g.fillRect(e+20,0,W-F+90,H);skyIn(eR,W+80)}
   if(L>-60){const e=eL;for(let i=0;i<24;i++){g.globalAlpha=((i+1)/25)**1.6;g.fillRect(e-(i+1)*2,0,2,H)}g.globalAlpha=1;g.fillRect(-30,0,e-48+30,H);skyIn(-80,eL)}
   if(on){folk(u,d,wx,TN,now,still);if(d>.42&&!still)fireflies(u,(d-.42)/.4,wx,TN,now)}
+  if(on&&E.flood!==undefined)flood(now,F,still);
+  if(longK>.01){g.fillStyle=`rgba(2,9,15,${.36*longK})`;g.fillRect(-20,-20,W+40,H+40);if(on)skyless(u,wx,longK)}
+  if(fogK>.01)fogbank(fogK,now,F,s1,d,still);
   near(wx,d,now,still);
+  if(sk.wind>.02&&!still)gusts(sk.wind,now);if(sk.rain>.02)rainfall(sk.rain,now,still);if(sk.snow>.02)snowing(sk.snow,now,still);
   for(const p of parts){g.globalAlpha=clamp(p.l,0,1);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
   if(cold>0){g.fillStyle=`rgba(200,225,235,${cold*.35})`;g.fillRect(-20,-20,W+40,H+40)}
   g.restore();
@@ -1194,6 +1335,7 @@ function draw(now){
   mini();
 }
 const glow=(x,y,r,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(255,226,160,${a})`);q.addColorStop(1,'rgba(255,226,160,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const skyless=(u,wx,k)=>{for(const v of S.vill){const x=X(v.t);if(x<wx-90||x>W+90||!livesIn(S,v).length)continue;glow(x,groundY(clamp(v.t,west(),now_()))-16*u,110*u,.34*k)}};       // the longest night: only their lamps
 function birds(now,a){
   g.strokeStyle='#12383a';g.lineWidth=1.8;g.globalAlpha=a*.6;g.beginPath();
   for(let f=0;f<2;f++){const sp=W*1.5,cx=((now/1000*(15+f*6)+f*W*.8-cam.c*cam.z*.06)%sp+sp)%sp-W*.2,cy=H*(.3+f*.1)+Math.sin(now/2300+f)*7;
@@ -1232,23 +1374,30 @@ function details(u,d,wx,x0,x1,TN,now,still){
   const shade=(x,y,w)=>{g.fillStyle=`rgba(4,20,20,${.3-.14*d})`;g.beginPath();g.ellipse(x+w*.45,y+1,w,Math.max(1.2,D*.13),0,0,7);g.fill()};
   g.lineCap='round';g.lineJoin='round';
   /* the top of the land remembers its weather */
-  const hop=cam.z<4?Math.ceil(4/cam.z):1;
+  const hop=cam.z<4?Math.ceil(4/cam.z):1,white=coverK,edge_=S.t-70;
   for(let t=a;t<TN;t+=hop){
-    const w=(H_[Math.min(t+1,S.t)-h0]||H_[H_.length-1]).w,e=Math.min(t+hop,TN),n=cam.z>8?4:1,f=[],c=mix(w<44?mix('#e6f1f2','#86a878',clamp((w-22)/22,0,1)):mix('#86a878','#dcc25a',clamp((w-52)/26,0,1)),'#1c3835',d*.72);
+    const w=(H_[Math.min(t+1,S.t)-h0]||H_[H_.length-1]).w,e=Math.min(t+hop,TN),n=cam.z>8?4:1,f=[];let c=mix(w<44?mix('#e6f1f2','#86a878',clamp((w-22)/22,0,1)):mix('#86a878','#dcc25a',clamp((w-52)/26,0,1)),'#1c3835',d*.72);if(white>.02&&t>edge_-20)c=mix(c,mix('#f4f9fa','#4c6670',d*.8),white*.86*clamp((t-edge_+20)/20,0,1));
     for(let i=0;i<=n;i++){const q=t+(e-t)*i/n;f.push([X(q)+(i===n?.8:0),groundY(q)])}
     g.fillStyle=c;g.beginPath();f.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));for(let i=n;i>=0;i--)g.lineTo(f[i][0]+lean,f[i][1]-D);g.fill();
     g.fillStyle=mix(c,'#ffffff',.16*(1-d));g.beginPath();f.forEach((p,i)=>i?g.lineTo(p[0]+lean*.6,p[1]-D*.62):g.moveTo(p[0]+lean*.6,p[1]-D*.62));for(let i=n;i>=0;i--)g.lineTo(f[i][0]+lean,f[i][1]-D);g.fill();
     g.strokeStyle=mix(c,'#0a2422',.42);g.lineWidth=Math.max(1.6,2.6*Math.min(1.4,u));g.beginPath();f.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
   }
+  marks_(u,d,wx,TN,now,still,put,gx,gy,shade);
   for(const r of S.rubble){const x=gx(r.t,.7);if(x<wx-40||x>W+40)continue;put(.7,()=>{const y=gy(r.t,.7);g.fillStyle=mix('#8b8f89','#1c3032',d*.7);for(let i=0;i<7;i++){const q=(i-3)*9*u,s=(3+5*hash(i+r.t))*u;g.beginPath();g.ellipse(x+q,y-s*.3,s,s*.7,0,Math.PI,0);g.fill()}})}
+  /* a crack runs down through the face of the land, and across the top */
+  const crack=(t,q,day,k)=>{const x=X(t),y=groundY(clamp(t,west(),TN)),w=(2.2+q*9)*u*k,L=Math.max(40*u,H*(.13+q*1.15))*k,r=i=>hash(day*7+i*5);
+    const vein=(x0,y0,dx,len,w0,n,sd)=>{const P=[];let cx=x0;for(let i=0;i<=n;i++){const p=i/n;P.push([cx,y0+len*p,w0*(1-p)**.8*(.75+.5*r(sd+i))]);cx+=dx/n+((i%2?1:-1)*(.5+r(sd+i+20))*(5.5*u+w0*.55))*(1-p*.4)}g.beginPath();P.forEach((c,i)=>i?g.lineTo(c[0]-c[2],c[1]):g.moveTo(c[0]-c[2],c[1]));for(let i=n;i>=0;i--)g.lineTo(P[i][0]+P[i][2],P[i][1]-(i%2?3*u:0));g.fill();return P};
+    g.fillStyle='#041012';const M=vein(x,y-1,(r(1)-.5)*50*u,L,w,8,2);vein(M[3][0],M[3][1],-L*.42,L*.34,w*.42,5,40);vein(M[5][0],M[5][1],L*.2,L*.22,w*.34,4,60);
+    g.beginPath();g.moveTo(x-w*.55+lean*1,y-D);g.lineTo(x-w*.2+lean,y-D);g.lineTo(x+w*.5,y-D*.55);g.lineTo(x+w*.35,y-D*.3);g.lineTo(x+w,y);g.lineTo(x-w,y);g.lineTo(x-w*.5,y-D*.35);g.lineTo(x-w*.1,y-D*.6);g.fill();hits.push({x,y:y+10,r:18,k:'crack',t:day})};
+  if(S.flow.q)crack(S.t+1-6,S.flow.q,S.t+1,E.crack?ease(clamp((now-E.crack)/900,0,1)):1);
   for(let t=a;t<=b;t++){
     const h=H_[t-h0];if(!h)continue;
-    if(h.q){const x=X(t-.5),y=groundY(t-.5);g.fillStyle='#051213';g.beginPath();g.moveTo(x-1.5*u+lean,y-D);g.lineTo(x+4*u,y-D*.45);g.lineTo(x+7*u,y);g.lineTo(x+2*u,y+H*.09);g.lineTo(x+5*u,y+H*.19);g.lineTo(x-2*u,y+H*.1);g.lineTo(x-7*u,y);g.lineTo(x-2*u,y-D*.4);g.fill();hits.push({x,y:y+10,r:16,k:'crack',t})}
+    if(h.q)crack(Math.max(west()+1,t-6),h.q,t,1);
     if(t>=S.t||t%hop)continue;
     for(let j=0;j<4;j++){
       const r=hash(t*97+j*31+7),q=t+(j+hash(t*13+j))/4;if(q>TN-.3)continue;const x=X(q);if(x<wx-40||x>W+40)continue;
       if(busy.some(v=>q>v[0]&&q<v[1]))continue;const v=hash(t*7+j*3),zz=hash(t*5+j*11),w=h.w;
-      if(r<.19){const z=.45+.55*zz,k=small(z)*u;put(z,()=>{const X_=gx(q,z),y=gy(q,z),s=(20+v*28)*k;shade(X_,y,s*.4);tree(X_,y,s,w,d,v)})}
+      if(r<.19){const z=.45+.55*zz,k=small(z)*u;const fl=flat(q);if(fl>.25)put(z,()=>{const X_=gx(q,z),y=gy(q,z),s=(20+v*28)*k*fl;shade(X_,y,s*.4);tree(X_,y,s,w,d,v)})}
       else if(r<.29){const z=.2+.75*zz;put(z,()=>{const X_=gx(q,z),y=gy(q,z),s=(5+v*6)*u*small(z);shade(X_,y,s*1.3);bush(X_,y,s,w,d)})}
       else if(r<.35&&u>.45){const z=.1+.7*zz;put(z,()=>{const X_=gx(q,z),y=gy(q,z),s=(4+v*5)*u;shade(X_,y,s);rock(X_,y,s,d)})}
       else if(r<.8&&u>.7){const z=.05+.8*zz;put(z,()=>tuft(gx(q,z),gy(q,z),u*small(z),w,d,v))}
@@ -1258,6 +1407,8 @@ function details(u,d,wx,x0,x1,TN,now,still){
   const seen=S.vill.filter(v=>{const x=X(v.t);return x>wx-260*u&&x<W+260*u});
   for(const v of seen)hamlet(v,u,d,now,still,put,gx,gy,shade);
   for(const q of S.builds){const x=gx(q.t,.3);if(x<wx-30||x>W+30)continue;const y=gy(q.t,.3);put(.3,()=>{shade(x,y,13*u);build(q,x,y,d,u,now)});hits.push({x,y:y-16*u,r:18*u,k:'build',q})}
+  for(const v of seen)lanterns(v,u,d,now,still,put,gx,gy);
+  chasms(u,d,wx,TN,gx);
   all.sort((p,q)=>q[0]-p[0]);for(const p of all)p[1]();
   for(const v of seen)sign_(v,u);
 }
@@ -1299,7 +1450,7 @@ function sign_(v,u){                                                    // a nam
   const n=houses(v),here=livesIn(S,v).length,x=X(v.t),y=groundY(v.t)-(48+n*1.2)*u-deep(u)-8;if(x<-80||x>W+80)return;
   const fs=clamp(cam.z*.95,13,19);g.font=FT(600,fs);g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
   g.lineWidth=4;g.strokeStyle='rgba(6,22,24,.75)';g.fillStyle=here?'#fff':'#a9c0bb';g.strokeText(v.name,x,y);g.fillText(v.name,x,y);
-  if(cam.z>7){g.font=FT(500,13);const t=here?here+(here===1?' person':' people'):'empty';g.strokeText(t,x,y+15);g.fillText(t,x,y+15)}
+  if(cam.z>7){g.font=FT(500,13);const t=here?here+(here===1?' person':' people'):v.lost?'lost on day '+num(v.lost):'empty';g.strokeText(t,x,y+15);g.fillText(t,x,y+15)}
   g.textAlign='start';hits.push({x,y:y-4,r:26,k:'vill',v});
 }
 function build(b,x,y,d,u,now){
@@ -1362,8 +1513,10 @@ function folk(u,d,wx,TN,now,still){
   for(const [z,b,o,x,out] of row){
     const y=groundY(o.p)-z*D-(COIN&&o.near&&!still?Math.max(0,Math.sin(now/150+b.id*1.7))*7*u:0),kid=clamp((S.t-b.born)/45,.45,1),s=24*u*(.88+.3*o.k)*kid*(1-.16*z);
     if(!out){g.fillStyle=`rgba(4,20,20,${.32-.14*d})`;g.beginPath();g.ellipse(x+s*.16,y+1.5,s*.42,Math.max(1,D*.1),0,0,7);g.fill()}
-    being(b,x,y+1,s,o.mv&&!still&&!out?now/130+b.id:0,out,d,o.dir,el.has(b.id));
+    const hop_=S.t<=feast&&!out&&!still?Math.max(0,Math.sin(now/170+b.id*1.7))*5*u:0;if(b.id===S.seeker&&S.t-S.lastYou>=5)glow(x+6*u,y-s*.7,70*u,.75);
+    being(b,x,y+1-hop_,s,o.mv&&!still&&!out?now/130+b.id:0,out,d,o.dir,el.has(b.id));
     hits.push({x,y:y-s*.55,r:Math.max(12,s*.6),k:'folk',b});
+    if(newborn&&newborn.id===b.id&&now<newborn.till&&!out){glow(x,y-s*.5,40*u,.6);g.font=FT(700,15);g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(6,22,24,.8)';g.lineJoin='round';g.strokeText(b.name,x,y-s*1.5);g.fillStyle='#ffdca3';g.fillText(b.name,x,y-s*1.5);g.textAlign='start'}
     if(b.id===sel||(b.id===speak.by&&now<speak.till)){const yy=y-s*1.4;g.fillStyle=b.id===sel?'#fff':COL[b.lean];g.beginPath();g.moveTo(x-6,yy-9);g.lineTo(x+6,yy-9);g.lineTo(x,yy-1);g.fill()}
   }
 }
@@ -1379,7 +1532,7 @@ function eyeMove(dt,now){
   if(eye.d<.02&&eye.dt===0&&!cam.follow){home();cam.zt=small_w()?15:25}
   eye.r=Math.min(H*(small_w()?.21:.235),W*.4,Math.max(90,(H-eye.top-eye.bottom)*.5));eye.t+=dt;
   eye.d=calm.matches?(eye.dt>.4?1:0):eye.d+(eye.dt-eye.d)*Math.min(1,dt/110);if(Math.abs(eye.d-eye.dt)<.002)eye.d=eye.dt;
-  const hv=homeVill(),hx=clamp(X(hv.t+.6),eye.r*.7,W-eye.r*.7),idle=eye.tx===null,x=clamp(idle?hx+(calm.matches?0:Math.sin(Math.max(0,eye.t-3500)/5600)*Math.min(W*.1,120)):eye.tx,eye.r*.5,W-eye.r*.5);
+  const hv=homeVill(),ch=(S.marks||[]).filter(q=>q.k==='chasm'&&q.d===S.t).pop(),vx=X(hv.t+.6),hx=clamp(ch?X(ch.t+2):vx<eye.r*.2?W*.5:vx,Math.min(W*.5,eye.r*.94),W-eye.r*.7),idle=eye.tx===null,x=clamp(idle?hx+(calm.matches?0:Math.sin(Math.max(0,eye.t-3500)/5600)*Math.min(W*.1,120)):eye.tx,eye.r*.5,W-eye.r*.5);
   const y=clamp(groundY(clamp(T(x),west(),now_()))-eye.r*.2,eye.top+eye.r*1.07,Math.max(eye.top+eye.r*1.07,H-eye.bottom-eye.r*1.07)),q=eye.x?Math.min(1,dt/(idle?700:90)):1;
   eye.x+=(x-eye.x)*q;eye.y=eye.y?eye.y+(y-eye.y)*Math.min(1,dt/300):y;
   eye.k=calm.matches||window.__still?1:1-(1-clamp((eye.t-600)/900,0,1))**3;
@@ -1387,21 +1540,9 @@ function eyeMove(dt,now){
   eye.R=eye.r*eye.k*(big/eye.r)**e;eye.X=eye.x+(W/2-eye.x)*e;eye.Y=eye.y+(H*.52-eye.y)*e;
   if(eye.dt>0){const z=(small_w()?15:25)+(small_w()?9:13)*e;cam.zt=z;cam.follow=false;cam.to=hv.t+1-(small_w()?0:W*.06/z)}
   if(eye.n!==null){eye.nn+=(eye.n-eye.nn)*Math.min(1,dt/260);nightK=eye.nn}else eye.nn=nightK;
-  /* the end of the line can be pulled */
-  const o=$('grab');if(o){const gx=clamp(X(now_()),30,W-34),gy=groundY(now_());o.style.transform=`translate(${gx}px,${gy}px)`;o.style.opacity=eye.d>.04||eye.k<1?0:1;o.style.pointerEvents=eye.d>.04?'none':''}
-}
-const feel=i=>i<=-.2?'A great earthquake':i<=-.1?'An earthquake':i<-.02?'A cold day':i<.02?'Nothing happens':i<.1?'A warm day':'A sudden summer';
-function makeGrab(){
-  const o=document.createElement('div');o.id='grab';o.innerHTML='<i></i><b><svg width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l5-5 5 5M3 16l5 5 5-5"/></svg></b><span>Pull the price</span>';o.setAttribute('aria-hidden','true');$('stage').append(o);
-  const say=o.lastChild,rest='Pull the price';let y0=0;
-  const at=e=>{const y=clamp(e.clientY-y0,6,H-6),p=Math.log(price(S)),lp=lo+(yb()-y)/ya()*(hi-lo),i=clamp(Math.exp(lp-p)-1,-.243,.3);eye.grab={i,lp:p+Math.log(1+i)};tell('grab',{on:1,i});say.innerHTML=`<em>${pctTxt(i)}</em> ${feel(i)}`;o.dataset.up=i>=.02?1:i<=-.02?-1:0};
-  o.onpointerdown=e=>{e.preventDefault();o.setPointerCapture(e.pointerId);y0=e.clientY-groundY(now_());o.classList.add('on','used');eye.tx=null;at(e)};
-  o.onpointermove=e=>{if(eye.grab)at(e)};
-  const end=ok=>{const q=eye.grab;eye.grab=null;o.classList.remove('on');say.textContent=rest;o.dataset.up=0;tell('grab',{on:0,i:q&&ok?q.i:0});if(!q||!ok||Math.abs(q.i)<.02)return;eye.t=1500;if(S.over)start(createWorld(2026));const r=market(S,q.i);if(r)after();else tell('spent',{kind:q.i>0?'buy':'sell'})};
-  o.onpointerup=()=>end(true);o.onpointercancel=()=>end(false);
 }
 const after=()=>{panelDue=true;tellState();setTimeout(tellMinds,9000)};
-const tell=(uc,d)=>{if((COIN||MAPPED)&&parent!==window)parent.postMessage({uc,...d},'*')};
+const tell=(uc,d)=>{if((COIN||MAPPED||SCENE)&&parent!==window)parent.postMessage({uc,...d},'*')};
 const tellState=()=>{const v=homeVill(),c={faith:0,record:0,doubt:0};S.folk.forEach(b=>c[b.lean]++);tell('state',{pop:S.folk.length,day:S.t,vill:v.name,vpop:livesIn(S,v).length,vage:S.t-v.day,lean:c})};
 /* guess what somebody does next */
 const DOES={flee:o=>`Pack up and move to ${o.to.name}`,edge:o=>`Move to ${o.to.name}, out on the new land`,join:o=>`Go and live near ${o.who.name}`,store:()=>'Fill the grain store',brace:()=>'Strengthen the houses',watch:()=>'Stand watch at the edge',count:()=>'Measure the moons all night',persuade:o=>`Argue with ${o.who.name}`,mourn:o=>`Sit with ${o.n}\u2019s grave`,sing:()=>'Get everyone singing',pray:()=>'Try to reach whoever is out there',west:()=>'Walk west, alone'};
@@ -1449,6 +1590,18 @@ function farewell(){
 }
 function keepWorld(){try{localStorage.setItem('underchart-2',JSON.stringify({...S,fx:[],at:Date.now(),acc}));tell('kept',{ok:true})}catch(x){tell('kept',{ok:false})}}
 function tellMinds(){}
+/* the ladder on the front page: a fresh copy of the world for every threshold you try */
+let base0=null,tries=0,trying=null;
+function tryStep(id){
+  const l=STEP[id];if(!l)return;base0=base0||JSON.stringify(createWorld(2026));clearTimeout(trying);
+  start(JSON.parse(base0));S.first=null;S.plea=null;S.lastPlea=S.t;S.mr=(S.mr+7919*tries++)|0;S.lastYou=S.t;pace=l.g==='wait'?1e9:45;acc=l.g==='wait'?0:.12;cam.zt=cam.z=W<620?13:clamp(W/40,19,30);cam.snap=true;if(l.g==='wait')cam.zt=cam.z*=.8;
+  if(id==='wind')mark(S,'flowers',S.t-3);
+  const say=l0=>{const e=S.log.find(q=>q.id>=l0&&(/^You /.test(q.truth||'')||/^s_/.test(q.kind)));tell('tried',{id,text:e?e.text:'',by:e?by(e):'',truth:e?e.truth:''})};
+  trying=setTimeout(()=>{const l0=S.lid;
+    if(l.g==='buy')market(S,l.at*1.015+.004);else if(l.g==='sell')market(S,-l.at-.006);else if(l.g==='burn')doBurn(S,'you',l.at*1e4);else if(l.g==='lock')doLock(S,'you',l.at);
+    else{const t0=S.t+l.at,ms=Math.max(420,3000/l.at),go=()=>{const from=S.lid;S.plea=null;S.lastPlea=S.t;tick(S);acc=0;panelDue=true;tell('days',{id,n:S.t-t0+l.at});if(S.t<t0)trying=setTimeout(go,ms);else{pace=60;say(from)}};pace=ms/800;go();return}
+    panelDue=true;say(l0)},420);
+}
 function chart(wx,land,fillLand,on){
   if(wx<2)return;
   g.save();g.beginPath();g.rect(0,0,wx,H);if(COIN)g.arc(eye.X,eye.Y,eye.R,0,7);g.clip(COIN?'evenodd':'nonzero');g.fillStyle='#fbfdfc';g.fillRect(0,0,W,H);
@@ -1460,7 +1613,7 @@ function chart(wx,land,fillLand,on){
     g.fillStyle=h.them?'#0a1f20':who>0?'#d99a2b':'#e0523a';g.beginPath();if(h.them)g.arc(x,y-13,5,0,7);else if(who>0){g.moveTo(x-6,y+18);g.lineTo(x+6,y+18);g.lineTo(x,y+8)}else{g.moveTo(x-6,y-18);g.lineTo(x+6,y-18);g.lineTo(x,y-8)}g.fill()}
   g.lineJoin='round';for(const[t,y]of ticks){g.strokeStyle='#fbfdfc';g.lineWidth=5;g.strokeText(t,14,y);g.fillStyle='#4d6664';g.fillText(t,14,y)}
   if(COIN){const ex=X(now_()),ey=groundY(now_());g.textBaseline='alphabetic';g.fillStyle='#0a1f20';g.font=FT(700,W<620?17:22);g.textAlign=W<620?'right':'left';g.fillText((Math.exp(vp)*1e3).toFixed(3),ex+(W<620?14:34),ey+(W<620?44:7));g.textAlign='start';g.restore();return}
-  g.fillStyle='#0a1f20';g.textBaseline='alphabetic';g.font=FT(700,clamp(W*.042,26,46));const ty=clamp(H*.13,40,58);g.fillText((price(S)*1e3).toFixed(3),14,ty);
+  g.fillStyle='#0a1f20';g.textBaseline='alphabetic';g.font=FT(700,Math.min(clamp(W*.042,26,46),Math.max(15,(wx-16)/2.75)));const ty=clamp(H*.13,40,58);g.fillText((price(S)*1e3).toFixed(3),14,ty);
   g.font=FT(500,14);g.fillStyle='#4d6664';g.fillText('play SOL per 1,000',15,ty+20);
   g.restore();
 }
@@ -1490,7 +1643,7 @@ function drawAtlas(){
   c.style.width=w+'px';c.style.height=H_+'px';c.width=Math.round(w*dpr);c.height=Math.round(H_*dpr);
   const cx=w/2,cy=(H_-(bot-top+A.rise+26)*z)/2+(A.rise-top)*z+4;
   let lo_=1e9,hi_=-1e9;for(const q of h){const l=Math.log(q.p);if(l<lo_)lo_=l;if(l>hi_)hi_=l}
-  const up=i=>10+(Math.log(h[clamp(Math.round(i),0,N_)].p)-lo_)/Math.max(.25,hi_-lo_)*(A.rise-10),at=(i,o,e)=>{const [x,y]=spot(i,o);return[x,y-(e??up(i))]};
+  const sm_=settled(),up=i=>10+(sm_[clamp(Math.round(i),0,N_)]-lo_)/Math.max(.25,hi_-lo_)*(A.rise-10),at=(i,o,e)=>{const [x,y]=spot(i,o);return[x,y-(e??up(i))]};
   k.setTransform(dpr,0,0,dpr,0,0);const sea=k.createLinearGradient(0,0,0,H_);sea.addColorStop(0,'#0e4147');sea.addColorStop(1,'#0a3036');k.fillStyle=sea;k.fillRect(0,0,w,H_);
   k.save();k.translate(cx,cy);k.scale(z,z);k.lineJoin=k.lineCap='round';
   const coast=new Path2D(),turnLen=Math.ceil(2*Math.PI*(A.a+A.p*turn(N_)/(2*Math.PI))/A.l)+2;for(let i=Math.max(0,N_-turnLen);i<=N_;i++){const [x,y]=spot(i,.2);i===Math.max(0,N_-turnLen)?coast.moveTo(x,y):coast.lineTo(x,y)}
@@ -1499,6 +1652,7 @@ function drawAtlas(){
   const cells=[];for(let i=0;i<N_;i++)cells.push([spot(i+.5,0)[1],i]);cells.sort((a,b)=>a[0]-b[0]);
   const vAt=new Map();S.vill.forEach(v=>vAt.set(clamp(Math.round(v.t-h0),0,N_-1),v));
   const lk=new Map();S.locks.forEach(l=>lk.set(clamp(l.t-h0,0,N_-1),l));const people=new Map();S.folk.forEach(b=>{const i=clamp(Math.floor((vis[b.id]?.p??villageOf(S,b).t)-h0),0,N_-1);people.set(i,[...(people.get(i)||[]),b])});
+  const mk=new Map();for(const q of S.marks||[]){const c={lake:[3,'#4f9aa6'],pond:[0,'#6fb7c2'],wheat:[2,'#e6b93f'],snow:[3,'#f7fbfc'],chasm:[1,'#081719'],flowers:[1,'#e79a96'],stone:[0,'#cfd6cf']}[q.k];if(c)for(let i=-c[0];i<=c[0];i++)mk.set(Math.floor(q.t-h0)+i,c[1])}
   const poly=(pts,col)=>{k.fillStyle=col;k.beginPath();pts.forEach((p,j)=>j?k.lineTo(p[0],p[1]):k.moveTo(p[0],p[1]));k.closePath();k.fill()};
   const core=[],round=Math.min(N_,Math.ceil(2*Math.PI*A.a*2/A.l)+1),low=Math.min(...Array.from({length:round},(_,i)=>up(i)))-5;for(let i=0;i<=round;i++){const [x,y]=spot(i,-.42);core.push([x,y-low])}
   const hut=(x,y,s,col,on)=>{k.fillStyle=on?'#e6cfae':'#8d9287';k.fillRect(x-s*.5,y-s*.7,s,s*.7);if(on){k.fillStyle=col;k.beginPath();k.moveTo(x-s*.72,y-s*.66);k.lineTo(x,y-s*1.4);k.lineTo(x+s*.72,y-s*.66);k.fill();k.fillStyle='rgba(10,31,32,.3)';k.fillRect(x+s*.16,y-s*.7,s*.34,s*.7)}};
@@ -1508,11 +1662,11 @@ function drawAtlas(){
     const e=up(i+.5),d=h[i+1],wm=d.w,c0=spot(i-.04,-.5),c1=spot(i-.04,.5),c2=spot(i+1.04,.5),c3=spot(i+1.04,-.5),t0=(up(i)+0),t1=up(i+1),tops=[[c0[0],c0[1]-t0],[c1[0],c1[1]-t0],[c2[0],c2[1]-t1],[c3[0],c3[1]-t1]],base=[c0,c1,c2,c3];
     const col=wm<44?mix('#e8f2f2','#8ab07c',clamp((wm-22)/22,0,1)):mix('#7fae78','#dcbf58',clamp((wm-51)/20,0,1)),lit=mix(col,'#ffffff',.2*e/A.rise);
     for(const [p,q] of [[1,2],[3,0],...(i?[]:[[0,1]]),...(i<N_-1?[]:[[2,3]])]){const nx=(base[q][1]-base[p][1]),ny=-(base[q][0]-base[p][0]),mxx=(base[p][0]+base[q][0])/2-(c0[0]+c2[0])/2,myy=(base[p][1]+base[q][1])/2-(c0[1]+c2[1])/2,s_=nx*mxx+ny*myy>0?1:-1;if(ny*s_<=0)continue;poly([tops[p],tops[q],[base[q][0],base[q][1]+3],[base[p][0],base[p][1]+3]],mix('#2f5a48','#143534',nx*s_>0?.55:.15))}
-    poly(tops,d.q?'#2a1f1c':lit);
+    poly(tops,d.q?'#2a1f1c':mk.get(i)||lit);
     const v=vAt.get(i),mid=at(i+.5,0,e);spots.push([cx+mid[0]*z,cy+mid[1]*z,i+h0,v]);
     if(d.q){k.strokeStyle='#e0523a';k.lineWidth=2.4;const a1=at(i+.5,-.42,e),a2=at(i+.62,-.1,e),a3=at(i+.4,.12,e),a4=at(i+.5,.45,e);k.beginPath();k.moveTo(...a1);k.lineTo(...a2);k.lineTo(...a3);k.lineTo(...a4);k.stroke()}
     const l=lk.get(i);if(l){const s=26+l.tok/6e4*22,[x,y]=mid;poly([[x-s*.62,y+3],[x,y-s],[x+s*.62,y+3]],'#7f8b8a');poly([[x,y-s],[x+s*.62,y+3],[x+s*.1,y+3]],'#5d6b6c');poly([[x,y-s],[x+s*.2,y-s*.66],[x,y-s*.74],[x-s*.2,y-s*.62]],'#f6fbf9')}
-    else if(!v&&!d.q){const near=S.vill.some(o=>Math.abs(o.t-h0-i)<houses(o)*.35+1);for(let j=0;j<2;j++){const f=hash((i+h0)*97+j*31+7);if(near||f>.34)continue;const [x,y]=at(i+.5,hash(i*5+j*11)*.8-.4,e),s=6+hash(i*7+j)*5;if(wm<36){k.strokeStyle='#6b5a4c';k.lineWidth=1.2;k.beginPath();k.moveTo(x,y);k.lineTo(x,y-s);k.stroke()}else{k.fillStyle='rgba(8,30,30,.2)';k.beginPath();k.ellipse(x+2,y,s*.5,s*.2,0,0,7);k.fill();k.fillStyle=wm<55?(f<.17?'#2f6f55':'#3f8259'):(f<.17?'#c8923a':'#8d9f3d');k.beginPath();if(f<.12){k.moveTo(x-s*.4,y);k.lineTo(x,y-s*1.3);k.lineTo(x+s*.4,y)}else k.ellipse(x,y-s*.6,s*.42,s*.6,0,0,7);k.fill()}}}
+    else if(!v&&!d.q&&!mk.has(i)){const near=S.vill.some(o=>Math.abs(o.t-h0-i)<houses(o)*.35+1);for(let j=0;j<2;j++){const f=hash((i+h0)*97+j*31+7);if(near||f>.34)continue;const [x,y]=at(i+.5,hash(i*5+j*11)*.8-.4,e),s=6+hash(i*7+j)*5;if(wm<36){k.strokeStyle='#6b5a4c';k.lineWidth=1.2;k.beginPath();k.moveTo(x,y);k.lineTo(x,y-s);k.stroke()}else{k.fillStyle='rgba(8,30,30,.2)';k.beginPath();k.ellipse(x+2,y,s*.5,s*.2,0,0,7);k.fill();k.fillStyle=wm<55?(f<.17?'#2f6f55':'#3f8259'):(f<.17?'#c8923a':'#8d9f3d');k.beginPath();if(f<.12){k.moveTo(x-s*.4,y);k.lineTo(x,y-s*1.3);k.lineTo(x+s*.4,y)}else k.ellipse(x,y-s*.6,s*.42,s*.6,0,0,7);k.fill()}}}
     if(v){const n=livesIn(S,v).length,m_=Math.min(7,houses(v));for(let j=0;j<m_;j++){const [x,y]=at(i+.5+(j%3-1)*1.05,(Math.floor(j/3)-.8)*.3+(j%2)*.08,e);hut(x,y,8.5,ROOF[(v.id+j)%5],n>0&&j<Math.max(1,Math.ceil(n/2.6)))}}
     for(const [j,b] of (people.get(i)||[]).slice(0,5).entries()){const [x,y]=at(i+.15+j*.17,.22+.2*hash(b.id),e);k.fillStyle=CLOAK[b.role];k.beginPath();k.ellipse(x,y-2.6,1.9,2.9,0,0,7);k.fill()}
   }
@@ -1539,9 +1693,9 @@ const span=()=>W/cam.z;
 function camera(dt){
   const zmin=Math.min(14,Math.max(1.2,W*Math.max(.2,.82-wipe)/Math.max(60,now_()-west()+6)));cam.zt=clamp(cam.zt,zmin,46);
   const anchor=cam.follow?null:cam.c;cam.z+=(cam.zt-cam.z)*Math.min(1,dt/160);
-  if(cam.follow){const t=now_()-W*(COIN&&W<620?.42:.34)/cam.z;cam.c=cam.snap?t:cam.c+(t-cam.c)*Math.min(1,dt/260);cam.snap=false}
+  if(cam.follow){const t=now_()-W*((COIN||SCENE)&&W<620?.42:.34)/cam.z;cam.c=cam.snap?t:cam.c+(t-cam.c)*Math.min(1,dt/260);cam.snap=false}
   else if(cam.to!==null){cam.c+=(cam.to-cam.c)*Math.min(1,dt/260);if(Math.abs(cam.to-cam.c)<.05)cam.to=null}
-  const a=west()+span()*(.5-wipe)-4,b=now_()-W*(COIN&&W<620?.42:.34)/cam.z;cam.c=clamp(cam.c,Math.min(a,b),b);
+  const a=west()+span()*(.5-wipe)-4,b=now_()-W*((COIN||SCENE)&&W<620?.42:.34)/cam.z;cam.c=clamp(cam.c,Math.min(a,b),b);
   $('today').hidden=cam.follow;
 }
 /* centre a day in the part of the screen that shows their side */
@@ -1559,22 +1713,166 @@ function spray(kind,n){
 }
 function effects(now){
   for(const e of S.fx){
+    if(e.kind==='rain'){E.rain=now;E.bow=now+8500;flash=Math.max(flash,.2)}
+    else if(e.kind==='snow'){E.snow=now;cold=Math.max(cold,.5)}
+    else if(e.kind==='aurora')E.aurora=now;
+    else if(e.kind==='harvest'){flash=1;feast=S.t;E.heat=now;spray('sun',110)}
+    else if(e.kind==='flood')E.flood=now+900;
+    else if(e.kind==='rift'){E.rift=now;shake=22;spray('dust',90)}
+    else if(e.kind==='constellation'){const n=lost(S);consLines={t:now,ids:Array.from({length:Math.min(8,e.n)},(_,i)=>n-1-i).filter(i=>i>=0&&i<STARS.length)}}
+    else if(e.kind==='step')toast(e.id,e.first);
     if(snd)snd.play(e);
-    if(e.kind==='quake'){shake=Math.min(15,e.v*54);spray('dust',50);cold=.8}
-    else if(e.kind==='summer'){flash=1;spray('sun',80)}
+    if(e.kind==='quake'){E.crack=now;shake=Math.min(15,e.v*54);spray('dust',50);cold=.8}
+    else if(e.kind==='summer'){flash=1;spray('sun',80);E.heat=now;if(S.minds&&S.folk[0]&&S.folk[0].born===S.t)newborn={id:S.folk[0].id,till:now+14000}}
     else if(e.kind==='warm'){flash=Math.max(flash,.45);spray('sun',26)}
-    else if(e.kind==='cold'){cold=Math.max(cold,.4);spray('snow',38)}
+    else if(e.kind==='cold'){cold=Math.max(cold,.3);E.wind=now}
     else if(e.kind==='burn'){const n=lost(S);for(let i=0;i<e.v;i++)flares.push({i:n-1-i,t:now+i*160})}
     else if(e.kind==='heard'){flash=1;spray('sun',60)}
     else if(e.kind==='unheard')cold=Math.max(cold,.35);
     else if(e.kind==='fall')ghosts.push({t:e.t,n:e.n,k:1});
     else if(e.kind==='said'){speak={by:e.by,till:now+9000};const q=S.log.find(l=>l.id===e.id);if(q)onSaid(q)}
   }
-  S.fx=[];flares=flares.filter(q=>now-q.t<1700);
+  S.fx=[];flares=flares.filter(q=>now-q.t<2700);
 }
 
+/* ---------- what each threshold looks like ---------- */
+const E={};let fogK=0,longK=0,coverK=0,feast=-1,pull=null,consLines=null,newborn=null;       // E holds when each one started
+const env=(k,dur,a,b)=>{if(E[k]===undefined)return 0;const t=(last-E[k])/1000;return t<0||t>dur?0:Math.max(0,Math.min(1,t/a,(dur-t)/b))};
+const since_=k=>E[k]===undefined?1e9:(last-E[k])/1000;
+const lastSnow=()=>{for(let i=(S.marks||[]).length-1;i>=0;i--)if(S.marks[i].k==='snow')return S.marks[i].d;return-99};
+const lookNow=()=>({rain:env('rain',15,1.2,4),bow:env('bow',13,3,4),snow:Math.max(env('snow',14,1,4),S.t-lastSnow()<3?.42:0),aur:env('aurora',34,2.5,6),heat:env('heat',18,1.2,6),wind:env('wind',7,.6,2.5)});
+const L_=(c,a)=>{const v=hx(c);return`rgba(${v[0]},${v[1]},${v[2]},${a})`};
+
+/* lights in the sky: painted small, then stretched, which is what makes them soft */
+let auC=null,auS=null,auAt=-1;
+function aurora(now,a,still){
+  if(!auC){auC=document.createElement('canvas');auC.width=150;auC.height=96;
+    auS=[['#7dffc0','#2bd19b'],['#6ff2ea','#3f93dd'],['#d59bff','#ff86b8']].map(([lo_,hi_])=>{const c=document.createElement('canvas');c.width=2;c.height=64;const q=c.getContext('2d'),r=q.createLinearGradient(0,0,0,64);r.addColorStop(0,L_(hi_,0));r.addColorStop(.45,L_(hi_,.4));r.addColorStop(.86,L_(lo_,.95));r.addColorStop(1,L_(lo_,0));q.fillStyle=r;q.fillRect(0,0,2,64);return c})}
+  if(now-auAt>45||now<auAt){auAt=now;const q=auC.getContext('2d'),t=still?3:now/1000;q.globalCompositeOperation='source-over';q.clearRect(0,0,150,96);q.globalCompositeOperation='lighter';
+    for(let c=0;c<3;c++)for(let x=0;x<150;x++){const p=x/150,b=74-15*c+9*Math.sin(p*6+t*.34+c*2.1)+5*Math.sin(p*15-t*.5+c),h=38+13*Math.sin(p*8+t*.6+c*1.7)+7*Math.sin(p*27+t*1.3),f=Math.abs(Math.sin(p*19+t*.8+c*2.1+Math.sin(p*7-t*.3)*2));q.globalAlpha=.11+.44*f*f;q.drawImage(auS[c],x,b-h,1.5,h)}}
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a*.95;g.imageSmoothingEnabled=true;g.drawImage(auC,-10,H*.01,W+20,H*.53);g.restore();
+}
+function sun_(a){const x=W*.69,y=H*.29,r=H*.085;g.save();g.globalAlpha=a;let q=g.createRadialGradient(x,y,r*.6,x,y,H*.75);q.addColorStop(0,'rgba(255,240,190,.95)');q.addColorStop(.25,'rgba(255,214,130,.42)');q.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,H*.75,0,7);g.fill();g.fillStyle='#fffbe6';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+/* a cold wind is only visible in what it carries */
+function gusts(k,now){
+  g.save();g.lineCap='round';g.strokeStyle='#eef7f8';for(let i=0;i<11;i++){const v=.7+.7*hash(i*7+401),sp=W+500,x=((hash(i*3+411)*sp-now/1000*430*v)%sp+sp)%sp-250,y=H*(.26+.42*hash(i*5+421))+Math.sin(now/600+i)*6,l=(90+120*hash(i+431))*v;g.globalAlpha=k*(.28+.4*hash(i+441));g.lineWidth=1.6+1.2*hash(i+451);g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+l*.4,y-9,x+l*.6,y+10,x+l,y-2);if(i%3===0)g.bezierCurveTo(x+l*1.16,y-9,x+l*1.12,y-24,x+l*1.02,y-19);g.stroke()}
+  g.globalAlpha=k;for(let i=0;i<26;i++){const v=.7+.6*hash(i*9+461),sp=W+120,x=((hash(i*3+471)*sp-now/1000*330*v)%sp+sp)%sp-60,y=H*(.34+.42*hash(i*5+481))+Math.sin(now/260+i*2)*13;g.save();g.translate(x,y);g.rotate(now/180+i);g.fillStyle=['#e4a23c','#c96f45','#8fae55','#f1e3c0'][i%4];g.beginPath();g.ellipse(0,0,5,2.4,0,0,7);g.fill();g.restore()}g.restore();
+}
+function rainbow(a){g.save();g.globalAlpha=a*.42;g.lineWidth=H*.016;['#ff8f7a','#ffc27d','#ffe9a0','#a9dfa0','#8fd0e6','#b7a3e6'].forEach((c,i)=>{g.strokeStyle=c;g.beginPath();g.arc(W*.4,H*.92,H*(.74-i*.016),Math.PI,0);g.stroke()});g.restore()}
+/* the stars that are about to go, joined up one last time */
+function lines_(now){
+  if(!consLines)return;const t=(now-consLines.t)/1000;if(t>5){consLines=null;return}
+  const p=consLines.ids.map(i=>STARS[i]).sort((a,b)=>a.x-b.x),a=Math.min(1,t/.4,(5-t)/1.6),red=clamp((t-1.7)/1.1,0,1);
+  g.save();g.globalAlpha=a;g.strokeStyle=mix('#fff3cf','#ff8468',red);g.lineWidth=2;g.beginPath();p.forEach((s,i)=>i?g.lineTo(s.x*W,s.y*H):g.moveTo(s.x*W,s.y*H));g.stroke();
+  for(const s of p){g.fillStyle=mix('#ffffff','#ff8468',red);g.beginPath();g.arc(s.x*W,s.y*H,(3.4-2*red)*Math.max(1,s.r),0,7);g.fill()}g.restore();
+}
+function rainfall(k,now,still){
+  const n=Math.round((lite?70:190)*k),t=still?0:now/1000;g.strokeStyle='rgba(222,240,244,.5)';g.lineWidth=1.4;g.lineCap='round';g.beginPath();
+  for(let i=0;i<n;i++){const v=.75+.5*hash(i*7+1),y=((hash(i*5+3)+t*v*1.35)%1)*(H+60)-30,x=((hash(i*3+2)*(W+160)-y*.2)%(W+160)+W+160)%(W+160)-60;g.moveTo(x,y);g.lineTo(x-4.4*v,y+20*v)}g.stroke();
+  if(still)return;g.strokeStyle='rgba(230,245,248,.55)';g.lineWidth=1.2;g.beginPath();for(let i=0;i<26*k;i++){const q=t*1.7+hash(i*11),c=Math.floor(q),p=q-c,x=hash(c*17+i*29)*W,y=groundY(clamp(T(x),west(),now_()))-deep(clamp(cam.z/16,.3,2.5))*hash(c*5+i);if(x>X(now_()))continue;g.moveTo(x+2+6*p,y);g.ellipse(x,y,2+6*p,(2+6*p)*.3,0,0,7)}g.stroke();
+}
+function snowing(k,now,still){
+  const n=Math.round((lite?70:170)*k),t=still?0:now/1000;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();
+  for(let i=0;i<n;i++){const v=hash(i*7+1),r=1.1+2.3*v*v,y=((hash(i*5+3)+t*(.05+.07*v))%1)*(H+20)-10,x=((hash(i*3+2)*W-t*(12+26*v)+Math.sin(t*.9+i)*14)%W+W)%W;g.moveTo(x+r,y);g.arc(x,y,r,0,7)}g.fill();
+}
+function fogbank(k,now,F,s1,d,still){
+  const c=mix(mix(s1,'#eef3f1',.72),'#2b4448',d*.75),e=Math.min(W+40,F),far=SCENIC?.86:.62;k*=SCENIC?1:.7;let q=g.createLinearGradient(e-W*far,0,e,0);q.addColorStop(0,c+'00');q.addColorStop(.45,L_(c,.42));q.addColorStop(.8,L_(c,.86));q.addColorStop(1,c);
+  g.save();g.globalAlpha=k*.94;g.fillStyle=q;g.fillRect(-20,-20,W+60,H+40);const t=still?0:now/1000;
+  for(let i=0;i<8;i++){const w=W*(.2+.16*hash(i+301)),sp=W*1.1+w,x=e-W*(far-.11)+((hash(i+311)*sp-t*(6+9*hash(i+317)))%sp+sp)%sp-w*.3,y=H*(.34+.5*hash(i+331));g.save();g.translate(x,y);g.scale(1,.2+.1*hash(i));q=g.createRadialGradient(0,0,0,0,0,w);q.addColorStop(0,L_(mix(c,'#ffffff',.35*(1-d)),.75));q.addColorStop(1,c+'00');g.fillStyle=q;g.beginPath();g.arc(0,0,w,0,7);g.fill();g.restore()}
+  g.restore();
+}
+/* water finds its own level: up over the low ground, then back down to a lake */
+function flood(now,F,still){
+  const t=since_('flood');if(t>15||t<0)return;const v=S.vill[S.vill.length-1],U_=clamp(cam.z/16,.3,2.5),lowY=groundY(now_()),knee=Math.min(groundY(clamp(v.t-2,west(),now_())),groundY(clamp(v.t+3,west(),now_())))-7*U_,up=ease(clamp(t/3.4,0,1)),dn=ease(clamp((t-9)/6,0,1)),y0=H+30,lv=y0+(Math.min(lowY-26,knee)-y0)*up*(1-dn);
+  const wave=x=>still?lv:lv+Math.sin(x/38+now/420)*2.6+Math.sin(x/91-now/700)*3.2;let x=Math.min(W+10,F),pts=[];const east=x;while(x>-10){const gy=groundY(T(x));if(gy<lv-1&&x<east-30)break;pts.push([x,gy]);x-=6}
+  if(pts.length<2)return;const a=.82*Math.min(1,t/.8)*(1-dn*.4),q=g.createLinearGradient(0,lv,0,H);q.addColorStop(0,`rgba(74,150,160,${a})`);q.addColorStop(.3,`rgba(28,92,104,${a})`);q.addColorStop(1,`rgba(8,44,52,${a})`);
+  g.fillStyle=q;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],wave(p[0])):g.moveTo(p[0],wave(p[0])));for(let i=pts.length-1;i>=0;i--)g.lineTo(pts[i][0],Math.max(pts[i][1]+3,lv));g.fill();
+  if(east<W+5){g.beginPath();g.moveTo(east-1,wave(east));g.lineTo(W+20,wave(W));g.lineTo(W+20,H+20);g.lineTo(east-1,H+20);g.fill()}
+  g.strokeStyle=`rgba(235,250,250,${.8*(1-dn)})`;g.lineWidth=2.4;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],wave(p[0])):g.moveTo(p[0],wave(p[0])));if(east<W+5){g.moveTo(east,wave(east));g.lineTo(W+20,wave(W+20))}g.stroke();
+}
+
+/* ---------- what they leave on the land, for good ---------- */
+const MARK={flowers:['Flowers','You pushed the price up more than 10% on day {d}.'],stems:['Dead flowers','They came up in the warmth. A cold wind took them.'],pond:['A pond','Left by the rain on day {d}.'],wheat:['The harvest field','Sown after the great harvest on day {d}. It comes up again every year.'],stone:['A standing stone','Raised by everyone, the morning after the lights on day {d}.'],snow:['Old snow','It fell on day {d} and has never quite gone.'],lake:['The flood lake','The water came up on day {d}. This much of it stayed.'],chasm:['Where the land split','Day {d}. The village beside it is gone.']};
+function patch(q,rx,z0,rz,gx,gy,col,rough=0){                             // something flat that follows the ground
+  g.fillStyle=col;g.beginPath();for(let i=0;i<=30;i++){const a=i/30*6.2832,w=1+rough*(hash(i%30+q.d*7)-.5),t=clamp(q.t+Math.cos(a)*rx*w,west()+.2,now_()-.05),z=clamp(z0+Math.sin(a)*rz*w,.02,.98);i?g.lineTo(gx(t,z),gy(t,z)):g.moveTo(gx(t,z),gy(t,z))}g.fill();
+}
+function marks_(u,d,wx,TN,now,still,put,gx,gy,shade){
+  const n=c=>mix(c,'#12282a',d*.68),sheen=still?0:now/1000;
+  for(const q of S.marks||[]){
+    const x=X(q.t),far=(q.k==='lake'?9:5)*cam.z;if(x<wx-far||x>W+far||q.t>TN)continue;const h=k=>hash(q.d*31+Math.round(q.t*13)+k*7);
+    if(q.k==='flowers'||q.k==='stems'){const dead=q.k==='stems';for(let i=0;i<20;i++){const t=q.t+(h(i)-.5)*3.6,z=.04+.86*h(i+50);const fl=t>TN-.15||t<west()+.3?0:flat(t,.7);if(fl<.3)continue;put(z,()=>{const X_=gx(t,z),y=gy(t,z),s=u*(1-.16*z)*(.8+.5*h(i+90))*fl,b=still?0:Math.sin(now/1100+i)*1.4*s;g.strokeStyle=n(dead?'#7d6a4c':'#5d8f4e');g.lineWidth=Math.max(1,1.5*s);g.beginPath();g.moveTo(X_,y);
+        if(dead){g.quadraticCurveTo(X_+1*s,y-9*s,X_+6*s,y-6*s);g.stroke();return}
+        g.quadraticCurveTo(X_,y-7*s,X_+b,y-12*s);g.stroke();const c=n(['#ff8468','#ffdca3','#ffffff','#cfa6e8','#ff9fb0'][Math.floor(h(i+20)*5)]);g.fillStyle=c;g.beginPath();for(let k=0;k<5;k++){const a=k*1.2566+i;g.moveTo(X_+b,y-12*s);g.arc(X_+b+Math.cos(a)*2.5*s,y-12*s+Math.sin(a)*2.5*s,2.1*s,0,7)}g.fill();g.fillStyle=n('#e0a02f');g.beginPath();g.arc(X_+b,y-12*s,1.5*s,0,7);g.fill()})}
+      }
+    else if(q.k==='pond'||q.k==='lake'){const rx=q.k==='lake'?4.4:1.9,rz=q.k==='lake'?.46:.34;put(1.05,()=>{patch(q,rx*1.09,.5,rz*1.12,gx,gy,n('#5d5a41'),.1);patch(q,rx,.5,rz,gx,gy,n('#4f9aa6'),.1);patch(q,rx*.8,.56,rz*.66,gx,gy,n('#86c5cc'),.12);g.strokeStyle=L_(n('#f4fbfb'),.7);g.lineWidth=1.4;g.beginPath();for(let i=0;i<(q.k==='lake'?6:3);i++){const t=q.t+(h(i+9)-.5)*rx*1.2+Math.sin(sheen*.5+i*2)*.12,z=.34+.3*h(i+19);if(t>TN-.2)continue;g.moveTo(gx(t,z)-5*u,gy(t,z));g.lineTo(gx(t,z)+5*u,gy(t,z))}g.stroke()});
+      for(let i=0;i<(q.k==='lake'?9:7);i++){const t=q.t+(h(i+30)<.5?-1:1)*rx*(.86+.2*h(i+40)),z=.16+.6*h(i+60);if(t>TN-.1||t<west()+.2)continue;put(z,()=>{const X_=gx(t,z),y=gy(t,z),s=u*(1-.16*z);g.strokeStyle=n('#55784a');g.lineWidth=1.5*s;g.beginPath();g.moveTo(X_,y);g.lineTo(X_+1.5*s,y-15*s);g.stroke();g.fillStyle=n('#6b4a34');g.beginPath();g.ellipse(X_+1.6*s,y-16*s,1.6*s,4*s,0,0,7);g.fill()})}}
+    else if(q.k==='wheat'){for(let i=0;i<96;i++){const t=q.t+(h(i)-.5)*5.4,z=.05+.88*Math.floor(h(i+200)*6)/6;const fl=t>TN-.12||t<west()+.2?0:flat(t);if(fl<.3)continue;put(z,()=>{const X_=gx(t,z),y=gy(t,z),s=u*(1-.16*z)*(.85+.4*h(i+300))*fl,b=(still?1.5:Math.sin(now/950+t*1.6)*3)*s;g.strokeStyle=n(i%3?'#e3b23c':'#c98f2c');g.lineWidth=Math.max(1,1.5*s);g.beginPath();g.moveTo(X_,y);g.quadraticCurveTo(X_,y-9*s,X_+b,y-15*s);g.stroke();g.fillStyle=n('#f4cf62');g.beginPath();g.ellipse(X_+b*1.1,y-17*s,1.7*s,4.2*s,b*.05,0,7);g.fill()})}}
+    else if(q.k==='stone'){for(const [o,k,z] of [[-1.5,.46,.6],[1.35,.52,.66],[0,1,.42]]){const t=q.t+o;if(t>TN-.1)continue;put(z,()=>{const X_=gx(t,z),y=gy(t,z)+1,s=44*u*k;shade(X_,y,s*.42);g.fillStyle=n('#c9cec6');g.beginPath();g.moveTo(X_-s*.26,y);g.quadraticCurveTo(X_-s*.3,y-s*.7,X_-s*.12,y-s*.96);g.quadraticCurveTo(X_+s*.12,y-s*1.06,X_+s*.2,y-s*.72);g.lineTo(X_+s*.27,y);g.fill();g.fillStyle=n('#9aa39d');g.beginPath();g.moveTo(X_+s*.07,y);g.quadraticCurveTo(X_+s*.05,y-s*.6,X_+s*.06,y-s);g.quadraticCurveTo(X_+s*.18,y-s*.94,X_+s*.2,y-s*.72);g.lineTo(X_+s*.27,y);g.fill();
+        if(k===1){if(d>.3)glow(X_,y-s*.6,s*.9,.4*d);g.strokeStyle=d>.3?'#8dffce':n('#4c7a6c');g.lineWidth=Math.max(1.2,2*u);g.beginPath();for(let j=0;j<3;j++){const yy=y-s*(.42+j*.17);g.moveTo(X_-s*.16,yy);g.quadraticCurveTo(X_-s*.06,yy-s*.09,X_+s*.02,yy);g.quadraticCurveTo(X_+s*.08,yy+s*.06,X_+s*.14,yy-s*.03)}g.stroke()}})}}
+    else if(q.k==='snow'){put(1.06,()=>{patch(q,4.6,.5,.48,gx,gy,n('#dfeaee'),.25);patch(q,3.7,.56,.36,gx,gy,n('#fbfdfd'),.3)});for(let i=0;i<5;i++){const t=q.t+(h(i)-.5)*6.4,z=.15+.6*h(i+8);if(t>TN-.2)continue;put(z,()=>{const X_=gx(t,z),y=gy(t,z)+1,s=(8+9*h(i+14))*u;g.fillStyle=n('#f7fbfc');g.beginPath();g.ellipse(X_,y,s,s*.42,0,Math.PI,0);g.fill();g.fillStyle=n('#cfdfe6');g.beginPath();g.ellipse(X_+s*.3,y,s*.66,s*.24,0,Math.PI,0);g.fill()})}}
+    if(x>wx-10&&x<W+10&&q.k!=='chasm')hits.push({x,y:groundY(q.t)-deep(u)*.5,r:clamp(16*u,12,26),k:'mark',q});
+  }
+}
+/* where the land came apart */
+function chasms(u,d,wx,TN,gx){
+  const D=deep(u);
+  for(const q of S.marks||[]){if(q.k!=='chasm')continue;const x=X(q.t),k=q.d===S.t||since_('rift')<4?ease(clamp(since_('rift')/2.2,0,1)):1;if(x<wx-90*u||x>W+90*u)continue;
+    const w=Math.min(66,34*u+10)*k,top=groundY(clamp(q.t,west(),TN)),n=9,L=[],R=[];for(let i=0;i<=n;i++){const p=i/n,y=top-D+(H+40-top+D)*p*p**.15,s=1-.62*p,j=(hash(i*7+q.d)-.5)*18*u*k;L.push([x-w*s+j+(i?0:sway.x*-3),y]);R.push([x+w*s*.9+j*.8+(hash(i*13+q.d)-.5)*8*u*k+(i?0:sway.x*-3),y])}
+    const f=g.createLinearGradient(0,top-D,0,H);f.addColorStop(0,mix('#17383a','#061416',d));f.addColorStop(.3,'#071517');f.addColorStop(1,'#010405');g.fillStyle=f;g.beginPath();L.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));for(let i=n;i>=0;i--)g.lineTo(...R[i]);g.fill();
+    g.fillStyle=mix('#4b7a66','#12292a',d*.8);g.beginPath();L.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));for(let i=n;i>=0;i--)g.lineTo(L[i][0]+(9*u*(1-i/n)+2)*k,L[i][1]+5*u);g.fill();
+    g.strokeStyle=mix('#a7c98f','#1f3b38',d*.8);g.lineWidth=2*u;g.beginPath();g.moveTo(L[0][0]-10*u,top-D*.98);g.lineTo(L[0][0],top-D);g.moveTo(R[0][0],top-D);g.lineTo(R[0][0]+10*u,top-D*.98);g.stroke();
+    if(x>wx-10&&x<W+10)hits.push({x,y:top+18,r:30,k:'mark',q})}
+}
+/* lanterns between the houses on the night of the harvest */
+function lanterns(v,u,d,now,still,put,gx,gy){
+  if(S.t>feast||!livesIn(S,v).length)return;const r=houses(v)*.8+1.6,a=v.t-r,b=Math.min(now_()-.3,v.t+r),n=11;
+  put(.02,()=>{const p=i=>{const k=i/n,t=a+(b-a)*k,s=(k*3)%1;return[gx(t,.3),gy(t,.3)-(46-15*Math.sin(s*Math.PI))*u]};g.strokeStyle=mix('#5a4030','#0f2224',d*.5);g.lineWidth=1.4;g.beginPath();for(let i=0;i<=n;i++){const q=p(i);i?g.lineTo(...q):g.moveTo(...q)}g.stroke();
+    for(let i=0;i<=n;i++){const [x,y]=p(i),c=['#ff8468','#ffdca3','#ffb866','#fff0c0'][i%4],w=still?0:Math.sin(now/500+i)*1.2*u;if(d>.2)glow(x+w,y+6*u,24*u,.5*d);g.fillStyle=c;g.beginPath();g.ellipse(x+w,y+6*u,4*u,5.2*u,0,0,7);g.fill()}});
+}
+
+/* ---------- pull the price: the end of the line is a handle ---------- */
+const UP=[0,...LADDER.filter(l=>l.g==='buy').map(l=>l.at)],DN=[0,...LADDER.filter(l=>l.g==='sell').map(l=>l.at)];
+/* one notch is one threshold, however far apart they really are */
+function notch(k){const up=k>0,P=up?UP:DN,n=P.length-1,a=Math.min(n,Math.abs(k)*n),r=Math.round(a),v=q=>Math.log(up?1+q:1-q);if(r&&Math.abs(a-r)<.2)return(up?1:-1)*(P[r]+.0015*(up?1+P[r]:1));const i=Math.min(n-1,Math.floor(a)),f=a-i;return Math.exp(v(P[i])*(1-f)+v(P[i+1])*f)-1}
+const reachUp=()=>{const m=1+Math.min(S.you.sol,REACH*S.x)*(1-FEE)/S.x;return m*m-1},reachDn=()=>{const m=1+Math.min(S.you.tok,REACH*S.y)/S.y;return 1/(m*m)-1};
+const feels=i=>Math.abs(i)<.02?'Let go and nothing happens':(stepOf(i)||{name:'Too small for them to notice'}).name;
+let onPull=()=>{},onTrade=()=>{};                                       // the website listens in on these
+function makeGrab(){
+  if(SHARED||STILL&&!COINISH)return;
+  const o=document.createElement('div'),R=document.createElement('ol');o.id='grab';R.id='rungs';o.setAttribute('aria-hidden','true');R.setAttribute('aria-hidden','true');
+  o.innerHTML='<i></i><b><svg width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l5-5 5 5M3 16l5 5 5-5"/></svg></b><span>Pull the price</span>';
+  const row=l=>`<li data-id="${l.id}" class="${l.g}"><b>${pctAt(l)}</b>${l.name}</li>`,buys=LADDER.filter(l=>l.g==='buy').reverse(),sells=LADDER.filter(l=>l.g==='sell');
+  R.innerHTML=buys.map(row).join('')+'<li class="now"><b>Now</b><em></em></li>'+sells.map(row).join('');$('stage').append(R,o);if(kept('underchart-pulled')&&!COINISH)o.classList.add('used');
+  const say=o.lastChild,li=[...R.children],em=R.querySelector('em');let y0=0,su=40,sd=40;
+  const at=e=>{const y=clamp(e.clientY-y0.off,4,H-4),dy=y0.y-e.clientY;let k=clamp(dy>0?dy/(su*5):dy/(sd*5),-1,1),i=notch(k),max=reachUp(),min=reachDn(),short='';if(i>max){i=max;short='That is all the SOL you have'}else if(i<min){i=min;short='That is every token you have'}
+    if(Math.abs(k)<.05){i=0;k=0}pull={k,i,lp:lo+(yb()-y)/ya()*(hi-lo)};const l=stepOf(i);R.dataset.up=i>0?1:i<0?-1:0;li.forEach(q=>{const s=STEP[q.dataset.id];q.classList.toggle('on',!!s&&(i>0?s.g==='buy'&&s.at<=i+1e-9:s.g==='sell'&&s.at<=-i+1e-9));q.classList.toggle('at',!!l&&q.dataset.id===l.id)});
+    say.innerHTML=`<em>${i?pctTxt(i):'0%'}</em> ${short||feels(i)}`;em.textContent=i?pctTxt(i):'';o.dataset.up=i>=.02?1:i<=-.02?-1:0;onPull(1,pull)};
+  o.onpointerdown=e=>{e.preventDefault();stopOpen();o.setPointerCapture(e.pointerId);y0={y:e.clientY,off:e.clientY-groundY(now_())};const s=clamp(H/12.5,27,48);su=Math.max(14,Math.min(s,(e.clientY-14)/5));sd=Math.max(14,Math.min(s,(innerHeight-e.clientY-14)/5));o.classList.add('on','used');keep('underchart-pulled','1');$('stage').classList.add('pulling');placeRungs();at(e)};
+  o.onpointermove=e=>{if(pull)at(e)};
+  const end=ok=>{const q=pull;if(!q)return;pull=null;o.classList.remove('on');$('stage').classList.remove('pulling');say.textContent='Pull the price';o.dataset.up=0;const go=ok&&Math.abs(q.i)>=.02;onPull(0,go?q:null);if(!go)return;if(S.over&&!COINISH){onTrade(null,q);return}const r=market(S,q.i);dirty=panelDue=true;if(r){home();if(tip===1||tip===2)tips(3);save()}onTrade(r,q)};
+  o.onpointerup=()=>end(true);o.onpointercancel=()=>end(false);
+  function placeRungs(){const gx=X(now_());R.style.right=`${Math.max(46,W-gx+48)}px`}
+}
+function moveGrab(){const o=$('grab');if(!o)return;const x=X(now_()),on=grabOn()&&x<W+4;o.style.transform=`translate(${clamp(x,30,W-34)}px,${clamp(groundY(now_()),10,H-10)}px)`;o.style.opacity=on?1:0;o.style.pointerEvents=on?'':'none'}
+
+/* ---------- saying which threshold was passed ---------- */
+let toastT=0;
+function toast(id,first){
+  const l=STEP[id],o=$('toast');if(!l||!o)return;const n=Object.keys(S.seen||{}).length;
+  o.className=l.g;o.innerHTML=`<p><b>${l.g==='buy'||l.g==='sell'?pctAt(l):''}</b> ${esc(l.name)}</p><p>${esc(l.does)}</p>${SHARED?'':`<p class="n">${first?`The first time you\u2019ve caused this. ${n} of ${LADDER.length} so far.`:`You\u2019ve caused this ${S.seen[id]} times.`}</p>`}`;o.hidden=false;toastT=last+9000;ladderPanel();
+}
+const GROUPS=[['buy','Buy','How far the price climbs in one trade'],['sell','Sell','How far it falls in one trade'],['burn','Burn','10,000 tokens is one star'],['lock','Lock','For 60 days'],['wait','Do nothing','Days since you last touched it']];
+const atTxt=l=>l.g==='buy'||l.g==='sell'?pctAt(l):l.g==='burn'?(l.at>1?l.at+' stars':'1 star'):l.g==='lock'?num(l.at):l.at+' days';
+function ladderPanel(){
+  const s=S.seen||{},n=LADDER.filter(l=>s[l.id]).length,g_=GROUPS.filter(q=>!SHARED||q[0]==='buy'||q[0]==='sell');
+  if(!$('groups').children.length)$('groups').innerHTML=g_.map(([k,t,d])=>`<details class="${k}"${innerWidth>820?' open':''}><summary><b>${SHARED?(k==='buy'?'SOL climbs':'SOL falls'):t}</b><span>${SHARED?'In one hour, magnified':d}</span></summary><ol>${LADDER.filter(l=>l.g===k).map(l=>`<li data-id="${l.id}"><b>${atTxt(l)}</b><div><p>${esc(l.name)}<i></i></p><p>${esc(l.does)}</p></div></li>`).join('')}</ol></details>`).join('');
+  document.querySelectorAll('#groups li').forEach(o=>{const c=s[o.dataset.id]||0;o.classList.toggle('seen',c>0);set(o.querySelector('i'),!c?'':c===1?'seen once':`seen ${c} times`)});
+  set($('found'),SHARED?'Every threshold changes their world in its own way.':n?`You\u2019ve caused ${n} of ${LADDER.length}. Every threshold changes their world in its own way.`:`There are ${LADDER.length}. Every threshold changes their world in its own way.`);
+}
+
+
 /* ---------- words on the page ---------- */
-const rowHtml=e=>{const c={quake:'#ff8468',quake0:'#ff8468',star:'#ff8468',cold:'#b5dbe6',slide:'#b5dbe6',frost:'#b5dbe6',summer:'#ffdca3',warm:'#ffdca3'}[e.kind]||'#d3cfc0';
+const rowHtml=e=>{const c={quake:'#ff8468',quake0:'#ff8468',star:'#ff8468',s_flood:'#ff8468',s_rift:'#ff8468',s_const:'#ff8468',s_long:'#ff8468',cold:'#b5dbe6',s_wind:'#b5dbe6',s_snow:'#b5dbe6',slide:'#b5dbe6',frost:'#b5dbe6',summer:'#ffdca3',s_breeze:'#ffdca3',s_rain:'#ffdca3',s_summer:'#ffdca3',s_harvest:'#ffdca3',s_aurora:'#ffdca3',warm:'#ffdca3'}[e.kind]||'#d3cfc0';
   return`<li class="${LAWS.some(l=>l.id===e.kind)?'law':''}"><time>Day ${e.day}</time><div><p class="t">${esc(e.text)}</p><p class="w">${esc(by(e))}${e.src==='claude'?', thinking with Claude':''}</p>${e.truth?`<p class="x" style="--c:${c}">${esc(pub(e.truth))}</p>`:''}</div></li>`};
 const by=e=>`${e.who}, ${e.role}${e.at?' in '+e.at:''}`;
 function logs(){$('log').innerHTML=S.log.slice(-shown).reverse().map(rowHtml).join('');$('more').hidden=S.log.length<=shown;const e=S.log[S.log.length-1];if(e){$('vtext').textContent=e.text;$('vwho').textContent=`${by(e)}, day ${e.day}`}}
@@ -1584,8 +1882,8 @@ function onSaid(e){dirty=true;if(COIN)tell('said',{kind:e.kind,text:e.text,by:by
 function set(el,v){if(el.textContent!==v)el.textContent=v}
 function html(id,h){if(C[id]!==h){C[id]=h;$(id).innerHTML=h}}
 function panels(){
-  for(const k of['buy','sell','burn','lock']){const p=preview(S,k,size),b=$(k),ok=p.ok&&!S.over;b.disabled=!ok;set(b.children[1],p.amt+(p.impact!==undefined?` (${pctTxt(p.impact)})`:''));set(b.children[2],ok?p.effect.replace(' rises',' for 60 days'):S.over?'Too late':p.why);set(b.children[3],!ok?'Too little':p.impact!==undefined?pctTxt(p.impact):k==='burn'?p.effect.replace(/ goe?s? out/,''):'60 days')}
-  const need=awake(S).length*COST,days=Math.floor(S.fund/(need||1)),mine=lockedOf(S,'you'),live=S.vill.filter(v=>livesIn(S,v).length).length;
+  for(const k of['buy','sell','burn','lock']){const p=preview(S,k,size),b=$(k),ok=p.ok&&!S.over;b.disabled=!ok;set(b.children[1],(k==='sell'?p.amt.replace(' tokens',''):p.amt)+(p.impact!==undefined?` (${pctTxt(p.impact)})`:''));set(b.children[2],ok?p.effect:S.over?'Too late':p.why);set(b.children[3],!ok?'Too little':p.impact!==undefined?pctTxt(p.impact):num(p.val))}
+  ladderPanel();const need=awake(S).length*COST,days=Math.floor(S.fund/(need||1)),mine=lockedOf(S,'you'),live=S.vill.filter(v=>livesIn(S,v).length).length;
   html('stats',[['Day',num(S.t)],['Alive',`${S.folk.length} in ${plural(live,'village')}`],...(SHARED?[['Decided by Claude',`${S.deeds.filter(q=>q.src==='claude').length} of the last ${S.deeds.length}`]]:[['Your SOL',S.you.sol.toFixed(1)],['Your tokens',num(S.you.tok)+(mine?` + ${num(mine)} locked`:'')]]),['Market cap',sol(price(S)*(SUPPLY-S.burned))],['Thinking paid for',S.asleep?`Out. ${S.asleep} of ${S.folk.length} asleep`:plural(days,'day'),days<25||S.asleep]].map(r=>`<div><dt>${r[0]}</dt><dd${r[2]?' class="low"':''}>${r[1]}</dd></div>`).join(''));
   html('laws',LAWS.map(L=>{const f=S.laws[L.id],r=f?null:L.test(S);return`<li><p>${L.truth}${f?`<span>Found, day ${f.day}</span>`:''}</p>${f?`<p class="f">${esc(f.text)}</p>`:`<div class="bar"><i style="width:${Math.round(r.f*100)}%"></i></div><p class="n">${r.note}</p>`}</li>`}).join(''));
   const c={faith:0,record:0,doubt:0};S.folk.forEach(b=>c[b.lean]++);
@@ -1601,7 +1899,7 @@ function panels(){
   if(S.minds){
     html('deeds',S.deeds.slice(-7).reverse().map(q=>`<li>${byId(S,q.id)?`<button data-b="${q.id}">${esc(pub(q.text))}</button>`:`<p>${esc(pub(q.text))}</p>`}<span>${q.d===S.t?'Today':'Day '+q.d}${q.src==='claude'?', decided by Claude':''}${q.why?'. '+esc(pub(q.why)):''}</span></li>`).join(''));
     const p=S.plea;$('plea').hidden=!p||S.over;
-    if(p){const left=Math.max(20,(p.till-S.t-acc)*(pace||120)),n=Math.max(1,p.till-S.t),t=pace?`the next ${span_(left)}`:`the next ${plural(n,'day')}`;set($('pleat'),SHARED?`${p.name} lit a fire. They are asking ${p.want==='warm'?'for warmth':'for the shaking to stop'}.`:p.want==='warm'?`${p.name} lit a fire. They are asking you for warmth.`:`${p.name} lit a fire. They are asking you to stop the shaking.`);set($('pleas'),SHARED?(p.want==='warm'?`If SOL climbs hard enough in ${t}, they will believe somebody heard.`:`If SOL holds still for ${t}, they will believe somebody heard.`):p.want==='warm'?`Buy in ${t} to answer them.`:`Make no big sell for ${t} to answer them.`)}
+    if(p){const left=Math.max(20,(p.till-S.t-acc)*(pace||120)),n=Math.max(1,p.till-S.t),t=pace?`the next ${span_(left)}`:`the next ${plural(n,'day')}`;set($('pleat'),SHARED?`${p.name} lit a fire. They are asking ${p.want==='warm'?'for warmth':'for the shaking to stop'}.`:p.want==='warm'?`${p.name} lit a fire. They are asking you for warmth.`:`${p.name} lit a fire. They are asking you to stop the shaking.`);set($('pleas'),SHARED?(p.want==='warm'?`If SOL climbs hard enough in ${t}, they will believe somebody heard.`:`If SOL holds still for ${t}, they will believe somebody heard.`):p.want==='warm'?`Any buy in ${t} answers them.`:`Let ${t} pass without a drop of 50% or more to answer them.`)}
     const h=S.heard+S.unheard;set($('asked'),SHARED?(h?`They have asked for something ${h===1?'once':h===2?'twice':h+' times'}. It came ${S.heard===0?'none of those times':S.heard===h?'every time':S.heard===1?'once':S.heard===2?'twice':S.heard+' times'}.`:'When a village wants something, it lights a fire.'):h?`They have asked you for something ${h===1?'once':h===2?'twice':h+' times'}. You answered ${S.heard===0?'none of them':S.heard===h?(h===1?'it':'every time'):S.heard===1?'once':S.heard===2?'twice':S.heard+' times'}.`:'When a village wants something from you, it lights a fire.');
   }
   if(sel){const b=S.folk.find(o=>o.id===sel);if(b)about(b);else{sel=null;card(null)}}
@@ -1623,9 +1921,10 @@ function look(q){
   sel=null;
   if(q.k==='folk'){sel=q.b.id;town=q.b.home;about(q.b)}
   else if(q.k==='grave'){const o=q.q;card(o.name,o.age?`Buried in ${o.at} on day ${o.day}, aged ${o.age} days. Died of ${o.why}.`:`Buried on day ${o.day}.`)}
-  else if(q.k==='crack'){const h=S.hist[q.t-west()],p=S.hist[q.t-west()-1];card('A crack in the land',`Day ${q.t}. ${SHARED?'A drop in SOL':'A big sell'} pushed the price down ${p?Math.round((1-h.p/p.p)*100):Math.round(h.q*100)}% in one day.`)}
+  else if(q.k==='crack'){const h=S.hist[q.t-west()]||{p:price(S),q:S.flow.q},p=S.hist[q.t-west()-1];card('A crack in the land',`Day ${q.t}. ${SHARED?'A drop in SOL':'A big sell'} pushed the price down ${p?Math.round((1-h.p/p.p)*100):Math.round(h.q*100)}% in one day.`)}
+  else if(q.k==='mark'){const m=MARK[q.q.k],d_=num(q.q.d);card(m[0],m[1].replace('{d}',d_).replace('You pushed the price up more than 10%',SHARED?'SOL climbed':'You pushed the price up more than 10%'))}
   else if(q.k==='build'){const o=q.q,n=o.kind==='hut'&&o.note?'A grain store':{shrine:'A shrine',tower:"A measuring tower",stall:'The first stall',hut:'A hut',fire:'A signal fire'}[o.kind];card(n,o.kind==='fire'||o.note&&o.kind==='hut'?`Day ${o.day}. ${o.note}`:o.kind==='shrine'?`Day ${o.day}. ${o.note||'Raised after an earthquake.'}`:o.kind==='hut'?`Built on day ${o.day}.`:`Built on day ${o.day}, when they worked something out.`,o.kind==='shrine'||o.kind==='hut'||o.kind==='fire'?'':o.note)}
-  else{const v=q.v,n=livesIn(S,v).length;town=v.id;card(v.name,`Founded on day ${v.day}. ${n?`${plural(n,'person').replace('persons','people')} now, ${v.peak} at its biggest.`:`Empty since day ${v.empty}. ${v.peak} people lived here once.`}`)}
+  else{const v=q.v,n=livesIn(S,v).length;town=v.id;card(v.name,`Founded on day ${v.day}. ${n?`${plural(n,'person').replace('persons','people')} now, ${v.peak} at its biggest.`:v.lost?`The land split on day ${num(v.lost)} and everyone left. ${v.peak} people lived here once.`:`Empty since day ${v.empty}. ${v.peak} people lived here once.`}`)}
   panelDue=true;
 }
 
@@ -1719,14 +2018,14 @@ function lastVisit(){
 /* ---------- running ---------- */
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let toSave=false,savedAt=0;
-function save(){if(!S||SHARED||COIN||MAPPED)return;savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,fx:[],at:savedAt,acc}))}catch(e){}}
+function save(){if(!S||SHARED||COIN||MAPPED||SCENE)return;savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,fx:[],at:savedAt,acc}))}catch(e){}}
 const good=d=>d&&(d.v===1||d.v===2)&&Array.isArray(d.hist)&&d.hist.length&&Array.isArray(d.folk)&&d.x>0&&!d.over;
-function start(world){S=upgrade(world);S.fx=[];vp=Math.log(price(S));vis={};parts=[];flares=[];ghosts=[];rises={};S.locks.forEach(l=>rises[l.id]=1);sel=null;town=null;shown=12;acc=0;C={};dirty=true;cam.follow=true;cam.snap=true;cam.to=null;cam.zt=cam.z=COIN?(W<620?15:25):W<620?12:16;card(null);$('theory').hidden=true;$('ask').textContent='Ask';camera(16);const r=range();lo=r[0];hi=r[1];crowdBtn();first();panels()}
+function start(world){S=upgrade(world);S.fx=[];for(const k in E)delete E[k];feast=-1;consLines=null;newborn=null;fogK=S.fog?1:0;longK=0;coverK=0;pull=null;flash=cold=shake=0;toastT=0;if($('toast'))$('toast').hidden=true;vp=Math.log(price(S));vis={};parts=[];flares=[];ghosts=[];rises={};S.locks.forEach(l=>rises[l.id]=1);sel=null;town=null;shown=12;acc=0;C={};dirty=true;cam.follow=true;cam.snap=true;cam.to=null;cam.zt=cam.z=COIN?(W<620?15:25):W<620?12:16;card(null);$('theory').hidden=true;$('ask').textContent='Ask';camera(16);const r=range();lo=r[0];hi=r[1];crowdBtn();first();panels()}
 function range(){const [a,b]=viewDays(),h0=west(),h=S.hist;let l=1e9,q=-1e9;for(let i=Math.max(0,Math.floor(a-h0));i<Math.min(h.length,b-h0+1);i++){const v=Math.log(h[i].p);if(v<l)l=v;if(v>q)q=v}if(b>=S.t||l>q){l=Math.min(l,vp);q=Math.max(q,vp)}const need=.5-(q-l);if(need>0){l-=need/2;q+=need/2}return[l,q]}
 function fresh(){start(createWorld((Math.random()*2**31)|0));if(!pace)setPace(120)}
 function first(){const o=$('first');if(KEY===OLD){o.hidden=false;o.textContent='Back to the big world'}else{o.hidden=!good(read(OLD));o.textContent='Open your first world'}}
 function frame(now){
-  const dt=Math.min(250,now-last);last=now;if(MAPPED&&eye.off){requestAnimationFrame(frame);return}
+  const dt=Math.max(0,Math.min(250,now-last));last=now;if((MAPPED||SCENE)&&eye.off){requestAnimationFrame(frame);return}
   if(!lite&&dt<200){lag+=(dt-lag)*.05;slow=lag>30?slow+dt:0;if(slow>2500){lite=true;fit()}}
   if(SHARED)follow();
   else if(pace&&!S.over){
@@ -1736,8 +2035,9 @@ function frame(now){
     if(acc>=1){acc-=1;if(acc>1)acc=0;tick(S);panelDue=true;if(COIN)tellState()}
   }
   effects(now);
-  vp+=((eye.grab?eye.grab.lp:Math.log(price(S)))-vp)*Math.min(1,dt/(eye.grab?40:pace>2?420:130));
-  camera(dt);const r=range(),q=eye.grab?0:Math.min(1,dt/450);lo+=(r[0]-lo)*q;hi+=(r[1]-hi)*q;
+  vp+=((pull?pull.lp:Math.log(price(S)))-vp)*Math.min(1,dt/(pull?40:pace>2?420:130));
+  camera(dt);const r=range(),q=pull?0:Math.min(1,dt/450);lo+=(r[0]-lo)*q;hi+=(r[1]-hi)*q;
+  const snowDay=S.t-lastSnow();fogK+=((S.fog?1:0)-fogK)*Math.min(1,dt/2200);longK+=((S.t<(S.long||0)?1:0)-longK)*Math.min(1,dt/1400);coverK+=((snowDay<3?1:snowDay<8?1-(snowDay-2)/6:0)-coverK)*Math.min(1,dt/2600);if(toastT&&now>toastT){toastT=0;$('toast').hidden=true}
   cyc+=((pace===0||pace>2?1:0)-cyc)*Math.min(1,dt/900);const p=S.over?.9:acc;nightK=cyc*(ease(clamp((p-.64)/.14,0,1))-ease(clamp((p-.9)/.1,0,1)));
   shake=shake>.2?shake*Math.exp(-dt/620):0;flash=Math.max(0,flash-dt/2200);cold=Math.max(0,cold-dt/2400);
   for(const o of parts){o.x+=o.vx*dt/16;o.y+=o.vy*dt/16;o.l-=o.k*dt/16}parts=parts.filter(o=>o.l>0);
@@ -1746,7 +2046,7 @@ function frame(now){
   if(snd)snd.set(S,vp,shake,pace&&!S.over);
   if(aiOn&&AI)ponder();
   if(COIN)eyeMove(dt,now);
-  walk(dt,now);if(!MAPPED&&!(COIN&&eye.off))draw(now);if(COIN&&!eye.off){eye.la+=((eye.lx===null?0:1)-eye.la)*Math.min(1,dt/200);lamp(now)}
+  walk(dt,now);if(!MAPPED&&!(COIN&&eye.off))draw(now);moveGrab();if(COIN&&!eye.off){eye.la+=((eye.lx===null?0:1)-eye.la)*Math.min(1,dt/200);lamp(now)}
   if(panelDue||dirty){panelDue=false;panels();if($('atlas').open&&atlasDay!==S.t)drawAtlas()}
   requestAnimationFrame(frame);
 }
@@ -1756,10 +2056,10 @@ function fit(){
 }
 /* the plain chart comes first, then the world is uncovered */
 let open_=null,snd=null,tip=0;
-const kept=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{if(COIN||MAPPED)return;try{localStorage.setItem(k,v)}catch(e){}};
+const kept=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{if(COIN||MAPPED||SCENE)return;try{localStorage.setItem(k,v)}catch(e){}};
 function uncover(){if(STILL||calm.matches)return;const again=kept('underchart-seen');open_={t:0,to:wipe,hold:again?350:1100,run:again?1300:2800};wipe=1;placeWipe();keep('underchart-seen','1')}
 const stopOpen=()=>{if(open_){wipe=open_.to;open_=null;placeWipe()}};
-const TIPS=[['This line is a coin\u2019s price. It is also the ground they live on. Drag the divider to see both.','Next'],['Choose Whale, then press Sell. They will feel it.','Next'],['Now watch. Some of them will pack and leave. Nobody tells them to.','Next'],['Tap anyone to see what they want, why, and who they love.','Got it']];
+const TIPS=[['This line is a coin\u2019s price. It is also the ground they live on. Drag the divider to see both.','Next'],['Now take the end of the line and pull it, up or down. Every threshold you pass does something different to them.','Next'],['Now watch. Some of them will pack and leave. Nobody tells them to.','Next'],['Tap anyone to see what they want, why, and who they love.','Got it']];
 function tips(n){tip=n;const o=$('tip');if(n<1||n>TIPS.length){o.hidden=true;if(n>TIPS.length)keep('underchart-tips','1');return}o.hidden=false;$('tipt').textContent=TIPS[n-1][0];$('tipn').textContent=TIPS[n-1][1];$('tipc').textContent=`${n} of ${TIPS.length}`}
 $('tipn').onclick=()=>tips(tip+1);$('tipx').onclick=()=>tips(TIPS.length+1);
 /* sound: wind follows the warmth, a low note follows the price */
@@ -1771,9 +2071,10 @@ function makeSound(ctx,out){
   const os=[1,1.5,2.003].map((m,i)=>{const o=ctx.createOscillator(),v=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=98*m;v.gain.value=[.5,.26,.12][i];o.connect(v);v.connect(df);o.start();return[o,m]});
   const note=(f,at,v,dur)=>{const o=ctx.createOscillator(),e=ctx.createGain(),t=ctx.currentTime+at;o.type='sine';o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.012);e.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(e);e.connect(all);o.start(t);o.stop(t+dur+.05)};
   const rumble=v=>{const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),e=ctx.createGain(),t=ctx.currentTime;s.buffer=buf;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(240,t);f.frequency.exponentialRampToValueAtTime(50,t+2.6);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.06);e.gain.exponentialRampToValueAtTime(.001,t+2.9);s.connect(f);f.connect(e);e.connect(all);s.start(t);s.stop(t+3);const o=ctx.createOscillator(),h=ctx.createGain();o.frequency.setValueAtTime(62,t);o.frequency.exponentialRampToValueAtTime(28,t+1.8);h.gain.setValueAtTime(v*.5,t);h.gain.exponentialRampToValueAtTime(.001,t+2);o.connect(h);h.connect(all);o.start(t);o.stop(t+2.1)};
+  const hiss=(v,f,dur)=>{const s=ctx.createBufferSource(),h=ctx.createBiquadFilter(),e=ctx.createGain(),t=ctx.currentTime;s.buffer=buf;s.loop=true;s.playbackRate.value=2.2;h.type=f>1000?'highpass':'lowpass';h.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+1.4);e.gain.setValueAtTime(v,t+dur-3);e.gain.linearRampToValueAtTime(0,t+dur);s.connect(h);h.connect(e);e.connect(all);s.start(t);s.stop(t+dur+.1)};
   const P=[392,440,523.25,587.33,659.25,783.99];let lastNote=-9;
   return{all,set(S,vp,shake,run){const t=ctx.currentTime,f=clamp(98*Math.exp((vp-Math.log(2e-4))*.7),46,260);os.forEach(([o,m])=>o.frequency.setTargetAtTime(f*m,t,.5));dg.gain.setTargetAtTime(run?.05+.05*(S.light/100)*(1-nightK*.6):.012,t,.8);wf.frequency.setTargetAtTime(260+S.warm*4+(S.warm<35?500:0),t,1);wg.gain.setTargetAtTime(S.warm<35?.26:.15,t,1)},
-    play(e){if(e.kind==='quake')rumble(clamp(e.v*3,.35,.8));else if(e.kind==='summer')[0,1,2,4].forEach((n,i)=>note(P[n],i*.11,.1,1.6));else if(e.kind==='warm')[1,3].forEach((n,i)=>note(P[n],i*.1,.07,1.1));else if(e.kind==='cold')[2,0].forEach((n,i)=>note(P[n]/2,i*.14,.09,1.3));else if(e.kind==='burn')[1567.98,1174.66,783.99].forEach((n,i)=>note(n,i*.3,.07,2.6));else if(e.kind==='rise'){rumble(.22);note(196,.25,.12,2.2)}else if(e.kind==='fall')note(130.81,0,.14,2.4);else if(e.kind==='law')[0,2,3,5].forEach((n,i)=>note(P[n],i*.17,.09,2.4));else if(e.kind==='said'&&ctx.currentTime-lastNote>1.5){lastNote=ctx.currentTime;note(P[Math.floor(hash(e.id)*6)],.15,.045,1.9)}}};
+    play(e){if(e.kind==='quake')rumble(clamp(e.v*3,.35,.8));else if(e.kind==='summer')[0,1,2,4].forEach((n,i)=>note(P[n],i*.11,.1,1.6));else if(e.kind==='warm')[1,3].forEach((n,i)=>note(P[n],i*.1,.07,1.1));else if(e.kind==='cold')[2,0].forEach((n,i)=>note(P[n]/2,i*.14,.09,1.3));else if(e.kind==='burn')[1567.98,1174.66,783.99].forEach((n,i)=>note(n,i*.3,.07,2.6));else if(e.kind==='rise'){rumble(.22);note(196,.25,.12,2.2)}else if(e.kind==='fall')note(130.81,0,.14,2.4);else if(e.kind==='rain')hiss(.16,2600,13);else if(e.kind==='snow')[5,3,1].forEach((n,i)=>note(P[n]*2,i*.5,.03,3));else if(e.kind==='flood')hiss(.3,520,11);else if(e.kind==='rift'){rumble(.9);note(49,.1,.2,4)}else if(e.kind==='aurora')[0,2,4,5,3].forEach((n,i)=>{note(P[n],i*.55,.06,5);note(P[n]*1.5,i*.55+.2,.03,5)});else if(e.kind==='harvest')[0,2,3,2,4,5].forEach((n,i)=>note(P[n],i*.13,.09,1.4));else if(e.kind==='constellation')[5,4,2,1,0].forEach((n,i)=>note(P[n]*2,i*.34,.05,2.8));else if(e.kind==='longnight')[65.4,98,130.8].forEach((f,i)=>note(f,i*.7,.13,6));else if(e.kind==='law')[0,2,3,5].forEach((n,i)=>note(P[n],i*.17,.09,2.4));else if(e.kind==='said'&&ctx.currentTime-lastNote>1.5){lastNote=ctx.currentTime;note(P[Math.floor(hash(e.id)*6)],.15,.045,1.9)}}};
 }
 let ac=null;
 $('sound').onclick=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(snd&&ac.state==='running'){ac.suspend();snd.on=false}else{if(!snd)snd=makeSound(ac,ac.destination);snd.on=true;ac.resume().catch(()=>{})}}catch(e){snd=null}const on=!!(snd&&snd.on);$('sound').textContent='Sound: '+(on?'on':'off');$('sound').setAttribute('aria-pressed',on)};
@@ -1784,7 +2085,7 @@ const clock=()=>{const d=new Date();return((d.getHours()-6+d.getMinutes()/60)/24
 function sync(){if(SHARED||pace!==REAL||!S)return;acc=clock();S.q=Math.min(S.q??0,Math.floor(acc*25));S.h=Math.min(S.h,Math.floor(acc*4))}
 const span_=s=>s<90?'a minute':s<5400?`${Math.round(s/60)} minutes`:s<172800?`${Math.round(s/3600)} hours`:`${Math.round(s/86400)} days`;
 function comeBack(ms,from){
-  if(SHARED||COIN||MAPPED||!S||!S.minds||S.over||!pace||ms<12e5)return;
+  if(SHARED||COIN||MAPPED||SCENE||!S||!S.minds||S.over||!pace||ms<12e5)return;
   const days=pace===REAL?Math.min(60,Math.floor((from||0)+ms/864e5)):Math.min(30,Math.floor(ms/36e5));if(days<1)return;
   const o=liveOn(S,days);vp=Math.log(price(S));acc=0;sync();cam.snap=true;dirty=panelDue=true;
   const born=o.born?`${o.born} ${o.born===1?'was':'were'} born`:'',dead=o.died.length?`${list(o.died)} died`:'';
@@ -1800,8 +2101,9 @@ $('sizes').innerHTML=SIZES.map((z,i)=>`<button data-i="${i}" aria-pressed="${i==
 $('speeds').innerHTML=PACE.map(([t,v])=>`<button data-v="${v}" aria-pressed="${v===pace}">${t}</button>`).join('');
 $('sizes').onclick=e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.i;document.querySelectorAll('#sizes button').forEach(o=>o.setAttribute('aria-pressed',o===b));panels()};
 $('speeds').onclick=e=>{const b=e.target.closest('button');if(b)setPace(+b.dataset.v)};
-for(const k of['buy','sell','burn','lock'])$(k).onclick=()=>{stopOpen();if(!sel)card(null);const did=act(S,k,size);if(did&&k!=='burn')home();if(did&&k==='sell'&&(tip===1||tip===2))tips(3);dirty=true;save()};
+for(const k of['buy','sell','burn','lock'])$(k).onclick=()=>{stopOpen();if(!sel)card(null);const did=act(S,k,size);if(did&&k!=='burn')home();if(did&&(tip===1||tip===2))tips(3);dirty=true;save()};
 $('crowd').onclick=()=>{S.crowdOn=!S.crowdOn;crowdBtn();dirty=true};
+$('toladder').onclick=()=>$('ladder').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
 $('more').onclick=()=>{shown+=20;dirty=true};
 $('towns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=S.vill.find(o=>o.id===+b.dataset.v);town=v.id;fly(v.t,20);look({k:'vill',v});panels();$('stage').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=S.folk.find(q=>q.id===+b.dataset.b);if(!o)return;if(sel===o.id){sel=null;card(null)}else{look({k:'folk',b:o});fly(vis[o.id]?.p??villageOf(S,o).t,30);$('stage').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})}panels()};
@@ -1830,9 +2132,10 @@ $('wake').onclick=()=>{aiOn=!aiOn;aiNext=0;minds();if(aiOn)ponder()};
 {let on=false;const go=e=>{const r=mc.getBoundingClientRect(),t=west()+(e.clientX-r.left-10)/(MW-20)*(now_()-west());fly(clamp(t,west(),now_()));};
  mc.onpointerdown=e=>{on=true;mc.setPointerCapture(e.pointerId);go(e)};mc.onpointermove=e=>on&&go(e);mc.onpointerup=mc.onpointercancel=()=>on=false}
 async function bootShared(){
-  const w=await openStory();if(!w)return;pace=3600;S=w;if(innerWidth<620&&!COIN)wipe=.2;vp=Math.log(price(S));fit();start(S);acc=0;stageRO.observe($('stage'));minds();lastVisit();$('pnote').textContent='A day for them is an hour for you, and everybody sees the same one.';
+  const w=await openStory();if(!w)return;pace=3600;S=w;if(innerWidth<620&&!COIN&&!SCENE)wipe=.2;vp=Math.log(price(S));fit();start(S);acc=0;stageRO.observe($('stage'));minds();lastVisit();$('pnote').textContent='A day for them is an hour for you, and everybody sees the same one.';
   last=performance.now();requestAnimationFrame(frame);
 }
+if(SCENE)addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const q=e.data;if(q.uc==='off')eye.off=!!q.v;else if(q.uc==='try')tryStep(q.id)});
 if(MAPPED){
   $('big').onclick=e=>{const q=spotAt(e);if(q)villageCard(q)};
   addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.uc==='off')eye.off=!!e.data.v});
@@ -1858,10 +2161,10 @@ function boot(d){
   if(booted)return;booted=true;
   let w=d&&d.S;
   if(good(w)&&w.v===1){try{localStorage.setItem(OLD,JSON.stringify(w))}catch(e){}w=null}else if(good(w)&&d.k===OLD)KEY=OLD;
-  if(!good(w)&&!COIN&&!MAPPED)w=read(NEW);
-  if(innerWidth<620&&!COIN)wipe=.2;
+  if(!good(w)&&!COIN&&!MAPPED&&!SCENE)w=read(NEW);
+  if(innerWidth<620&&!COIN&&!SCENE)wipe=.2;
   S=good(w)?w:createWorld(2026);if(S.v===1)upgrade(S);vp=Math.log(price(S));fit();{const at=w&&w.at,ac0=w&&w.acc;start(S);const p=+kept('underchart-pace');if(kept('underchart-pace')!==null&&PACE.some(q=>q[1]===p))pace=p;setPace(pace);if(at)comeBack(Date.now()-at,ac0)}stageRO.observe($('stage'));minds();if(!(d&&d.S)){uncover();if(!STILL&&!kept('underchart-tips'))tips(1)}
-  if(COIN){makeGrab();pace=60;acc=0;S.q=S.h=0;visit();tell('ready',{});tellState()}else if(MAPPED){pace=60;const show=()=>{const o=$('atlas');if(!o.open)o.show();drawAtlas();const q=$('mapbox');q.scrollLeft=(q.scrollWidth-q.clientWidth)/2};show();document.fonts&&document.fonts.ready.then(show);new ResizeObserver(show).observe(document.documentElement);tell('mapready',{})}else if(location.hash==='#map')setTimeout(openAtlas,250);
+  if(!SCENE)makeGrab();if(COIN){onPull=(on,q)=>{if(on)eye.tx=null;else if(q)eye.t=1500;tell('grab',{on,i:q?q.i:0,k:q?q.k:0})};onTrade=(r,q)=>{if(r)after();else tell('spent',{kind:q.i>0?'buy':'sell'})};pace=60;acc=0;S.q=S.h=0;visit();tell('ready',{});tellState()}else if(MAPPED){pace=60;const show=()=>{const o=$('atlas');if(!o.open)o.show();drawAtlas();const q=$('mapbox');q.scrollLeft=(q.scrollWidth-q.clientWidth)/2};show();document.fonts&&document.fonts.ready.then(show);new ResizeObserver(show).observe(document.documentElement);tell('mapready',{})}else if(SCENE){pace=60;wipe=0;acc=.12;S.first=null;S.lastPlea=S.t;cam.zt=cam.z=W<620?13:clamp(W/40,19,30);tell('sceneready',{})}else if(location.hash==='#map')setTimeout(openAtlas,250);
   last=performance.now();requestAnimationFrame(frame);addEventListener('pagehide',save);let hid=0,hacc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();hacc=acc;save()}else if(hid){comeBack(Date.now()-hid,hacc);sync();hid=0}});
   window.claude?.use?.('sample').then(s=>{AI=s;minds()}).catch(()=>{});
 }

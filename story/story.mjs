@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url)), env = process.env;
 const HOUR = 36e5;                                   // one of their days lasts one real hour
 const AHEAD = 23;                                    // hours written in advance, so a late run is never noticed
 const BEHIND = 24;                                   // they live on the SOL chart from this many hours ago
-const AMP = +(env.SOL_AMP || 8);                     // SOL's hourly move, magnified
+const AMP = +(env.SOL_AMP || 1);                     // 1 is right for a memecoin: a 0.7% hour for SOL is about 20% for them, a 2.5% hour is a 2x or an earthquake
 const LIMIT = +(env.MONTHLY_LIMIT_USD || 5);         // stop asking Claude after this much in a month
 const MAX_CALLS = +(env.MAX_CALLS || 280);           // and never more than this many questions in one run
 const ASKS = [1, 3, 6, 8, 11, 13, 16, 19, 22];       // moments of the day (of 24) when Claude decides for somebody
@@ -69,7 +69,13 @@ export function makeMind(ledger, now = Date.now) {
 }
 
 /* ---- the story ---- */
-const newStory = (game, start, seed) => { const base = game.createWorld(seed); base.market = 1; base.fx = []; return { v: 1, start, base, days: [], sol: [], ledger: {}, book: 1 }; };
+/* SOL's hour, turned into a memecoin's hour. The direction is always SOL's own. The further they already are from
+   where they started, the harder it is to go further and the easier it is to come back. */
+export function swing(r, away, amp = AMP) {
+  if (!r) return 0; const up = r > 0, out = away > 0 === up, l = amp * 62 * Math.abs(r) ** 1.12 * (out ? 1 / (1 + .5 * Math.abs(away)) : 1 + .25 * Math.abs(away));
+  return Math.max(-.912, Math.min(9.9, Math.exp(up ? l : -l) - 1));
+}
+const newStory = (game, start, seed) => { const base = game.createWorld(seed); base.market = 1; base.p0 = game.price(base); base.you = { sol: 1e8, tok: 1e12 }; base.fx = []; return { v: 1, start, base, days: [], sol: [], ledger: {}, book: 1 }; };
 export async function grow(game, old, { now = Date.now(), sol, mind, ahead = AHEAD, rand = Math.random }) {
   const hour = Math.floor(now / HOUR) * HOUR;
   let st = old && old.v === 1 && old.base ? old : newStory(game, hour, 2026);
@@ -81,8 +87,8 @@ export async function grow(game, old, { now = Date.now(), sol, mind, ahead = AHE
   const S = copy(st.base); for (const d of st.days) game.playDay(S, d);
   while (end() < hour + ahead * HOUR) {
     if (S.over) { const g = (st.book || 1) + 1; st.book = g; st.next = newStory(game, end(), 2026 + g * 7919); break; }
-    const acts = [], candle = sol.get(end() - BEHIND * HOUR), imp = candle ? Math.max(-.3, Math.min(.35, candle.r * AMP)) : 0;
-    if (Math.abs(imp) >= .01) acts.push({ q: 2 + Math.floor(rand() * 18), m: Math.round(imp * 1e4) / 1e4 });
+    const acts = [], candle = sol.get(end() - BEHIND * HOUR), imp = candle ? swing(candle.r, Math.log(game.price(S) / S.p0)) : 0;
+    if (Math.abs(imp) >= .02) acts.push({ q: 2 + Math.floor(rand() * 18), m: Math.round(imp * 1e4) / 1e4 });
     while (S.q < 24 && !S.over) {
       if (ASKS.includes(S.q)) {
         const who = game.whose(S, rand), q = who && game.question(S, who.b, who.lead);
