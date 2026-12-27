@@ -69,6 +69,20 @@ h1{font-size:clamp(39px,6.1vw,96px);flex:1 0 100%}
 .row q{font-size:clamp(20px,1.8vw,25px);line-height:1.28;max-width:30ch;margin-top:10px;color:var(--soft)}
 .heads{margin-bottom:clamp(28px,4vw,56px)}
 
+#voice.ask{background:#ff8468;color:var(--ink)}#voice.ask #by{color:var(--ink);font-weight:600}
+#minds{background:#ffdca3;color:var(--ink);padding:clamp(64px,8vw,110px) var(--pad)}
+#minds .lead{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:end;justify-content:space-between}
+#minds .lead p{max-width:52ch}
+#three{list-style:none;padding:0;margin-top:clamp(28px,4vw,52px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+#three li{padding:0 clamp(18px,2.4vw,36px);border-left:2px solid #0a1f20}
+#three li:first-child{padding-left:0;border:0}
+#three h3{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin-top:10px}
+#three p{font-size:17px;line-height:1.4}
+#three q{font-size:clamp(23px,2.1vw,30px);line-height:1.18;font-weight:600;margin:16px 0 6px}
+#three dl{margin-top:16px;display:grid;gap:4px;font-size:16px}
+#three dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px}#three dd{margin:0;font-weight:600}
+#minds small{display:block;margin-top:clamp(24px,3vw,40px);font-size:16px}
+
 #island{background:#0d3a3f}
 #island .wrap{padding:clamp(64px,8vw,110px) var(--pad) 0;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between}
 #island p{max-width:46ch;color:#cfe2dc}
@@ -110,6 +124,7 @@ footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
   .row>:last-child h3{max-width:calc(100% - 214px)}
   .row q{margin-top:34px;max-width:none}
   #notes,#ask dl{grid-template-columns:1fr}
+  #three{grid-template-columns:1fr;gap:34px}#three li,#three li:first-child{padding:0 0 0 18px;border-left:2px solid #0a1f20}
   #island .map{overflow:hidden}#island img{width:170%;margin-left:-35%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.play:active,#deal button:active{transform:none}}
@@ -117,7 +132,7 @@ footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
 </head>
 <body>
 <div id="top">
-  <nav aria-label="Main"><b>Underchart</b><a href="#seam">What they feel</a><a href="#island">Their island</a><a href="#ask">Questions</a><a class="play small" href="play/">Play</a></nav>
+  <nav aria-label="Main"><b>Underchart</b><a href="#seam">What they feel</a><a href="#minds">Their minds</a><a href="#island">Their island</a><a href="#ask">Questions</a><a class="play small" href="play/">Play</a></nav>
   <div class="say">
     <h1><span id="pop">196</span> people live in this price chart.</h1>
     <p>Nobody has told them. They think the price is the ground. Slide the coin along the line to see them.</p>
@@ -140,6 +155,12 @@ footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
   <div class="row"><div><h3>You do nothing</h3><p>Nobody trades. The line goes flat.</p></div><img src="img/quiet.webp" width="680" height="680" alt="The village in the dark, with no light in the sky." loading="lazy"><div><h3>It goes dark</h3><q>It has stopped looking at us. I would rather have the earthquakes.</q></div></div>
 </section>
 
+<section id="minds">
+  <div class="lead"><h2>They make up<br>their own minds</h2><p>Each of them has a nature, memories, someone they love and something they want. From that they choose what to do next: leave home, settle new land, sit by a grave, talk a neighbour out of their faith. Villages choose elders, and some people refuse to follow.</p></div>
+  <ul id="three"><li><svg width="58" height="70" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"></path><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"></ellipse><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="#c98f4e"></path><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="#a9714a"></ellipse><circle cx="9.800" cy="13" r="1" fill="#fff4e0"></circle><circle cx="13.400" cy="13" r="1" fill="#fff4e0"></circle></svg><h3>Hollis</h3><p>Builder in Good Enough, 41 days old. Cautious, curious.</p><q>Wants to change Emrys’s mind.</q><p>Emrys is wasting good daylight on the sky.</p><dl><div><dt>Loves</dt><dd>Jay</dd></div><div><dt>Believes</dt><dd>Nobody is out there</dd></div></dl></li><li><svg width="58" height="70" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"></path><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"></ellipse><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="#8fb35a"></path><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="#dcab7c"></ellipse><circle cx="9.800" cy="13" r="1" fill="#152726"></circle><circle cx="13.400" cy="13" r="1" fill="#152726"></circle></svg><h3>Lila</h3><p>Grower in Button, 138 days old. Bold, hard to like, curious.</p><q>Wants to be heard by whoever is out there.</q><p>Somebody must be holding all this up.</p><dl><div><dt>Loves</dt><dd>Tess</dd></div><div><dt>Believes</dt><dd>Somebody out there is listening</dd></div></dl></li><li><svg width="58" height="70" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"></path><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"></ellipse><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="#a07bb5"></path><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="#dcab7c"></ellipse><circle cx="9.800" cy="13" r="1" fill="#152726"></circle><circle cx="13.400" cy="13" r="1" fill="#152726"></circle></svg><h3>Asa</h3><p>Elder of Button, 504 days old. Kind, curious.</p><q>Wants to see the first village once.</q><p>No reason. That is allowed.</p><dl><div><dt>Loves</dt><dd>Noa</dd></div><div><dt>Believes</dt><dd>Nobody is out there</dd></div></dl></li></ul>
+  <small>Three of the people living in the coin at the top of this page, as they are right now.</small>
+</section>
+
 <section id="island">
   <div class="wrap"><h2>Every day adds<br>a strip of land</h2><p>They’ve already lived 1,000 days when you arrive. The first day is in the middle of the island, today is at the flag, and higher ground means a higher price.</p></div>
   <a class="map" href="play/#map" aria-label="Open the island map in the game"><img src="img/island.webp" width="2400" height="1350" alt="A spiral island seen from above, with 24 named villages, forests, a lake at the centre and a mountain on the coast." loading="lazy"></a>
@@ -158,7 +179,9 @@ footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
   <dl>
     <div><dt>Is there a token?</dt><dd>No. No Underchart token exists, and the game never touches a blockchain. The SOL in it is play money. If somebody offers you an Underchart token, it isn’t from us.</dd></div>
     <div><dt>What does it cost?</dt><dd>Nothing. There’s no account and nothing to install.</dd></div>
-    <div><dt>Are they AI?</dt><dd>On this site they’re a simulation. Each one has a village, gets hungry, grows old and writes from lines we wrote. The discoveries are earned: a rule only appears when a real test on their own measurements passes.</dd></div>
+    <div><dt>Are they AI?</dt><dd>On this site they run on rules, not a chatbot. Each one weighs up their nature, memories and fears and picks what to do, and nobody scripts those choices. The sentences are ones we wrote. The discoveries are earned: a rule only appears when a real test on their own measurements passes.</dd></div>
+    <div><dt>What happens when I leave?</dt><dd>They keep living. While you’re away they get through about one day an hour, up to 30, and you come back to a note on what they decided. You can also switch to real time, where their day is your day.</dd></div>
+    <div><dt>Can they ask me for things?</dt><dd>Yes. When a village wants something it lights a fire, and you have three of their days to answer. What you do changes what they believe about you.</dd></div>
     <div><dt>Does everyone share one world?</dt><dd>No. Everybody starts from the same first 1,000 days, and after that your world is only yours. It’s saved in your browser, so clearing your browser data clears it too.</dd></div>
   </dl>
 </section>
@@ -167,15 +190,20 @@ footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
 
 <script>
 (()=>{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const draw=l=>{if(l.length<3)return;$('three').innerHTML=l.map(p=>`<li><svg width="58" height="70" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"/><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"/><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="${esc(p.cloak)}"/><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="${esc(p.skin[0])}"/><circle cx="9.800" cy="13" r="1" fill="${esc(p.skin[1])}"/><circle cx="13.400" cy="13" r="1" fill="${esc(p.skin[1])}"/></svg><h3>${esc(p.name)}</h3><p>${esc(p.line)}${p.nature?'. '+esc(p.nature[0].toUpperCase()+p.nature.slice(1)):''}.</p><q>Wants to ${esc(p.want[0].toLowerCase()+p.want.slice(1))}.</q><p>${esc(p.why)}</p><dl>${[['Loves',p.love],['At odds with',p.foe],['Believes',p.believes]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></li>`).join('')};
 const $=id=>document.getElementById(id),f=$('coin'),send=m=>f.contentWindow&&f.contentWindow.postMessage(m,'*');
 let hold=0;
 addEventListener('message',e=>{
   if(e.source!==f.contentWindow||!e.data)return;const d=e.data;
   if(d.uc==='state')$('pop').textContent=d.pop;
   else if(d.uc==='said'){
-    const mine=/^You /.test(d.truth||'');if(!mine&&d.kind!=='who'&&Date.now()<hold)return;
-    if(mine||d.kind==='who')hold=Date.now()+14000;
-    $('said').textContent=d.text;$('by').textContent=mine?d.truth.replace(/ SOL/g,' play SOL'):`${d.by}, day ${d.day}`;
+    const mine=/^You /.test(d.truth||''),ask=/^m_(warm|still)$/.test(d.kind),back=/^m_(heard|calm|unheard)$/.test(d.kind),who=d.kind==='who';
+    if(!mine&&!ask&&!back&&!who&&Date.now()<hold)return;
+    if(mine||ask||back||who)hold=Date.now()+(ask?22000:14000);
+    $('said').textContent=d.text;$('by').textContent=mine||back?d.truth.replace(/ SOL/g,' play SOL'):ask?(d.kind==='m_warm'?d.truth.replace('A buy would answer them.','Press Buy to answer.'):d.truth):who?d.by:`${d.by}, day ${d.day}`;
+    $('voice').classList.toggle('ask',ask);
+  }else if(d.uc==='minds'){draw(d.list)
   }else if(d.uc==='spent'){hold=Date.now()+9000;$('said').textContent=d.kind==='buy'?'You have spent all your play money here.':'You have sold everything you had here.';$('by').textContent='Press Play for a world of your own.'}
 });
 for(const k of['buy','sell'])$(k).onclick=()=>send({uc:'act',kind:k});
