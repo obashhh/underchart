@@ -21,7 +21,17 @@
 @font-face{font-family:"Alegreya";src:url(../fonts/alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Alegreya";src:url(../fonts/alegreya-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
 h1 a{color:inherit;text-decoration:none}
-.coin,.coin body{background:#fbfdfc;overflow:hidden;height:100%}.coin body>*:not(#stage){display:none!important}.coin #stage{height:100vh;height:100dvh;background:#fbfdfc}.coin #stage>*:not(#cv){display:none!important}.coin #cv{cursor:none;touch-action:pan-y}.coin #cv:focus-visible{outline-offset:-6px;outline-color:#0a1f20}
+.coin,.coin body{background:#fbfdfc;overflow:hidden;height:100%}.coin body>*:not(#stage){display:none!important}.coin #stage{height:100vh;height:100dvh;background:#fbfdfc;overflow:hidden}.coin #stage>*:not(#cv):not(#grab){display:none!important}.coin #cv{cursor:none;touch-action:pan-y}.coin #cv:focus-visible{outline-offset:-6px;outline-color:#0a1f20}
+#grab{position:absolute;left:-34px;top:-34px;width:68px;height:68px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;transition:opacity .25s;font-family:"Familjen Grotesk",system-ui,sans-serif}
+#grab b{width:44px;height:44px;border-radius:50%;background:#0a1f20;color:#fff;display:grid;place-items:center;grid-area:1/1;transition:transform .15s}
+#grab i{grid-area:1/1;width:44px;height:44px;border-radius:50%;background:#ff8468}
+#grab:not(.used) i{animation:ring 1.9s ease-out infinite}@keyframes ring{from{transform:scale(1);opacity:.75}to{transform:scale(2.1);opacity:0}}
+#grab.on b{transform:scale(1.14)}#grab.on[data-up="1"] b{background:#ffdca3;color:#0a1f20}#grab.on[data-up="-1"] b{background:#ff8468;color:#0a1f20}
+#grab span{position:absolute;right:62px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#0a1f20;color:#fff;font-weight:600;font-size:16px;padding:7px 14px;border-radius:10px;pointer-events:none}
+#grab.used:not(.on) span{opacity:0}#grab em{font-style:normal;font-weight:700;font-size:20px;margin-right:5px}
+@media(max-width:620px){#grab span{right:0;top:-34px;transform:none}}
+@media(prefers-reduced-motion:reduce){#grab i{animation:none!important;opacity:0}}
+.island body>*:not(#atlas):not(#stage){display:none!important}.island #stage{position:absolute;left:-9999px;width:800px;height:400px}.island #maptop{display:none}.island,.island body{background:#0e4147;overflow:hidden}.island #atlas{position:fixed;inset:0;width:100%;height:100%}.island #mapbox{overflow-y:hidden;touch-action:pan-x pan-y}
 </style>
 <style>
 :root{color-scheme:dark;--bg:#0c2a2b;--panel:#123838;--line:#2b5956;--ink:#eef6f0;--soft:#a9c7bf;--sun:#ffdca3;--ice:#b5dbe6;--coral:#ff8468;--stone:#d3cfc0;--dark:#0a1f20;
@@ -847,7 +857,7 @@ function lead(S,v,o,x={}){
     return;
   }
   if(o.k==='plea'){
-    const quake=S.t-S.lastQuake<=6,want=quake?'still':'warm';
+    const want=o.want||(S.t-S.lastQuake<=6?'still':'warm');
     S.plea={v:v.id,name:v.name,id:e.id,who:e.name,d:S.t,till:S.t+3,want};S.lastPlea=S.t;v.plan={k:'pray',d:S.t};
     place(S,v,'fire',S.t,want==='warm'?'Lit to ask for warmth.':'Lit to ask for the shaking to stop.');
     deed(S,e,'plea',`${v.name} lit a fire and asked ${want==='warm'?'for warmth':'for the shaking to stop'}`,`${e.name} decided it.`,x.src);
@@ -1090,8 +1100,8 @@ let AI=null,aiOn=false,aiBusy=false,aiNext=0,speak={by:null,till:0};
 const cam={c:0,z:16,zt:16,follow:true,to:null};
 let lite=false,lag=0,slow=0;                                            // drops the costly extras when a device struggles
 const SHARED=document.documentElement.dataset.shared==='1';           // one world for everybody, played back from a file
-const COIN=window.name==='coin'||/[?&]coin\b/.test(location.search),eye={x:0,y:0,r:1,tx:null,k:0,t:0,off:false};if(COIN){document.documentElement.classList.add('coin');wipe=0}
-const STILL=!!window.__still||COIN,sway={x:0,y:0,tx:0,ty:0};                  // the view leans a little towards the pointer
+const COIN=window.name==='coin'||/[?&]coin\b/.test(location.search),MAPPED=window.name==='island',eye={x:0,y:0,r:1,R:1,X:0,Y:0,tx:null,k:0,t:0,d:0,dt:0,n:null,nn:0,grab:null,top:0,bottom:0,lx:null,ly:0,la:0,home:0,fire:false,off:false};if(COIN){document.documentElement.classList.add('coin');wipe=0}if(MAPPED)document.documentElement.classList.add('island');
+const STILL=!!window.__still||COIN||MAPPED,sway={x:0,y:0,tx:0,ty:0};                  // the view leans a little towards the pointer
 const deep=u=>clamp(14*u,5,26);                                          // how far back the ground goes, in pixels
 
 /* ---------- where things are ---------- */
@@ -1100,7 +1110,7 @@ const mix=(a,b,t)=>{a=hx(a);b=hx(b);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)
 const hash=n=>{let t=Math.imul(n^0x9E3779B9,0x85EBCA6B);t^=t>>>13;t=Math.imul(t,0xC2B2AE35);return((t^t>>>16)>>>0)/4294967296};
 const now_=()=>S.t+(S.over?0:Math.min(.999,acc));                       // the eastern edge, in days
 const X=t=>W/2+(t-cam.c)*cam.z,T=x=>cam.c+(x-W/2)/cam.z;
-const Y=lp=>H*.8-(lp-lo)/(hi-lo)*H*.36;
+const yb=()=>COIN?(H-eye.bottom-Math.max(150,H-eye.bottom-eye.top)*.26)*(1-eye.d)+H*.8*eye.d:H*.8,ya=()=>COIN?Math.max(60,H-eye.bottom-eye.top)*.4*(1-eye.d)+H*.36*eye.d:H*.36,Y=lp=>yb()-(lp-lo)/(hi-lo)*ya();
 const ease=k=>k*k*(3-2*k);
 function high(t){                                                       // log height of the land at a day
   const h=S.hist,i0=t-h[0].t;if(i0<=0)return Math.log(h[0].p);
@@ -1130,7 +1140,7 @@ function draw(now){
   const on=x1>x0;
   if(on){land.moveTo(x0,groundY(T(x0)));for(let x=x0+step;x<x1;x+=step)land.lineTo(x,groundY(T(x)));land.lineTo(x1,groundY(T(x1)))}
   const fillLand=new Path2D(land);if(on){fillLand.lineTo(x1,H+30);fillLand.lineTo(x0,H+30);fillLand.closePath()}
-  g.save();g.beginPath();if(COIN)g.arc(eye.x,eye.y,eye.r*eye.k,0,7);else g.rect(wx,0,W-wx,H);g.clip();
+  g.save();g.beginPath();if(COIN&&eye.d<.985)g.arc(eye.X,eye.Y,eye.R,0,7);else g.rect(wx,0,W-wx,H);g.clip();
   const [s0,s1,d,sm]=sky();
   let gr=g.createLinearGradient(0,0,0,H*.82);gr.addColorStop(0,s0);gr.addColorStop(.5,sm);gr.addColorStop(1,s1);g.fillStyle=gr;g.fillRect(0,0,W,H);
   if(flash>0){g.globalAlpha=flash*.55;gr=g.createRadialGradient(W*.8,H*.1,0,W*.8,H*.1,H*1.2);gr.addColorStop(0,'#fff3cf');gr.addColorStop(1,'rgba(255,243,207,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.globalAlpha=1}
@@ -1168,7 +1178,7 @@ function draw(now){
   if(on){
     gr=g.createLinearGradient(0,H*.4,0,H);gr.addColorStop(0,mix('#3f6d4c','#14302f',d*.8));gr.addColorStop(.7,mix('#1b4440','#0f2a2b',d*.7));gr.addColorStop(1,'#10302f');g.fillStyle=gr;g.fill(fillLand);
     g.save();g.clip(fillLand);g.strokeStyle='rgba(255,255,255,.055)';g.lineWidth=2;for(let i=1;i<6;i++){g.save();g.translate(0,i*H*.065);g.stroke(land);g.restore()}
-    buried(wx);names_(wx,d);g.restore();
+    buried(wx);if(!COIN||eye.d<.25)names_(wx,d);g.restore();
     details(u,d,wx,x0,x1,TN,now,still);
   }
   /* where the world stops: empty sky to the east, and before the first day */
@@ -1180,7 +1190,7 @@ function draw(now){
   for(const p of parts){g.globalAlpha=clamp(p.l,0,1);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
   if(cold>0){g.fillStyle=`rgba(200,225,235,${cold*.35})`;g.fillRect(-20,-20,W+40,H+40)}
   g.restore();
-  chart(COIN?W:wx,land,fillLand,on);if(COIN)rim();
+  if(!COIN)chart(wx,land,fillLand,on);else if(eye.d<.985){chart(W,land,fillLand,on);rim()}
   mini();
 }
 const glow=(x,y,r,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(255,226,160,${a})`);q.addColorStop(1,'rgba(255,226,160,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -1332,7 +1342,7 @@ function walk(dt,now){                                                  // every
     const h=villageOf(S,b),r=1.5+h.peak*.17,o=vis[b.id]||(vis[b.id]={p:h.t+b.off*r,to:null,dir:1,till:0,k:hash(b.id*41)});
     if(!run){o.mv=false;continue}
     if(o.home!==h.id){o.home=h.id;o.to=null;o.till=0}
-    if(now>o.till){const roam=b.role==='wanderer'?16:1;const w=b.m&&b.m.want,k=w&&w.k;let to=null;
+    if(COIN&&follow_(o,b,now,TN)){}else if((o.near=false)||now>o.till){const roam=b.role==='wanderer'?16:1;const w=b.m&&b.m.want,k=w&&w.k;let to=null;
       if(S.plea&&S.plea.v===h.id&&Math.random()<.7){const f=[...S.builds].reverse().find(q=>q.kind==='fire'&&q.at===h.name);if(f)to=f.t+(Math.random()*2-1)*2.4}
       else if(k==='mourn'){const q=S.graves.find(q=>q.name===w.who);if(q&&Math.abs(q.t-h.t)<30)to=q.t+(Math.random()<.5?-.5:.5)}
       else if(k==='watch'&&TN-h.t<45)to=TN-1-Math.random()*1.5;
@@ -1340,7 +1350,7 @@ function walk(dt,now){                                                  // every
       else if(k==='west')to=h.t-6-Math.random()*22;
       else if(b.m&&b.m.love!=null&&vis[b.m.love]&&Math.random()<.3&&Math.abs(vis[b.m.love].p-h.t)<12)to=vis[b.m.love].p+.6;
       o.to=clamp(to??h.t+(Math.random()*2-1)*r*(Math.random()<.2?roam:1),west()+.6,TN-.5);o.till=now+(to===null?3500:7000)+Math.random()*9000}
-    const gap=o.to-o.p,far=Math.abs(gap),v=Math.min(far,(far>12?2.6:.75+.5*o.k)*dt/1000);o.mv=far>.06;if(o.mv){o.dir=gap>0?1:-1;o.p+=o.dir*v}
+    const gap=o.to-o.p,far=Math.abs(gap),v=Math.min(far,(COIN&&eye.lx!==null&&eye.d>.6&&!eye.fire?3+1.6*o.k:far>12?2.6:.75+.5*o.k)*dt/1000);o.mv=far>.06;if(o.mv){o.dir=gap>0?1:-1;o.p+=o.dir*v}
     o.p=clamp(o.p,west()+.4,TN-.3);
   }
 }
@@ -1350,41 +1360,98 @@ function folk(u,d,wx,TN,now,still){
   S.folk.forEach((b,i)=>{const o=vis[b.id];if(!o)return;const z=.04+.42*hash(b.id*73+1),x=X(o.p)-sway.x*3*z;if(x>wx-20&&x<W+20)row.push([z,b,o,x,i>=up])});
   row.sort((p,q)=>q[0]-p[0]);
   for(const [z,b,o,x,out] of row){
-    const y=groundY(o.p)-z*D,kid=clamp((S.t-b.born)/45,.45,1),s=24*u*(.88+.3*o.k)*kid*(1-.16*z);
+    const y=groundY(o.p)-z*D-(COIN&&o.near&&!still?Math.max(0,Math.sin(now/150+b.id*1.7))*7*u:0),kid=clamp((S.t-b.born)/45,.45,1),s=24*u*(.88+.3*o.k)*kid*(1-.16*z);
     if(!out){g.fillStyle=`rgba(4,20,20,${.32-.14*d})`;g.beginPath();g.ellipse(x+s*.16,y+1.5,s*.42,Math.max(1,D*.1),0,0,7);g.fill()}
     being(b,x,y+1,s,o.mv&&!still&&!out?now/130+b.id:0,out,d,o.dir,el.has(b.id));
     hits.push({x,y:y-s*.55,r:Math.max(12,s*.6),k:'folk',b});
     if(b.id===sel||(b.id===speak.by&&now<speak.till)){const yy=y-s*1.4;g.fillStyle=b.id===sel?'#fff':COL[b.lean];g.beginPath();g.moveTo(x-6,yy-9);g.lineTo(x+6,yy-9);g.lineTo(x,yy-1);g.fill()}
   }
 }
-/* the front page: a coin you slide along the chart */
+/* ---------- the front page: a coin on the chart, a price you can pull, and a way in ---------- */
 function rim(){
-  const r=eye.r*eye.k;if(r<4)return;const w=clamp(eye.r*.062,8,15);
-  g.lineWidth=w;g.strokeStyle='#e9b862';g.beginPath();g.arc(eye.x,eye.y,r+w*.5,0,7);g.stroke();
-  g.lineWidth=w*.42;g.strokeStyle='#ffdca3';g.beginPath();g.arc(eye.x,eye.y,r+w*.24,0,7);g.stroke();
-  g.lineWidth=1.6;g.strokeStyle='#a8742a';g.beginPath();const n=Math.round(r*.62);for(let i=0;i<n;i++){const a=i/n*6.28319+eye.x/(r+w),c=Math.cos(a),s=Math.sin(a);g.moveTo(eye.x+c*(r+w*.58),eye.y+s*(r+w*.58));g.lineTo(eye.x+c*(r+w),eye.y+s*(r+w))}g.stroke();
+  const r=eye.R,w=clamp(eye.r*.062,8,15);if(r<4||eye.d>.97)return;
+  g.lineWidth=w;g.strokeStyle='#e9b862';g.beginPath();g.arc(eye.X,eye.Y,r+w*.5,0,7);g.stroke();
+  g.lineWidth=w*.42;g.strokeStyle='#ffdca3';g.beginPath();g.arc(eye.X,eye.Y,r+w*.24,0,7);g.stroke();
+  g.lineWidth=1.6;g.strokeStyle='#a8742a';g.beginPath();const n=Math.min(260,Math.round(r*.62));for(let i=0;i<n;i++){const a=i/n*6.28319+eye.X/(r+w),c=Math.cos(a),s=Math.sin(a);g.moveTo(eye.X+c*(r+w*.58),eye.Y+s*(r+w*.58));g.lineTo(eye.X+c*(r+w),eye.Y+s*(r+w))}g.stroke();
 }
-const eyeHome=()=>{const v=[...S.vill].reverse().find(v=>!v.gone&&livesIn(S,v).length>5)||S.vill[S.vill.length-1];return clamp(X(v.t+.6),eye.r*.7,W-eye.r*.7)};
+const small_w=()=>W<620,homeVill=()=>{const k=eye.home&&S.vill.find(v=>v.id===eye.home);if(k&&livesIn(S,k).length>2)return k;const v=[...S.vill].reverse().find(v=>livesIn(S,v).length>5)||S.vill[S.vill.length-1];if(eye.dt>0&&eye.home!==v.id){eye.home=v.id;setTimeout(tellState,0)}return v};
 function eyeMove(dt,now){
-  eye.r=Math.min(H*.41,W*.4);eye.t+=dt;
-  const idle=eye.tx===null,x=clamp(idle?eyeHome()+(calm.matches?0:Math.sin(Math.max(0,eye.t-3500)/5600)*Math.min(W*.1,120)):eye.tx,eye.r*.5,W-eye.r*.5),m=eye.r*1.07+4;
-  const y=clamp(groundY(clamp(T(x),west(),now_()))-eye.r*.2,m,Math.max(m,H-m)),q=eye.x?Math.min(1,dt/(idle?700:90)):1;
+  if(eye.d<.02&&eye.dt===0&&!cam.follow){home();cam.zt=small_w()?15:25}
+  eye.r=Math.min(H*(small_w()?.21:.235),W*.4,Math.max(90,(H-eye.top-eye.bottom)*.5));eye.t+=dt;
+  eye.d=calm.matches?(eye.dt>.4?1:0):eye.d+(eye.dt-eye.d)*Math.min(1,dt/110);if(Math.abs(eye.d-eye.dt)<.002)eye.d=eye.dt;
+  const hv=homeVill(),hx=clamp(X(hv.t+.6),eye.r*.7,W-eye.r*.7),idle=eye.tx===null,x=clamp(idle?hx+(calm.matches?0:Math.sin(Math.max(0,eye.t-3500)/5600)*Math.min(W*.1,120)):eye.tx,eye.r*.5,W-eye.r*.5);
+  const y=clamp(groundY(clamp(T(x),west(),now_()))-eye.r*.2,eye.top+eye.r*1.07,Math.max(eye.top+eye.r*1.07,H-eye.bottom-eye.r*1.07)),q=eye.x?Math.min(1,dt/(idle?700:90)):1;
   eye.x+=(x-eye.x)*q;eye.y=eye.y?eye.y+(y-eye.y)*Math.min(1,dt/300):y;
   eye.k=calm.matches||window.__still?1:1-(1-clamp((eye.t-600)/900,0,1))**3;
+  const e=eye.d*eye.d*(3-2*eye.d),big=Math.hypot(W,H)*.75;                    // the coin opens until it is all there is
+  eye.R=eye.r*eye.k*(big/eye.r)**e;eye.X=eye.x+(W/2-eye.x)*e;eye.Y=eye.y+(H*.52-eye.y)*e;
+  if(eye.dt>0){const z=(small_w()?15:25)+(small_w()?9:13)*e;cam.zt=z;cam.follow=false;cam.to=hv.t+1-(small_w()?0:W*.06/z)}
+  if(eye.n!==null){eye.nn+=(eye.n-eye.nn)*Math.min(1,dt/260);nightK=eye.nn}else eye.nn=nightK;
+  /* the end of the line can be pulled */
+  const o=$('grab');if(o){const gx=clamp(X(now_()),30,W-34),gy=groundY(now_());o.style.transform=`translate(${gx}px,${gy}px)`;o.style.opacity=eye.d>.04||eye.k<1?0:1;o.style.pointerEvents=eye.d>.04?'none':''}
 }
-const tell=(uc,d)=>{if(COIN&&parent!==window)parent.postMessage({uc,...d},'*')};
-const tellState=()=>tell('state',{pop:S.folk.length,day:S.t});
-/* three people, as they are right now, for the page around the coin */
-let shownMinds=[];
-function tellMinds(){
-  if(!COIN||!S.minds)return;const near=S.folk.filter(b=>b.m&&b.m.want&&S.t-b.born>=40&&S.t-villageOf(S,b).t<130),rank=b=>({mourn:5,flee:6,persuade:4,brace:2,watch:2,pray:3,edge:3,join:4,sing:2,count:2,west:3}[b.m.want.k]||0)+(b.m.love!=null?1:0)+(S.t-b.m.want.d<3?2:0)+hash(b.id*7)*.9;
-  const seen=new Set(),out=[];for(const b of near.sort((a,b)=>rank(b)-rank(a))){if(out.length<2&&b.m.want.k!=='plain'&&!seen.has(b.m.want.k)){seen.add(b.m.want.k);out.push(b)}}
-  const p=near.find(b=>b.m.want.k==='plain'&&b.m.love!=null);if(p)out.push(p);shownMinds=out.map(b=>b.id);
-  tell('minds',{list:out.map(b=>{const v=villageOf(S,b),l=byId(S,b.m.love),f=byId(S,b.m.foe),n=words_(b.m);return{name:b.name,line:`${v.elder===b.id?'Elder of':b.role[0].toUpperCase()+b.role.slice(1)+' in'} ${v.name}, ${S.t-b.born} days old`,nature:n.join(', '),want:wish(S,b),why:b.m.want.why,love:l?l.name:'',foe:f?f.name:'',believes:BELIEF[b.lean],cloak:CLOAK[b.role],skin:face(b)}})});
+const feel=i=>i<=-.2?'A great earthquake':i<=-.1?'An earthquake':i<-.02?'A cold day':i<.02?'Nothing happens':i<.1?'A warm day':'A sudden summer';
+function makeGrab(){
+  const o=document.createElement('div');o.id='grab';o.innerHTML='<i></i><b><svg width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l5-5 5 5M3 16l5 5 5-5"/></svg></b><span>Pull the price</span>';o.setAttribute('aria-hidden','true');$('stage').append(o);
+  const say=o.lastChild,rest='Pull the price';let y0=0;
+  const at=e=>{const y=clamp(e.clientY-y0,6,H-6),p=Math.log(price(S)),lp=lo+(yb()-y)/ya()*(hi-lo),i=clamp(Math.exp(lp-p)-1,-.243,.3);eye.grab={i,lp:p+Math.log(1+i)};tell('grab',{on:1,i});say.innerHTML=`<em>${pctTxt(i)}</em> ${feel(i)}`;o.dataset.up=i>=.02?1:i<=-.02?-1:0};
+  o.onpointerdown=e=>{e.preventDefault();o.setPointerCapture(e.pointerId);y0=e.clientY-groundY(now_());o.classList.add('on','used');eye.tx=null;at(e)};
+  o.onpointermove=e=>{if(eye.grab)at(e)};
+  const end=ok=>{const q=eye.grab;eye.grab=null;o.classList.remove('on');say.textContent=rest;o.dataset.up=0;tell('grab',{on:0,i:q&&ok?q.i:0});if(!q||!ok||Math.abs(q.i)<.02)return;eye.t=1500;if(S.over)start(createWorld(2026));const r=market(S,q.i);if(r)after();else tell('spent',{kind:q.i>0?'buy':'sell'})};
+  o.onpointerup=()=>end(true);o.onpointercancel=()=>end(false);
 }
+const after=()=>{panelDue=true;tellState();setTimeout(tellMinds,9000)};
+const tell=(uc,d)=>{if((COIN||MAPPED)&&parent!==window)parent.postMessage({uc,...d},'*')};
+const tellState=()=>{const v=homeVill(),c={faith:0,record:0,doubt:0};S.folk.forEach(b=>c[b.lean]++);tell('state',{pop:S.folk.length,day:S.t,vill:v.name,vpop:livesIn(S,v).length,vage:S.t-v.day,lean:c})};
+/* guess what somebody does next */
+const DOES={flee:o=>`Pack up and move to ${o.to.name}`,edge:o=>`Move to ${o.to.name}, out on the new land`,join:o=>`Go and live near ${o.who.name}`,store:()=>'Fill the grain store',brace:()=>'Strengthen the houses',watch:()=>'Stand watch at the edge',count:()=>'Measure the moons all night',persuade:o=>`Argue with ${o.who.name}`,mourn:o=>`Sit with ${o.n}\u2019s grave`,sing:()=>'Get everyone singing',pray:()=>'Try to reach whoever is out there',west:()=>'Walk west, alone'};
+let asked=[],puzzle=null;
+function quiz(){
+  const live=S.vill.filter(v=>livesIn(S,v).length),all=awake(S).filter(b=>b.m&&grown(S,b)&&!asked.includes(b.id));let bestQ=null;
+  for(const b of all.sort((p,q)=>((q.m.grief>.3)+(q.m.fear>.3)+(q.m.foe!=null)+hash(q.id*31+asked.length))-((p.m.grief>.3)+(p.m.fear>.3)+(p.m.foe!=null)+hash(p.id*31+asked.length))).slice(0,40)){
+    const dice=[S.r,S.mr],L=options(S,b,live).filter(o=>DOES[o.k]).sort((p,q)=>q.score-p.score);[S.r,S.mr]=dice;if(L.length<4)continue;
+    const top=L[0],gap=top.score-L[1].score,rest=L.slice(2).filter(o=>top.score-o.score>.12);if(rest.length<2||gap<.03)continue;const v=gap+(['mourn','flee','persuade','join','pray','west'].includes(top.k)?.25:0)-((asked.ks||[]).slice(-3).includes(top.k)?.6:0);
+    if(!bestQ||v>bestQ.v)bestQ={v,b,top,wrong:[rest[Math.floor(hash(b.id*3)*Math.min(3,rest.length))],rest[rest.length-1]]};
+  }
+  if(!bestQ){asked=[];return}
+  const {b,top}=bestQ,m=b.m,v=villageOf(S,b),l=byId(S,m.love),f=byId(S,m.foe),el=elderOf(S,v);asked.push(b.id);asked.ks=[...(asked.ks||[]),top.k];puzzle=bestQ;
+  const w3=[...new Set([bestQ.wrong[0],bestQ.wrong[1]])],opts=[top,...w3].map(o=>({k:o.k,t:DOES[o.k](o)}));for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  const facts=[];const nat=words_(m);if(nat.length)facts.push(nat.join(', ').replace(/^./,c=>c.toUpperCase())+'.');const md=mood(m);if(md)facts.push(md+'.');
+  m.mem.slice(-2).forEach(q=>{const t=q.k==='lost'?`Lost ${q.n} on day ${q.d}.`:q.k==='quake'?`Was there when the ground broke on day ${q.d}.`:q.k==='heard'?'Once asked for something, and it came.':q.k==='unheard'?'Once asked for something, and nothing came.':q.k==='turned'?`Changed their mind on day ${q.d}.`:'';if(t)facts.push(t)});
+  if(l)facts.push(`Loves ${l.name}${l.home!==b.home?`, who lives in ${villageOf(S,l).name}`:''}.`);if(f)facts.push(`Is not speaking to ${f.name}.`);if(v.plan&&el&&el!==b)facts.push(`${el.name}, the elder, wants everyone to ${PLANS[v.plan.k]||'pray'}.`);
+  tell('quiz',{name:b.name,line:`${v.elder===b.id?'Elder of':b.role[0].toUpperCase()+b.role.slice(1)+' in'} ${v.name}, ${S.t-b.born} days old`,facts,believes:BELIEF[b.lean],opts,cloak:CLOAK[b.role],skin:face(b)});
+}
+function reveal(){if(!puzzle)return;const {b,top}=puzzle;puzzle=null;if(S.folk.includes(b))take(S,b,top);tell('did',{k:top.k,t:DOES[top.k](top),why:top.why,name:b.name})}
+/* the island on its own */
+function villageCard(q){
+  const v=q[3]||S.vill.find(o=>Math.abs(o.t-q[2])<2.5);if(!v){const h=S.hist[q[2]-west()],r=S.regions.find(o=>q[2]>=o.a&&q[2]<o.b);return tell('spot',{name:r?r.name:`Day ${q[2]}`,line:`Day ${num(q[2])}`,text:h.q?'The ground broke here.':h.w>54?'A warm stretch. The grass still shows it.':h.w<44?'A cold stretch. The grass never quite came back.':'Ordinary ground. Somebody was happy here.',who:''})}
+  const n=livesIn(S,v),e=elderOf(S,v),g=S.graves.filter(o=>o.at===v.name).length,l=[...S.log].reverse().find(o=>o.at===v.name);
+  tell('spot',{name:v.name,line:n.length?`${crowd_(n.length)}, founded on day ${num(v.day)}`:`Empty since day ${num(v.empty||S.t)}`,text:[e?`${e.name} is the elder.`:n.length?'Too few people to need an elder.':'The lamps are out.',v.plan&&PLANS[v.plan.k]?`They have been told to ${PLANS[v.plan.k]}.`:'',g?`${plural(g,'grave')} west of the houses.`:''].filter(Boolean).join(' '),who:l?l.who:'',quote:l?l.text:''});
+}
+/* inside the coin your pointer is a light, and they come to see what it is */
+function lamp(now){
+  if(eye.lx===null||eye.d<.6)return;const a=clamp((eye.d-.6)/.3,0,1)*eye.la,x=eye.lx,y=eye.ly,p=calm.matches?1:1+.05*Math.sin(now/300);
+  g.save();g.globalCompositeOperation='lighter';for(const [r_,al] of [[210,.2],[92,.38],[34,.7]]){const q=g.createRadialGradient(x,y,0,x,y,r_*p);q.addColorStop(0,`rgba(255,224,160,${al*a})`);q.addColorStop(1,'rgba(255,224,160,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r_*p,0,7);g.fill()}
+  g.globalCompositeOperation='source-over';g.globalAlpha=a;g.fillStyle='#fff8e2';g.beginPath();g.arc(x,y,8*p,0,7);g.fill();g.restore();
+}
+function follow_(o,b,now,TN){                                             // where the light wants them
+  if(eye.lx===null||eye.d<.6||eye.fire)return false;const t=T(eye.lx);if(Math.abs(o.p-t)>22)return false;
+  const to=t+(hash(b.id*13+3)-.5)*4.6;o.to=clamp(to,west()+.6,TN-.5);o.till=now+500;o.near=Math.abs(o.p-o.to)<.5;return true;
+}
+/* what your visit was, from their side */
+let came=null;
+const visit=()=>{came={t:S.t,names:new Set(S.folk.map(b=>b.name)),bel:S.folk.filter(b=>b.lean==='faith').length,heard:S.heard,unheard:S.unheard,q:S.quakes.length}};
+function farewell(){
+  if(!came)return;const dead=S.graves.filter(q=>q.day>=came.t&&came.names.has(q.name)),shook=dead.filter(q=>q.why==='an earthquake'),born=S.folk.filter(b=>!came.names.has(b.name)),bel=S.folk.filter(b=>b.lean==='faith').length;
+  const want=S.heard>came.heard?['m_heard','m_calm']:S.quakes.length>came.q?['quake','quake0']:S.unheard>came.unheard?['m_unheard']:['summer','warm','ambient'],e=[...S.log].reverse().find(l=>want.includes(l.kind)&&l.day>=came.t)||S.log[S.log.length-1];
+  let has=false;try{has=!!localStorage.getItem('underchart-2')}catch(x){}
+  tell('bye',{days:S.t-came.t,born:born.length,dead:dead.length,shook:shook.slice(0,3).map(q=>q.name),shookn:shook.length,bel,was:came.bel,text:e.text,who:e.who,role:e.role,at:e.at,has,pop:S.folk.length});
+}
+function keepWorld(){try{localStorage.setItem('underchart-2',JSON.stringify({...S,fx:[],at:Date.now(),acc}));tell('kept',{ok:true})}catch(x){tell('kept',{ok:false})}}
+function tellMinds(){}
 function chart(wx,land,fillLand,on){
   if(wx<2)return;
-  g.save();g.beginPath();g.rect(0,0,wx,H);if(COIN)g.arc(eye.x,eye.y,eye.r*eye.k,0,7);g.clip(COIN?'evenodd':'nonzero');g.fillStyle='#fbfdfc';g.fillRect(0,0,W,H);
+  g.save();g.beginPath();g.rect(0,0,wx,H);if(COIN)g.arc(eye.X,eye.Y,eye.R,0,7);g.clip(COIN?'evenodd':'nonzero');g.fillStyle='#fbfdfc';g.fillRect(0,0,W,H);
   g.font=FT(500,13);g.textBaseline='middle';
   const pl=Math.exp(lo)*1e3,ph=Math.exp(hi)*1e3,raw=(ph-pl)/4,mag=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(v=>v*mag).find(v=>v>=raw),ticks=[];
   for(let v=Math.ceil(pl/st)*st;v<=ph*1.15;v+=st){const y=Y(Math.log(v/1e3));if(y<H*.32||y>H*.93)continue;g.strokeStyle='#d7e2df';g.lineWidth=1;g.beginPath();g.moveTo(56,y);g.lineTo(W,y);g.stroke();ticks.push([v.toFixed(Math.abs(st*100-Math.round(st*100))>1e-6?3:2),y])}
@@ -1392,7 +1459,7 @@ function chart(wx,land,fillLand,on){
   const h0=west();for(let t=Math.max(h0,Math.floor(T(0)));t<=Math.min(S.t,T(wx)+1);t++){const h=S.hist[t-h0];if(!h)continue;const who=h.them||h.you||(h.q?-1:0);if(!who)continue;const x=X(t),y=groundY(t);
     g.fillStyle=h.them?'#0a1f20':who>0?'#d99a2b':'#e0523a';g.beginPath();if(h.them)g.arc(x,y-13,5,0,7);else if(who>0){g.moveTo(x-6,y+18);g.lineTo(x+6,y+18);g.lineTo(x,y+8)}else{g.moveTo(x-6,y-18);g.lineTo(x+6,y-18);g.lineTo(x,y-8)}g.fill()}
   g.lineJoin='round';for(const[t,y]of ticks){g.strokeStyle='#fbfdfc';g.lineWidth=5;g.strokeText(t,14,y);g.fillStyle='#4d6664';g.fillText(t,14,y)}
-  if(COIN){const ex=X(now_()),ey=groundY(now_());g.fillStyle='#0c4a4a';g.beginPath();g.arc(ex,ey,5,0,7);g.fill();g.textBaseline='alphabetic';g.fillStyle='#0a1f20';g.font=FT(700,W<620?17:22);if(W<620)g.textAlign='right';g.fillText((price(S)*1e3).toFixed(3),ex+(W<620?6:12),ey-(W<620?14:12));g.textAlign='start';g.restore();return}
+  if(COIN){const ex=X(now_()),ey=groundY(now_());g.textBaseline='alphabetic';g.fillStyle='#0a1f20';g.font=FT(700,W<620?17:22);g.textAlign=W<620?'right':'left';g.fillText((Math.exp(vp)*1e3).toFixed(3),ex+(W<620?14:34),ey+(W<620?44:7));g.textAlign='start';g.restore();return}
   g.fillStyle='#0a1f20';g.textBaseline='alphabetic';g.font=FT(700,clamp(W*.042,26,46));const ty=clamp(H*.13,40,58);g.fillText((price(S)*1e3).toFixed(3),14,ty);
   g.font=FT(500,14);g.fillStyle='#4d6664';g.fillText('play SOL per 1,000',15,ty+20);
   g.restore();
@@ -1513,7 +1580,7 @@ const by=e=>`${e.who}, ${e.role}${e.at?' in '+e.at:''}`;
 function logs(){$('log').innerHTML=S.log.slice(-shown).reverse().map(rowHtml).join('');$('more').hidden=S.log.length<=shown;const e=S.log[S.log.length-1];if(e){$('vtext').textContent=e.text;$('vwho').textContent=`${by(e)}, day ${e.day}`}}
 let dirty=true,panelDue=true,C={};
 const BIG=new Set(['quake','quake0','summer','star','rise','fall','night','slide','famine','found','empty','ambient','aware']);
-function onSaid(e){dirty=true;tell('said',{kind:e.kind,text:e.text,by:by(e),day:e.day,truth:e.truth});if(aiOn&&BIG.has(e.kind))think(e)}
+function onSaid(e){dirty=true;if(COIN)tell('said',{kind:e.kind,text:e.text,by:by(e),day:e.day,truth:e.truth});if(aiOn&&BIG.has(e.kind))think(e)}
 function set(el,v){if(el.textContent!==v)el.textContent=v}
 function html(id,h){if(C[id]!==h){C[id]=h;$(id).innerHTML=h}}
 function panels(){
@@ -1652,25 +1719,25 @@ function lastVisit(){
 /* ---------- running ---------- */
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let toSave=false,savedAt=0;
-function save(){if(!S||SHARED||COIN)return;savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,fx:[],at:savedAt,acc}))}catch(e){}}
+function save(){if(!S||SHARED||COIN||MAPPED)return;savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,fx:[],at:savedAt,acc}))}catch(e){}}
 const good=d=>d&&(d.v===1||d.v===2)&&Array.isArray(d.hist)&&d.hist.length&&Array.isArray(d.folk)&&d.x>0&&!d.over;
 function start(world){S=upgrade(world);S.fx=[];vp=Math.log(price(S));vis={};parts=[];flares=[];ghosts=[];rises={};S.locks.forEach(l=>rises[l.id]=1);sel=null;town=null;shown=12;acc=0;C={};dirty=true;cam.follow=true;cam.snap=true;cam.to=null;cam.zt=cam.z=COIN?(W<620?15:25):W<620?12:16;card(null);$('theory').hidden=true;$('ask').textContent='Ask';camera(16);const r=range();lo=r[0];hi=r[1];crowdBtn();first();panels()}
 function range(){const [a,b]=viewDays(),h0=west(),h=S.hist;let l=1e9,q=-1e9;for(let i=Math.max(0,Math.floor(a-h0));i<Math.min(h.length,b-h0+1);i++){const v=Math.log(h[i].p);if(v<l)l=v;if(v>q)q=v}if(b>=S.t||l>q){l=Math.min(l,vp);q=Math.max(q,vp)}const need=.5-(q-l);if(need>0){l-=need/2;q+=need/2}return[l,q]}
 function fresh(){start(createWorld((Math.random()*2**31)|0));if(!pace)setPace(120)}
 function first(){const o=$('first');if(KEY===OLD){o.hidden=false;o.textContent='Back to the big world'}else{o.hidden=!good(read(OLD));o.textContent='Open your first world'}}
 function frame(now){
-  const dt=Math.min(250,now-last);last=now;if(COIN&&eye.off){requestAnimationFrame(frame);return}
+  const dt=Math.min(250,now-last);last=now;if(MAPPED&&eye.off){requestAnimationFrame(frame);return}
   if(!lite&&dt<200){lag+=(dt-lag)*.05;slow=lag>30?slow+dt:0;if(slow>2500){lite=true;fit()}}
   if(SHARED)follow();
   else if(pace&&!S.over){
     acc+=dt/1000/pace;
     while(S.h<3&&acc>=(S.h+1)/4){hour(S);panelDue=true}
     while(S.minds&&S.q<24&&acc>=(S.q+1)/25&&!S.over){moment(S);panelDue=true}
-    if(acc>=1){acc-=1;if(acc>1)acc=0;tick(S);panelDue=true;tellState();tellMinds()}
+    if(acc>=1){acc-=1;if(acc>1)acc=0;tick(S);panelDue=true;if(COIN)tellState()}
   }
   effects(now);
-  vp+=(Math.log(price(S))-vp)*Math.min(1,dt/(pace>2?420:130));
-  camera(dt);const r=range(),q=Math.min(1,dt/450);lo+=(r[0]-lo)*q;hi+=(r[1]-hi)*q;
+  vp+=((eye.grab?eye.grab.lp:Math.log(price(S)))-vp)*Math.min(1,dt/(eye.grab?40:pace>2?420:130));
+  camera(dt);const r=range(),q=eye.grab?0:Math.min(1,dt/450);lo+=(r[0]-lo)*q;hi+=(r[1]-hi)*q;
   cyc+=((pace===0||pace>2?1:0)-cyc)*Math.min(1,dt/900);const p=S.over?.9:acc;nightK=cyc*(ease(clamp((p-.64)/.14,0,1))-ease(clamp((p-.9)/.1,0,1)));
   shake=shake>.2?shake*Math.exp(-dt/620):0;flash=Math.max(0,flash-dt/2200);cold=Math.max(0,cold-dt/2400);
   for(const o of parts){o.x+=o.vx*dt/16;o.y+=o.vy*dt/16;o.l-=o.k*dt/16}parts=parts.filter(o=>o.l>0);
@@ -1679,7 +1746,7 @@ function frame(now){
   if(snd)snd.set(S,vp,shake,pace&&!S.over);
   if(aiOn&&AI)ponder();
   if(COIN)eyeMove(dt,now);
-  walk(dt,now);draw(now);
+  walk(dt,now);if(!MAPPED&&!(COIN&&eye.off))draw(now);if(COIN&&!eye.off){eye.la+=((eye.lx===null?0:1)-eye.la)*Math.min(1,dt/200);lamp(now)}
   if(panelDue||dirty){panelDue=false;panels();if($('atlas').open&&atlasDay!==S.t)drawAtlas()}
   requestAnimationFrame(frame);
 }
@@ -1689,7 +1756,7 @@ function fit(){
 }
 /* the plain chart comes first, then the world is uncovered */
 let open_=null,snd=null,tip=0;
-const kept=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{if(COIN)return;try{localStorage.setItem(k,v)}catch(e){}};
+const kept=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{if(COIN||MAPPED)return;try{localStorage.setItem(k,v)}catch(e){}};
 function uncover(){if(STILL||calm.matches)return;const again=kept('underchart-seen');open_={t:0,to:wipe,hold:again?350:1100,run:again?1300:2800};wipe=1;placeWipe();keep('underchart-seen','1')}
 const stopOpen=()=>{if(open_){wipe=open_.to;open_=null;placeWipe()}};
 const TIPS=[['This line is a coin\u2019s price. It is also the ground they live on. Drag the divider to see both.','Next'],['Choose Whale, then press Sell. They will feel it.','Next'],['Now watch. Some of them will pack and leave. Nobody tells them to.','Next'],['Tap anyone to see what they want, why, and who they love.','Got it']];
@@ -1717,7 +1784,7 @@ const clock=()=>{const d=new Date();return((d.getHours()-6+d.getMinutes()/60)/24
 function sync(){if(SHARED||pace!==REAL||!S)return;acc=clock();S.q=Math.min(S.q??0,Math.floor(acc*25));S.h=Math.min(S.h,Math.floor(acc*4))}
 const span_=s=>s<90?'a minute':s<5400?`${Math.round(s/60)} minutes`:s<172800?`${Math.round(s/3600)} hours`:`${Math.round(s/86400)} days`;
 function comeBack(ms,from){
-  if(SHARED||COIN||!S||!S.minds||S.over||!pace||ms<12e5)return;
+  if(SHARED||COIN||MAPPED||!S||!S.minds||S.over||!pace||ms<12e5)return;
   const days=pace===REAL?Math.min(60,Math.floor((from||0)+ms/864e5)):Math.min(30,Math.floor(ms/36e5));if(days<1)return;
   const o=liveOn(S,days);vp=Math.log(price(S));acc=0;sync();cam.snap=true;dirty=panelDue=true;
   const born=o.born?`${o.born} ${o.born===1?'was':'were'} born`:'',dead=o.died.length?`${list(o.died)} died`:'';
@@ -1766,24 +1833,35 @@ async function bootShared(){
   const w=await openStory();if(!w)return;pace=3600;S=w;if(innerWidth<620&&!COIN)wipe=.2;vp=Math.log(price(S));fit();start(S);acc=0;stageRO.observe($('stage'));minds();lastVisit();$('pnote').textContent='A day for them is an hour for you, and everybody sees the same one.';
   last=performance.now();requestAnimationFrame(frame);
 }
+if(MAPPED){
+  $('big').onclick=e=>{const q=spotAt(e);if(q)villageCard(q)};
+  addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.uc==='off')eye.off=!!e.data.v});
+}
 if(COIN){
   cv.setAttribute('aria-label','A price chart with a coin on it. Use the left and right arrow keys to slide the coin and see the people underneath.');
   const go=e=>{if(e.type==='pointermove'&&e.pointerType==='mouse'&&!e.movementX&&!e.movementY)return;eye.tx=e.clientX},near_=(x,y)=>{let b=null,bd=34;for(const q of hits){if(q.k!=='folk')continue;const l=Math.hypot(q.x-x,q.y-y);if(l<bd){bd=l;b=q.b}}return b};
-  cv.onpointerdown=e=>{go(e);const b=near_(e.clientX,e.clientY);if(!b)return;const w=b.m&&b.m.want&&S.t-b.born>=40?wish(S,b):'';tell('said',{kind:'who',text:w?w+'.':'Too young to have an opinion about the sky.',by:w?`What ${b.name} wants, in ${villageOf(S,b).name}. ${b.m.want.why}`:`${b.name}, a child in ${villageOf(S,b).name}`,day:0,truth:''})};
-  cv.onpointermove=go;cv.onpointerup=null;cv.onpointercancel=cv.onpointerleave=()=>{eye.tx=null;eye.t=1500};
+  cv.onpointerdown=e=>{if(eye.d<.1)go(e);else{eye.lx=e.clientX;eye.ly=e.clientY}if(Math.hypot(e.clientX-eye.X,e.clientY-eye.Y)>eye.R)return;const b=near_(e.clientX,e.clientY);if(!b)return;const w=b.m&&b.m.want&&S.t-b.born>=40?wish(S,b):'';sel=b.id;tell('said',{kind:'who',text:w?w+'.':'Too young to have an opinion about the sky.',by:w?`What ${b.name} wants, in ${villageOf(S,b).name}. ${b.m.want.why}`:`${b.name}, a child in ${villageOf(S,b).name}`,day:0,truth:''})};
+  cv.onpointermove=e=>{if(eye.d<.1)go(e);else if(e.pointerType!=='mouse'||e.movementX||e.movementY){eye.lx=e.clientX;eye.ly=e.clientY}const r=e.pointerType==='mouse'&&Math.hypot(e.clientX-eye.X,e.clientY-eye.Y)<eye.R&&near_(e.clientX,e.clientY);cv.style.cursor=r?'pointer':eye.d>.1?'default':''};cv.onpointerup=null;cv.onpointercancel=()=>{eye.tx=null;eye.t=1500};cv.onpointerleave=e=>{eye.tx=null;eye.t=1500;if(e.pointerType==='mouse')eye.lx=null};
   cv.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;eye.tx=clamp((eye.tx??eye.x)+d*W*.05,0,W);e.preventDefault()};cv.onblur=()=>{eye.tx=null;eye.t=1500};
   addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const q=e.data;
     if(q.uc==='off')eye.off=!!q.v;
-    else if(q.uc==='act'&&(q.kind==='buy'||q.kind==='sell')){eye.tx=null;eye.t=1500;if(S.over)start(createWorld(2026));if(act(S,q.kind,2)){panelDue=true;tellState();setTimeout(tellMinds,9000)}else tell('spent',{kind:q.kind})}});
+    else if(q.uc==='room'){eye.top=+q.top||0;eye.bottom=+q.bottom||0}
+    else if(q.uc==='dive'){eye.dt=clamp(+q.d||0,0,1);eye.n=q.n===null||q.n===undefined?null:clamp(+q.n,0,1);if(eye.dt<.5)eye.lx=null;if(q.f!==undefined)eye.fire=!!q.f;if(!eye.dt)eye.home=0;else if(!eye.home)eye.home=homeVill().id;if(eye.dt>0){eye.tx=null;if(sel){sel=null}}}
+    else if(q.uc==='fire'){eye.fire=true;const v=homeVill();if(!elderOf(S,v))vote(S,v,true);S.first=null;if(S.plea&&(S.plea.v!==v.id||S.plea.want!=='warm'))S.plea=null;if(!S.plea)lead(S,v,{k:'plea',want:'warm'});S.plea.till=S.t+3;panelDue=true}
+    else if(q.uc==='ignore'&&S.plea){answer(S,false,'They asked for warmth. Nothing came.');after()}
+    else if(q.uc==='answer'){if(!(act(S,'buy',2)||act(S,'buy',1)||act(S,'buy',0)))answer(S,true,'They asked for warmth, and you answered.');after()}
+    else if(q.uc==='quiz')quiz();else if(q.uc==='reveal')reveal();else if(q.uc==='bye')farewell();else if(q.uc==='keep')keepWorld();
+    else if(q.uc==='sound'){if((snd&&snd.on)!==!!q.on)$('sound').click();tell('sound',{on:!!(snd&&snd.on)})}
+    else if(q.uc==='act'&&(q.kind==='buy'||q.kind==='sell')){eye.tx=null;eye.t=1500;if(S.over)start(createWorld(2026));if(act(S,q.kind,2))after();else tell('spent',{kind:q.kind})}});
 }
 function boot(d){
   if(booted)return;booted=true;
   let w=d&&d.S;
   if(good(w)&&w.v===1){try{localStorage.setItem(OLD,JSON.stringify(w))}catch(e){}w=null}else if(good(w)&&d.k===OLD)KEY=OLD;
-  if(!good(w)&&!COIN)w=read(NEW);
+  if(!good(w)&&!COIN&&!MAPPED)w=read(NEW);
   if(innerWidth<620&&!COIN)wipe=.2;
   S=good(w)?w:createWorld(2026);if(S.v===1)upgrade(S);vp=Math.log(price(S));fit();{const at=w&&w.at,ac0=w&&w.acc;start(S);const p=+kept('underchart-pace');if(kept('underchart-pace')!==null&&PACE.some(q=>q[1]===p))pace=p;setPace(pace);if(at)comeBack(Date.now()-at,ac0)}stageRO.observe($('stage'));minds();if(!(d&&d.S)){uncover();if(!STILL&&!kept('underchart-tips'))tips(1)}
-  if(COIN){pace=60;acc=0;S.q=S.h=0;tell('ready',{});tellState();tellMinds()}else if(location.hash==='#map')setTimeout(openAtlas,250);
+  if(COIN){makeGrab();pace=60;acc=0;S.q=S.h=0;visit();tell('ready',{});tellState()}else if(MAPPED){pace=60;const show=()=>{const o=$('atlas');if(!o.open)o.show();drawAtlas();const q=$('mapbox');q.scrollLeft=(q.scrollWidth-q.clientWidth)/2};show();document.fonts&&document.fonts.ready.then(show);new ResizeObserver(show).observe(document.documentElement);tell('mapready',{})}else if(location.hash==='#map')setTimeout(openAtlas,250);
   last=performance.now();requestAnimationFrame(frame);addEventListener('pagehide',save);let hid=0,hacc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();hacc=acc;save()}else if(hid){comeBack(Date.now()-hid,hacc);sync();hid=0}});
   window.claude?.use?.('sample').then(s=>{AI=s;minds()}).catch(()=>{});
 }

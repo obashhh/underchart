@@ -22,151 +22,156 @@
 @font-face{font-family:"Familjen Grotesk";src:url(fonts/grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Alegreya";src:url(fonts/alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Alegreya";src:url(fonts/alegreya-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
-:root{--paper:#fbfdfc;--ink:#0a1f20;--grey:#48605e;--panel:#123838;--deep:#0c2a2b;--floor:#071a1b;--light:#eef6f0;--soft:#a9c7bf;--sun:#ffdca3;--ice:#b5dbe6;
+:root{--paper:#fbfdfc;--ink:#0a1f20;--grey:#48605e;--panel:#123838;--deep:#0c2a2b;--floor:#071a1b;--light:#eef6f0;--soft:#a9c7bf;--sun:#ffdca3;--ice:#b5dbe6;--coral:#ff8468;
 --ui:"Familjen Grotesk",system-ui,sans-serif;--them:"Alegreya",Georgia,serif;--pad:max(20px,5vw)}
-*{box-sizing:border-box;min-width:0;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
 body{background:var(--floor);color:var(--light);font:18px/1.5 var(--ui);overflow-x:clip}
-a{color:inherit}button{font:inherit;color:inherit;border:0;cursor:pointer}
+a{color:inherit}button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 :focus-visible{outline:3px solid #d99a2b;outline-offset:3px}
-h1,h2{font-weight:700;letter-spacing:-.028em;line-height:1;text-wrap:balance}
-h2{font-size:clamp(32px,4.2vw,58px)}
+h1,h2{font-weight:700;letter-spacing:-.032em;line-height:.98;text-wrap:balance}
+h2{font-size:clamp(36px,5.4vw,84px)}
 q{quotes:none;font-family:var(--them);display:block;text-wrap:pretty}
-.play{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 30px;border-radius:12px;font-weight:700;font-size:19px;text-decoration:none;background:var(--ink);color:#fff}
-.play.sun{background:var(--sun);color:var(--ink)}
+ul{list-style:none;padding:0}
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 30px;border-radius:12px;font-weight:700;font-size:19px;text-decoration:none;background:var(--ink);color:#fff;transition:transform .12s}
+.play.sun{background:var(--sun);color:var(--ink)}.play.line{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
 .play:active{transform:translateY(2px)}
 
-/* above the chart */
-#top{background:var(--paper);color:var(--ink);height:100vh;height:100svh;min-height:640px;max-height:1060px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
-nav{display:flex;align-items:center;gap:8px 28px;padding:16px var(--pad) 0}
+/* one long scene: the chart, then the way into the coin */
+#dive{height:640vh;height:640svh;background:var(--paper)}
+#scene{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--paper);color:var(--ink)}
+#coin{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper)}
+nav{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;gap:6px 26px;padding:14px var(--pad) 0;transition:color .3s;pointer-events:none}
+nav>*{pointer-events:auto}
 nav b{font-size:24px;letter-spacing:-.02em;margin-right:auto}
-nav a{color:var(--grey);text-decoration:none;font-weight:500;padding:10px 0}
-nav .small{display:none;color:#fff;min-height:44px;padding:4px 22px;font-size:17px}
-nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
-.say{padding:clamp(18px,3.4vh,40px) var(--pad) 0;display:flex;flex-wrap:wrap;align-items:end;gap:16px 40px}
-h1{font-size:clamp(39px,6.1vw,96px);flex:1 0 100%}
-.say p{flex:0 1 47ch;margin-right:auto;max-width:47ch;font-size:clamp(18px,1.5vw,21px);line-height:1.4;color:var(--grey)}
-#pop{font-variant-numeric:tabular-nums}
-#coin{display:block;width:100%;height:100%;border:0;background:var(--paper)}
-#voice{background:var(--floor);color:var(--light);padding:16px var(--pad);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 32px;align-items:center;min-height:132px}
-#said{font-size:clamp(20px,2vw,27px);line-height:1.24;font-weight:500}
+nav a,nav button{font-weight:500;padding:10px 0;text-decoration:none;min-height:44px}
+nav a:hover,nav button:hover{text-decoration:underline;text-underline-offset:5px}
+nav .play{min-height:44px;padding:4px 22px;font-size:17px;font-weight:700;text-decoration:none!important}
+.under nav{color:#fff}.under nav .play{background:var(--sun);color:var(--ink)}
+.say{position:absolute;z-index:2;left:0;right:0;top:0;padding:clamp(76px,12.4vh,120px) var(--pad) 0;pointer-events:none;will-change:transform,opacity}
+h1{font-size:clamp(41px,6.5vw,112px)}
+.pull .say p{opacity:.12}.say p{transition:opacity .2s;max-width:46ch;margin-top:clamp(10px,1.8vh,20px);font-size:clamp(18px,1.5vw,22px);line-height:1.4;color:var(--grey)}
+h1 span{display:inline-block;will-change:transform}h1 .w{white-space:nowrap}#pop{font-variant-numeric:tabular-nums}
+#pop.hit{animation:hit .9s}@keyframes hit{25%{color:#d5452a;transform:scale(1.12)}}
+#voice{position:absolute;z-index:2;left:0;right:0;bottom:0;background:var(--floor);color:var(--light);padding:14px var(--pad);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 32px;align-items:center;min-height:124px;transition:background-color .35s,color .35s;will-change:transform}
+#said{font-size:clamp(20px,2vw,28px);line-height:1.22;font-weight:500}
 #by{color:var(--soft);font-size:16px;margin-top:4px}
+#voice.ask{background:var(--coral);color:var(--ink)}#voice.ask #by{color:var(--ink);font-weight:600}
 #deal{display:flex;gap:10px}
-#deal button{border-radius:12px;padding:9px 18px 10px;color:var(--ink);text-align:left;line-height:1.2;min-width:142px;min-height:68px}
+#deal button{border-radius:12px;padding:9px 18px 10px;color:var(--ink);text-align:left;line-height:1.2;min-width:142px;min-height:68px;transition:transform .12s}
 #deal button:active{transform:translateY(2px)}
 #deal b{display:block;font-size:21px}#deal i{font:italic 500 17px/1.2 var(--them)}
 #buy{background:var(--sun)}#sell{background:var(--ice)}
+.beat{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:clamp(26px,5.5vh,64px);color:#fff;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity .45s,transform .45s,visibility .45s;pointer-events:none;text-shadow:0 2px 22px rgba(4,20,22,.55)}
+.beat.on{opacity:1;visibility:visible;transform:none}.beat.on button{pointer-events:auto}
+.beat h2{max-width:22ch;font-size:clamp(38px,5.6vw,96px)}
+.beat p{font-size:clamp(19px,1.9vw,27px);line-height:1.35;max-width:46ch;margin-top:12px;font-weight:500}
+.beat .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;text-shadow:none}
+#crowd{display:flex;flex-wrap:wrap;gap:5px;max-width:min(1060px,100%);margin-top:20px}
+#crowd i{width:11px;height:14px;border-radius:6px 6px 3px 3px;background:var(--c)}
+#lean{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:12px;font-size:clamp(17px,1.4vw,20px);font-weight:600}
+#lean span::before{content:"";display:inline-block;width:11px;height:14px;border-radius:6px 6px 3px 3px;background:var(--c);margin-right:9px;vertical-align:-1px}
 
-/* the seam: your side, their side */
-#seam{position:relative;background:linear-gradient(90deg,var(--paper) 50%,var(--panel) 50%);color:var(--light);padding-block:clamp(64px,9vw,120px) clamp(56px,8vw,110px)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,25vw,340px) minmax(0,1fr);gap:clamp(20px,3.4vw,56px);align-items:center;padding-inline:var(--pad)}
-.row+.row{margin-top:clamp(20px,2.6vw,36px)}
-.row>:first-child{color:var(--ink);text-align:right}
-.row img{display:block;width:100%;height:auto;aspect-ratio:1}
-.row h3{font-size:clamp(26px,2.5vw,36px);line-height:1.05;letter-spacing:-.02em}
-.row p{font-size:19px;line-height:1.4;max-width:30ch}
-.row>:first-child p{color:var(--grey);margin-left:auto}
-.row q{font-size:clamp(20px,1.8vw,25px);line-height:1.28;max-width:30ch;margin-top:10px;color:var(--soft)}
-.heads{margin-bottom:clamp(28px,4vw,56px)}
+/* two sides */
+#flip{background:var(--paper);color:var(--ink);padding:clamp(72px,9vw,130px) 0 clamp(56px,7vw,100px)}
+#flip h2,#flip .cap{padding-inline:var(--pad)}
+#coins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.8vw,30px);padding:clamp(34px,5vw,70px) var(--pad) 0}
+.flip{display:block;width:100%;text-align:center;font-size:clamp(18px,1.5vw,23px);perspective:1100px;padding:0;border-radius:18px}
+.flip .in{display:block;position:relative;aspect-ratio:1;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.3,1.35,.5,1)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .b{transform:rotateY(180deg)}
+.flip svg,.flip img{display:block;width:100%;height:100%}.flip svg .k{stroke:#e0523a}
+.flip[aria-pressed=true] .in{transform:rotateY(180deg)}
+.flip:hover .in{transform:rotateY(-16deg)}.flip[aria-pressed=true]:hover .in{transform:rotateY(164deg)}
+.flip b{display:block;margin-top:14px;line-height:1.15}
+.cap{margin-top:clamp(28px,3.4vw,52px);min-height:4.2em;font-size:clamp(24px,3vw,46px);line-height:1.16}
+.cap q{font-weight:500;max-width:32ch}
 
-#voice.ask{background:#ff8468;color:var(--ink)}#voice.ask #by{color:var(--ink);font-weight:600}
-#live{background:#b5dbe6;color:var(--ink);padding:clamp(40px,5vw,72px) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px clamp(32px,6vw,96px);align-items:center}
-#live[hidden]{display:none}#live h2{font-size:clamp(30px,3.4vw,48px)}#live p{margin-top:12px;max-width:50ch}#live q{font-size:clamp(22px,2vw,29px);line-height:1.24;font-weight:500}#live .play{margin-top:18px}
-#minds{background:#ffdca3;color:var(--ink);padding:clamp(64px,8vw,110px) var(--pad)}
-#minds .lead{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:end;justify-content:space-between}
-#minds .lead p{max-width:52ch}
-#three{list-style:none;padding:0;margin-top:clamp(28px,4vw,52px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-#three li{padding:0 clamp(18px,2.4vw,36px);border-left:2px solid #0a1f20}
-#three li:first-child{padding-left:0;border:0}
-#three h3{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin-top:10px}
-#three p{font-size:17px;line-height:1.4}
-#three q{font-size:clamp(23px,2.1vw,30px);line-height:1.18;font-weight:600;margin:16px 0 6px}
-#three dl{margin-top:16px;display:grid;gap:4px;font-size:16px}
-#three dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px}#three dd{margin:0;font-weight:600}
-#minds small{display:block;margin-top:clamp(24px,3vw,40px);font-size:16px}
+/* guess */
+#guess{background:var(--sun);color:var(--ink);padding:clamp(72px,9vw,130px) var(--pad)}
+#round{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px clamp(30px,6vw,100px);margin-top:clamp(30px,4vw,60px);align-items:start}
+#who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;align-items:end}
+#who svg{width:clamp(92px,10vw,150px);height:auto}
+#who h3{font-size:clamp(34px,3.6vw,58px);line-height:1;letter-spacing:-.03em}
+#facts{grid-column:1/-1;margin-top:16px;padding-top:16px;border-top:2px solid var(--ink);font-size:clamp(20px,1.7vw,25px);line-height:1.38}
+#qs{font-size:clamp(24px,2.3vw,34px);line-height:1.12;font-weight:700;letter-spacing:-.02em}
+#opts{display:grid;gap:12px;margin-top:20px}
+#opts button{text-align:left;background:var(--ink);color:#fff;border-radius:14px;padding:16px 22px;font-size:clamp(19px,1.6vw,24px);font-weight:600;min-height:64px;line-height:1.2;transition:transform .12s,background-color .25s,color .25s}
+#opts button:not(:disabled):hover{transform:translateX(8px)}
+#opts button:disabled{cursor:default;background:rgba(10,31,32,.14);color:rgba(10,31,32,.72)}
+#opts button.yes{background:#1f7a4d;color:#fff}#opts button.no{background:#c33d22;color:#fff}
+#res{margin-top:20px;min-height:7.2em}#res b{font-size:clamp(22px,2vw,30px);line-height:1.15;display:block}#res p{margin:6px 0 16px}
 
-#island{background:#0d3a3f}
-#island .wrap{padding:clamp(64px,8vw,110px) var(--pad) 0;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between}
-#island p{max-width:46ch;color:#cfe2dc}
-#island a.map{display:block;margin-top:clamp(12px,2vw,28px)}
-#island img{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 9%,#000 90%,transparent);mask:linear-gradient(transparent,#000 9%,#000 90%,transparent)}
+/* island */
+#island{background:#0e4147;position:relative}
+#island .wrap{padding:clamp(72px,9vw,130px) var(--pad) 0;display:flex;flex-wrap:wrap;gap:18px 48px;align-items:end;justify-content:space-between}
+#island .wrap p{max-width:40ch;color:#cfe2dc}
+#isle{display:block;width:100%;height:min(82vh,860px);border:0;background:#0e4147}
+#spot{position:absolute;left:var(--pad);bottom:clamp(20px,4vw,48px);width:min(370px,calc(100% - 2*var(--pad)));background:var(--light);color:var(--ink);border-radius:16px;padding:16px 20px 18px;line-height:1.38;font-size:17px}
+#spot b{font-size:26px;letter-spacing:-.02em;display:block;line-height:1.1}#spot q{font-size:20px;line-height:1.25;margin-top:9px;font-style:italic}
 
-#notes{background:var(--deep);padding:clamp(64px,9vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(32px,6vw,96px)}
+#live{background:var(--ice);color:var(--ink);padding:clamp(48px,6vw,84px) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px clamp(32px,6vw,96px);align-items:center}
+#live[hidden]{display:none}#live h2{font-size:clamp(34px,4.2vw,62px)}#live p{margin-top:12px;max-width:50ch}#live q{font-size:clamp(22px,2vw,29px);line-height:1.24;font-weight:500}#live .play{margin-top:18px}
+
+#notes{background:var(--deep);padding:clamp(72px,9vw,130px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(32px,6vw,96px)}
 #notes .lead p{color:var(--soft);max-width:42ch;margin-top:20px}
-#notes li{list-style:none;padding:24px 0;border-top:1px solid #2b5956}
-#notes li:first-child{padding-top:0;border:0}
-#notes ul{padding:0}
+#notes li{padding:24px 0;border-top:1px solid #2b5956}#notes li:first-child{padding-top:0;border:0}
 #notes q{font-size:clamp(23px,2.3vw,32px);line-height:1.24;font-weight:500}
-#notes li p{color:var(--soft);margin-top:10px;font-size:17px}
-#notes li p b{color:var(--sun);font-weight:600}
-
-#ask{background:var(--floor);padding:clamp(64px,9vw,120px) var(--pad) 40px}
-#ask dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(32px,6vw,96px);margin-top:36px}
-#ask dt{font-weight:600;font-size:22px;line-height:1.2}
-#ask dd{margin-top:8px;color:var(--soft);max-width:56ch}
-footer{padding:clamp(48px,7vw,90px) var(--pad) 44px;background:var(--floor);display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between}
-footer q{font-size:clamp(26px,3.4vw,46px);line-height:1.15;font-weight:500;max-width:22ch;letter-spacing:-.01em}
-footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
+#notes li p{color:var(--soft);margin-top:10px;font-size:17px}#notes li p b{color:var(--sun);font-weight:600}
+#ask{background:var(--floor);padding:clamp(72px,9vw,130px) var(--pad) 40px}
+#ask dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(32px,6vw,96px);margin-top:44px}
+#ask dt{font-weight:600;font-size:22px;line-height:1.2}#ask dd{margin-top:8px;color:var(--soft);max-width:56ch}
+footer{padding:clamp(72px,10vw,150px) var(--pad) 40px;background:var(--coral);color:var(--ink)}
+#bt{font-size:clamp(20px,1.9vw,28px);line-height:1.38;max-width:44ch;margin-top:18px;font-weight:500}
+footer q{font-size:clamp(28px,3.6vw,56px);line-height:1.12;font-weight:500;max-width:26ch;margin-top:clamp(28px,4vw,54px)}
+#bw{margin-top:12px}footer .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(28px,3.4vw,46px)}footer .play.sun{background:var(--ink);color:#fff}#bk{margin-top:14px}
+footer small{display:block;margin-top:clamp(56px,7vw,100px);font-size:16px}
 
 @media(max-width:820px){
-  nav a:not(.play),.say .play{display:none}nav .small{display:inline-flex}
-  .say{gap:12px 20px}.say p{flex:1 1 200px;font-size:17px}
-  #top{min-height:680px}
-  #voice{grid-template-columns:1fr;gap:12px;padding-block:14px}
-  #said{min-height:3.72em;font-size:19px}
-  #deal button{flex:1;min-width:0;min-height:62px;padding:7px 14px}
-  #seam{background:var(--panel);padding:0 0 24px}
-  .row.heads{display:none}
-  .row:not(.heads){display:block;padding:0}
-  .row+.row{margin-top:0}
-  .row>:first-child{text-align:left;background:var(--paper);padding:30px var(--pad) 116px}
-  .row>:first-child p{margin:4px 0 0}
-  .row img{width:200px;margin:-100px var(--pad) 0 auto;position:relative}
-  .row>:last-child{padding:14px var(--pad) 46px;margin-top:-62px}
-  .row>:last-child h3{max-width:calc(100% - 214px)}
-  .row q{margin-top:34px;max-width:none}
-  #notes,#ask dl,#live{grid-template-columns:1fr}
-  #three{grid-template-columns:1fr;gap:34px}#three li,#three li:first-child{padding:0 0 0 18px;border-left:2px solid #0a1f20}
-  #island .map{overflow:hidden}#island img{width:170%;margin-left:-35%}
+  nav a:not(.play){display:none}nav{gap:18px}
+  #dive{height:560svh}
+  .say{padding-top:74px}.say p{font-size:17px;margin-top:9px}
+  #voice{grid-template-columns:1fr;gap:10px;padding-block:12px 14px}
+  #said{min-height:2.44em;font-size:19px}#by{font-size:15px}
+  #deal button{flex:1;min-width:0;min-height:58px;padding:6px 14px}
+  .beat{bottom:26px}#crowd{gap:3px;margin-top:14px}#crowd i{width:8px;height:10px}
+  #coins{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding-bottom:10px;scrollbar-width:none}#coins li{flex:0 0 min(62vw,260px);scroll-snap-align:center}
+  .cap{min-height:5.6em}
+  #round,#notes,#ask dl,#live{grid-template-columns:1fr}
+  #isle{height:70svh}#spot{position:static;width:auto;margin:0 var(--pad);transform:translateY(-24px)}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.play:active,#deal button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.flip:hover .in{transform:none}.flip[aria-pressed=true]:hover .in{transform:rotateY(180deg)}}
 </style>
 </head>
 <body>
-<div id="top">
-  <nav aria-label="Main"><b>Underchart</b><a href="#seam">What they feel</a><a href="#minds">Their minds</a><a href="#island">Their island</a><a href="#ask">Questions</a><a class="play small" href="play/">Play</a></nav>
-  <div class="say">
-    <h1><span id="pop">196</span> people live in this price chart.</h1>
-    <p>Nobody has told them. They think the price is the ground. Slide the coin along the line to see them.</p>
-    <a class="play" href="play/">Play</a>
-  </div>
+<div id="dive"><div id="scene">
   <iframe id="coin" name="coin" src="play/index.html" title="A price chart with people living under it"></iframe>
+  <nav aria-label="Main"><b>Underchart</b><a href="#flip">Two sides</a><a href="#guess">Meet them</a><a href="#island">The island</a><a href="#ask">Questions</a><button id="sound" aria-pressed="false">Sound off</button><a class="play" href="play/">Play</a></nav>
+  <div class="say"><h1 id="big"><span class="w"><span id="pop">196</span></span> people live in this price chart.</h1><p>Nobody has told them. They think the price is the ground. Pull it and see what happens.</p></div>
   <div id="voice">
     <div aria-live="polite"><q id="said">If it is watching, it has seen me trip over the same step in Nobody's Orchard every single morning.</q><p id="by">Una, wanderer in Nobody's Orchard, day 999</p></div>
     <div id="deal"><button id="buy"><b>Buy</b><i>A sudden summer</i></button><button id="sell"><b>Sell</b><i>An earthquake</i></button></div>
   </div>
-</div>
+  <div class="beat" id="b1"><h2>This is <span id="vn">Button</span>.</h2><p><span id="vp">14 people</span> live here. The first of them walked out <span id="va">nine days</span> ago, because the ground was still warm.</p></div>
+  <div class="beat" id="b4"><h2>They’ve noticed you.</h2><p id="lt">Move around. You’re a light to them, and they want to see what it is.</p></div>
+  <div class="beat" id="b2"><h2>At night they argue about you.</h2><div id="crowd" aria-hidden="true"></div><p id="lean"></p></div>
+  <div class="beat" id="b3"><h2 id="fh">They lit a fire.</h2><p id="fp">It’s for you. They’re cold, and they’re asking you for a warm day.</p><div class="acts" id="fa"><button class="play sun" id="yes">Answer them</button><button class="play line" id="no">Say nothing</button></div></div>
+</div></div>
 
 <section id="live" hidden><div><h2>One world we all share</h2><p>Besides your own, there’s one world that everybody watches together. Claude thinks for its people every day, and the real price of SOL moves their ground. <span id="liven"></span></p></div><div><q id="lives"></q><p id="livew"></p><a class="play" href="world/">Watch it</a></div></section>
 <main>
-<section id="seam" aria-label="What you do, and what they feel">
-  <div class="row heads"><h2>What you do</h2><span></span><h2>What they feel</h2></div>
-  <div class="row"><div><h3>You buy</h3><p>The price goes up.</p></div><img src="img/buy.webp" width="680" height="680" alt="Their village under a glowing sky, seen through a gold coin." loading="lazy"><div><h3>Sudden summer</h3><q>The new land rose so fast this morning that the children screamed, because it was fun.</q></div></div>
-  <div class="row"><div><h3>You sell</h3><p>The price drops.</p></div><img src="img/sell.webp" width="680" height="680" alt="The ground split open near the village, with dust in the air." loading="lazy"><div><h3>An earthquake</h3><q>We asked what we had done. Nobody could name it, so we each confessed to something.</q></div></div>
-  <div class="row"><div><h3>You burn tokens</h3><p>They’re gone for good.</p></div><img src="img/burn.webp" width="680" height="680" alt="Stars going out in the night sky above the village." loading="lazy"><div><h3>A star goes out</h3><q>My mother told me that star was hers. I have not told her.</q></div></div>
-  <div class="row"><div><h3>You lock tokens</h3><p>They can’t move for 60 days.</p></div><img src="img/lock.webp" width="680" height="680" alt="A snow-topped mountain standing behind the village." loading="lazy"><div><h3>A mountain appears</h3><q>It rose without a sound. I put my palm on it, and it was still warm.</q></div></div>
-  <div class="row"><div><h3>You do nothing</h3><p>Nobody trades. The line goes flat.</p></div><img src="img/quiet.webp" width="680" height="680" alt="The village in the dark, with no light in the sky." loading="lazy"><div><h3>It goes dark</h3><q>It has stopped looking at us. I would rather have the earthquakes.</q></div></div>
+<section id="flip"><h2>Every trade has two sides</h2>
+  <ul id="coins"><li><button class="flip" aria-pressed="false" data-k="buy"><span class="in"><span class="f"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#e9b862"/><g stroke="#a8742a" stroke-width=".6"><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(0 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(6 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(12 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(18 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(24 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(30 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(36 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(42 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(48 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(54 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(60 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(66 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(72 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(78 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(84 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(90 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(96 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(102 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(108 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(114 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(120 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(126 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(132 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(138 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(144 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(150 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(156 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(162 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(168 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(174 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(180 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(186 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(192 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(198 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(204 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(210 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(216 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(222 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(228 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(234 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(240 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(246 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(252 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(258 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(264 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(270 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(276 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(282 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(288 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(294 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(300 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(306 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(312 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(318 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(324 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(330 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(336 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(342 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(348 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(354 50 50)"/></g><circle cx="50" cy="50" r="46.6" fill="#ffdca3"/><circle cx="50" cy="50" r="45" fill="#fbfdfc"/><g fill="none" stroke="#0c4a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 70l11-4 10 5 11-6 9 3 17-37"/><path class="k" d="M62 35l12-6 4 13"/></g></svg></span><span class="b"><img src="img/buy.webp" width="680" height="680" alt="Their village under a glowing sky." loading="lazy"></span></span><b>You buy</b></button></li><li><button class="flip" aria-pressed="false" data-k="sell"><span class="in"><span class="f"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#e9b862"/><g stroke="#a8742a" stroke-width=".6"><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(0 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(6 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(12 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(18 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(24 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(30 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(36 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(42 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(48 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(54 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(60 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(66 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(72 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(78 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(84 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(90 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(96 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(102 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(108 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(114 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(120 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(126 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(132 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(138 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(144 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(150 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(156 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(162 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(168 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(174 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(180 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(186 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(192 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(198 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(204 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(210 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(216 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(222 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(228 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(234 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(240 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(246 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(252 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(258 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(264 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(270 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(276 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(282 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(288 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(294 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(300 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(306 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(312 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(318 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(324 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(330 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(336 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(342 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(348 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(354 50 50)"/></g><circle cx="50" cy="50" r="46.6" fill="#ffdca3"/><circle cx="50" cy="50" r="45" fill="#fbfdfc"/><g fill="none" stroke="#0c4a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 34l11 4 10-5 11 5 9-3 17 35"/><path class="k" d="M78 58l-4 13-13-5"/></g></svg></span><span class="b"><img src="img/sell.webp" width="680" height="680" alt="The ground split open, with dust in the air." loading="lazy"></span></span><b>You sell</b></button></li><li><button class="flip" aria-pressed="false" data-k="burn"><span class="in"><span class="f"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#e9b862"/><g stroke="#a8742a" stroke-width=".6"><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(0 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(6 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(12 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(18 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(24 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(30 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(36 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(42 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(48 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(54 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(60 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(66 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(72 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(78 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(84 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(90 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(96 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(102 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(108 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(114 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(120 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(126 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(132 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(138 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(144 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(150 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(156 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(162 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(168 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(174 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(180 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(186 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(192 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(198 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(204 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(210 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(216 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(222 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(228 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(234 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(240 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(246 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(252 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(258 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(264 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(270 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(276 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(282 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(288 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(294 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(300 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(306 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(312 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(318 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(324 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(330 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(336 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(342 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(348 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(354 50 50)"/></g><circle cx="50" cy="50" r="46.6" fill="#ffdca3"/><circle cx="50" cy="50" r="45" fill="#fbfdfc"/><g fill="none" stroke="#0c4a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 62l14-3 12 4 14-5 14 3 18-4"/><path class="k" d="M50 46c-9-6-7-15-1-22 1 6 4 6 5 2 6 7 6 15-4 20z"/></g></svg></span><span class="b"><img src="img/burn.webp" width="680" height="680" alt="Stars going out above the village." loading="lazy"></span></span><b>You burn tokens</b></button></li><li><button class="flip" aria-pressed="false" data-k="lock"><span class="in"><span class="f"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#e9b862"/><g stroke="#a8742a" stroke-width=".6"><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(0 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(6 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(12 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(18 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(24 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(30 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(36 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(42 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(48 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(54 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(60 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(66 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(72 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(78 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(84 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(90 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(96 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(102 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(108 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(114 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(120 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(126 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(132 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(138 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(144 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(150 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(156 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(162 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(168 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(174 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(180 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(186 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(192 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(198 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(204 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(210 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(216 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(222 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(228 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(234 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(240 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(246 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(252 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(258 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(264 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(270 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(276 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(282 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(288 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(294 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(300 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(306 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(312 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(318 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(324 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(330 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(336 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(342 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(348 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(354 50 50)"/></g><circle cx="50" cy="50" r="46.6" fill="#ffdca3"/><circle cx="50" cy="50" r="45" fill="#fbfdfc"/><g fill="none" stroke="#0c4a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 66l14-3 12 4 14-5 14 3 18-4"/><path class="k" d="M38 38h24v18H38zM43 38v-6a7 7 0 0 1 14 0v6"/></g></svg></span><span class="b"><img src="img/lock.webp" width="680" height="680" alt="A snow-topped mountain behind the village." loading="lazy"></span></span><b>You lock tokens</b></button></li><li><button class="flip" aria-pressed="false" data-k="quiet"><span class="in"><span class="f"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#e9b862"/><g stroke="#a8742a" stroke-width=".6"><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(0 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(6 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(12 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(18 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(24 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(30 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(36 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(42 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(48 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(54 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(60 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(66 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(72 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(78 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(84 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(90 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(96 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(102 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(108 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(114 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(120 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(126 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(132 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(138 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(144 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(150 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(156 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(162 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(168 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(174 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(180 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(186 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(192 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(198 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(204 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(210 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(216 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(222 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(228 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(234 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(240 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(246 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(252 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(258 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(264 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(270 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(276 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(282 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(288 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(294 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(300 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(306 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(312 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(318 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(324 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(330 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(336 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(342 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(348 50 50)"/><line x1="50" y1="0.6" x2="50" y2="3" transform="rotate(354 50 50)"/></g><circle cx="50" cy="50" r="46.6" fill="#ffdca3"/><circle cx="50" cy="50" r="45" fill="#fbfdfc"/><g fill="none" stroke="#0c4a4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 52h72"/></g></svg></span><span class="b"><img src="img/quiet.webp" width="680" height="680" alt="The village in the dark, with no light in the sky." loading="lazy"></span></span><b>You do nothing</b></button></li></ul>
+  <div class="cap" id="cap" aria-live="polite">Flip a coin. One side is yours, the other is theirs.</div>
 </section>
 
-<section id="minds">
-  <div class="lead"><h2>They make up<br>their own minds</h2><p>Each of them has a nature, memories, someone they love and something they want. From that they choose what to do next: leave home, settle new land, sit by a grave, talk a neighbour out of their faith. Villages choose elders, and some people refuse to follow.</p></div>
-  <ul id="three"><li><svg width="58" height="70" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"></path><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"></ellipse><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="#c98f4e"></path><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="#a9714a"></ellipse><circle cx="9.800" cy="13" r="1" fill="#fff4e0"></circle><circle cx="13.400" cy="13" r="1" fill="#fff4e0"></circle></svg><h3>Hollis</h3><p>Builder in Good Enough, 41 days old. Cautious, curious.</p><q>Wants to change Emrys’s mind.</q><p>Emrys is wasting good daylight on the sky.</p><dl><div><dt>Loves</dt><dd>Jay</dd></div><div><dt>Believes</dt><dd>Nobody is out there</dd></div></dl></li><li><svg width="58" height="70" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"></path><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"></ellipse><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="#8fb35a"></path><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="#dcab7c"></ellipse><circle cx="9.800" cy="13" r="1" fill="#152726"></circle><circle cx="13.400" cy="13" r="1" fill="#152726"></circle></svg><h3>Lila</h3><p>Grower in Button, 138 days old. Bold, hard to like, curious.</p><q>Wants to be heard by whoever is out there.</q><p>Somebody must be holding all this up.</p><dl><div><dt>Loves</dt><dd>Tess</dd></div><div><dt>Believes</dt><dd>Somebody out there is listening</dd></div></dl></li><li><svg width="58" height="70" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"></path><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"></ellipse><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="#a07bb5"></path><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="#dcab7c"></ellipse><circle cx="9.800" cy="13" r="1" fill="#152726"></circle><circle cx="13.400" cy="13" r="1" fill="#152726"></circle></svg><h3>Asa</h3><p>Elder of Button, 504 days old. Kind, curious.</p><q>Wants to see the first village once.</q><p>No reason. That is allowed.</p><dl><div><dt>Loves</dt><dd>Noa</dd></div><div><dt>Believes</dt><dd>Nobody is out there</dd></div></dl></li></ul>
-  <small>Three of the people living in the coin at the top of this page, as they are right now.</small>
+<section id="guess"><h2>What would they do?</h2>
+  <div id="round"><div id="who"><!--WHO--></div><div><p id="qs">Finding somebody to introduce.</p><div id="opts"></div><div id="res" aria-live="polite"></div></div></div>
 </section>
 
-<section id="island">
-  <div class="wrap"><h2>Every day adds<br>a strip of land</h2><p>They’ve already lived 1,000 days when you arrive. The first day is in the middle of the island, today is at the flag, and higher ground means a higher price.</p></div>
-  <a class="map" href="play/#map" aria-label="Open the island map in the game"><img src="img/island.webp" width="2400" height="1350" alt="A spiral island seen from above, with 24 named villages, forests, a lake at the centre and a mountain on the coast." loading="lazy"></a>
+<section id="island"><div class="wrap"><h2>1,000 days, one island</h2><p>Every day adds a strip of land. The first day is in the middle, today is at the flag, and higher ground means a higher price.</p></div>
+  <iframe id="isle" name="island" src="play/index.html" title="Their island, seen from above. Tap a village to see who lives there." loading="lazy"></iframe>
+  <div id="spot" aria-live="polite"><b>Tap a village</b>Each one has its own elder, its own plans and its own dead.</div>
 </section>
 
 <section id="notes">
@@ -189,31 +194,94 @@ footer small{flex:1 0 100%;color:var(--soft);font-size:16px}
   </dl>
 </section>
 </main>
-<footer><q>I do not ask for warmth any more. I ask to be told in advance.</q><a class="play sun" href="play/">Play</a><small>Underchart is a game with play money. Nothing here is for sale, and nothing here is financial advice.</small></footer>
+<footer><div id="bye"><h2>You stayed <span id="bd">a day</span>.</h2><p id="bt">That’s how long it was for them.</p><q id="bq">I do not ask for warmth any more. I ask to be told in advance.</q><p id="bw"></p><div class="acts"><button class="play sun" id="keep">Keep them</button><a class="play line" href="play/">Start fresh</a></div><p id="bk">Keep them, and the people you just met carry on in the full game.</p></div><small>Underchart is a game with play money. Nothing here is for sale, and nothing here is financial advice.</small></footer>
 
 <script>
 (()=>{
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const draw=l=>{if(l.length<3)return;$('three').innerHTML=l.map(p=>`<li><svg width="58" height="70" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"/><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"/><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="${esc(p.cloak)}"/><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="${esc(p.skin[0])}"/><circle cx="9.800" cy="13" r="1" fill="${esc(p.skin[1])}"/><circle cx="13.400" cy="13" r="1" fill="${esc(p.skin[1])}"/></svg><h3>${esc(p.name)}</h3><p>${esc(p.line)}${p.nature?'. '+esc(p.nature[0].toUpperCase()+p.nature.slice(1)):''}.</p><q>Wants to ${esc(p.want[0].toLowerCase()+p.want.slice(1))}.</q><p>${esc(p.why)}</p><dl>${[['Loves',p.love],['At odds with',p.foe],['Believes',p.believes]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></li>`).join('')};
-const $=id=>document.getElementById(id),f=$('coin'),send=m=>f.contentWindow&&f.contentWindow.postMessage(m,'*');
-let hold=0;
+const $=id=>document.getElementById(id),f=$('coin'),isle=$('isle'),send=m=>f.contentWindow&&f.contentWindow.postMessage(m,'*'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mid=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+let hold=0,pop=196,state=null,fired=false,done='',tally=[0,0],cur=null;
+
+/* scrolling opens the coin, turns day into night, and lights the fire */
+const scene=$('scene'),dive=$('dive'),beats=[['b1',.25,.38],['b4',.41,.57],['b2',.6,.74],['b3',.78,1.01]];let last='',tick=false;
+function scroll(){
+  tick=false;const r=dive.getBoundingClientRect(),p=mid(-r.top,0,r.height-innerHeight),d=mid(p,.03,.22),say=document.querySelector('.say'),v=$('voice');
+  say.style.transform=`translateY(${-p*900}px)`;say.style.opacity=1-mid(p,.02,.1);v.style.transform=`translateY(${mid(p,.015,.1)*105}%)`;v.style.visibility=p>.1?'hidden':'';say.style.visibility=p>.1?'hidden':'';
+  scene.classList.toggle('under',d>.55);for(const [id,a,b] of beats)$(id).classList.toggle('on',p>=a&&p<b);
+  const n=d<.3?null:done==='yes'&&p>.76?0:mid(p,.4,.47)*.55+mid(p,.56,.62)*.45,key=d.toFixed(3)+'|'+(n===null?'x':n.toFixed(2))+(p>.75&&done==='');if(key!==last){last=key;send({uc:'dive',d,n,f:p>.75&&done===''})}
+  if(p>.75&&!fired){fired=true;done='';fire();send({uc:'fire'})}if(p<.4&&fired){fired=false}
+}
+const ask=()=>{if(!tick){tick=true;requestAnimationFrame(scroll)}};addEventListener('scroll',ask,{passive:true});
+const room=()=>{const p=document.querySelector('.say p').getBoundingClientRect(),h=document.querySelector('.say').getBoundingClientRect();send({uc:'room',top:p.bottom-h.top+8,bottom:$('voice').offsetHeight})};
+addEventListener('resize',()=>{room();ask()});if('ResizeObserver'in window){const o=new ResizeObserver(room);o.observe($('voice'))}
+function fire(){$('fh').textContent='They lit a fire.';$('fp').textContent='It\u2019s for you. They\u2019re cold, and they\u2019re asking you for a warm day.';$('fa').hidden=false}
+$('yes').onclick=()=>{done='yes';send({uc:'answer'});last='';ask()};$('no').onclick=()=>{done='no';send({uc:'ignore'})};
+const FL={quake:1,summer:1};
+function people(l){
+  const t=[['faith','#ffdca3',n=>`${n} think somebody is listening`],['record','#b5dbe6',n=>`${n} would rather measure it`],['doubt','#d3cfc0',n=>`${n} think nobody is out there`]];
+  $('crowd').innerHTML=t.map(([k,c])=>`<i style="--c:${c}"></i>`.repeat(l[k])).join('');$('lean').innerHTML=t.map(([k,c,s])=>`<span style="--c:${c}">${s(l[k])}</span>`).join('');
+}
+const face=(p,w)=>`<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 7Q10 4 12 2" stroke="#7fae48" stroke-width="1.4" fill="none"/><ellipse cx="14" cy="2" rx="2.6" ry="1.4" fill="#7fae48"/><path d="M1.5 23C0 12 3 5.500 10 5.500S20 12 18.500 23Q10 25 1.500 23Z" fill="${esc(p.cloak)}"/><ellipse cx="11.500" cy="13" rx="5" ry="3.800" fill="${esc(p.skin[0])}"/><circle cx="9.800" cy="13" r="1" fill="${esc(p.skin[1])}"/><circle cx="13.400" cy="13" r="1" fill="${esc(p.skin[1])}"/></svg>`;
+
+/* guess what they do next: the coin picks somebody, and they really do it */
+function quiz(d){
+  cur=d;$('who').innerHTML=face(d)+`<div><h3>${esc(d.name)}</h3>${esc(d.line)}</div><p id="facts">${esc([...d.facts,{'Somebody out there is listening':'Believes somebody out there is listening.','Only what can be measured twice':'Believes only what can be measured twice.','Nobody is out there':'Believes nobody is out there.'}[d.believes]].join(' '))}</p>`;
+  $('qs').textContent=`What does ${d.name} do next?`;$('res').innerHTML='';$('opts').innerHTML=d.opts.map(o=>`<button data-k="${o.k}">${esc(o.t)}</button>`).join('');
+}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||!cur||cur.pick)return;cur.pick=b.dataset.k;send({uc:'reveal'})};
+function did(d){
+  if(!cur)return;const ok=cur.pick===d.k;tally[1]++;if(ok)tally[0]++;
+  document.querySelectorAll('#opts button').forEach(b=>{b.disabled=true;if(b.dataset.k===d.k)b.classList.add('yes');else if(b.dataset.k===cur.pick)b.classList.add('no')});
+  $('res').innerHTML=`<b>${ok?'You know them well.':'Not this time.'}</b><p>${esc(d.name)}\u2019s reason: ${esc(d.why)} It\u2019s happening now, in the coin at the top of this page. You\u2019ve read ${tally[0]} of ${tally[1]} right.</p><button class="play" id="next">Meet somebody else</button>`;$('next').onclick=()=>send({uc:'quiz'});
+}
+
 addEventListener('message',e=>{
-  if(e.source!==f.contentWindow||!e.data)return;const d=e.data;
-  if(d.uc==='state')$('pop').textContent=d.pop;
+  const d=e.data;if(!d||!d.uc)return;
+  if(e.source===isle.contentWindow){if(d.uc==='spot')$('spot').innerHTML=`<b>${esc(d.name)}</b>${esc(d.line)}. ${esc(d.text)}${d.quote?`<q>${esc(d.quote)}</q>${esc(d.who)}`:''}`;return}
+  if(e.source!==f.contentWindow)return;
+  if(d.uc==='ready'){room();last='';ask();send({uc:'quiz'})}
+  else if(d.uc==='state'){state=d;if(d.pop!==pop){const o=$('pop');o.textContent=d.pop;if(d.pop<pop){o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit')}pop=d.pop}$('vn').textContent=d.vill;$('vp').textContent=d.vpop+(d.vpop===1?' person':' people');$('va').textContent=d.vage+(d.vage===1?' day':' days');people(d.lean)}
+  else if(d.uc==='grab'){scene.classList.toggle('pull',!!d.on);if(d.on)bend(d.i,0);else{bend(0,520);setTimeout(()=>felt(d.i),120)}}
+  else if(d.uc==='bye')bye(d);else if(d.uc==='kept'){if(d.ok)location.href='play/';else $('keep').textContent='Your browser would not save it'}
+  else if(d.uc==='quiz')quiz(d);else if(d.uc==='did')did(d);
+  else if(d.uc==='sound'){$('sound').textContent=d.on?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',d.on)}
   else if(d.uc==='said'){
-    const mine=/^You /.test(d.truth||''),ask=/^m_(warm|still)$/.test(d.kind),back=/^m_(heard|calm|unheard)$/.test(d.kind),who=d.kind==='who';
-    if(!mine&&!ask&&!back&&!who&&Date.now()<hold)return;
-    if(mine||ask||back||who)hold=Date.now()+(ask?22000:14000);
-    $('said').textContent=d.text;$('by').textContent=mine||back?d.truth.replace(/ SOL/g,' play SOL'):ask?(d.kind==='m_warm'?d.truth.replace('A buy would answer them.','Press Buy to answer.'):d.truth):who?d.by:`${d.by}, day ${d.day}`;
-    $('voice').classList.toggle('ask',ask);
-  }else if(d.uc==='minds'){draw(d.list)
+    const mine=/^You /.test(d.truth||''),want=/^m_(warm|still)$/.test(d.kind),back=/^m_(heard|calm|unheard)$/.test(d.kind),who=d.kind==='who';
+    if(back&&done){$('fh').textContent=done==='yes'?'It heard us.':'The fire is out.';$('fp').textContent=d.text.replace(/^It heard us\. |^The fire is out\. /,'')+' '+((d.truth||'').match(/\d+ (?:person|people) in .*$/)||[''])[0];$('fa').hidden=true}
+    if(!mine&&!want&&!back&&!who&&Date.now()<hold)return;
+    if(mine||want||back||who)hold=Date.now()+(want?22000:14000);
+    $('said').textContent=d.text;$('by').textContent=mine||back?d.truth.replace(/ SOL/g,' play SOL'):want?(d.kind==='m_warm'?d.truth.replace('A buy would answer them.','Buy, or pull the price up, to answer.'):d.truth):who?d.by:`${d.by}, day ${d.day}`;
+    $('voice').classList.toggle('ask',want);
   }else if(d.uc==='spent'){hold=Date.now()+9000;$('said').textContent=d.kind==='buy'?'You have spent all your play money here.':'You have sold everything you had here.';$('by').textContent='Press Play for a world of your own.'}
 });
-for(const k of['buy','sell'])$(k).onclick=()=>send({uc:'act',kind:k});
+/* the headline sits on the chart too */
+const big=$('big');big.setAttribute('aria-label',big.textContent);
+for(const n of[...big.childNodes])if(n.nodeType===3){const o=document.createDocumentFragment();n.textContent.split(/( )/).forEach(t=>{if(t===' '||!t){o.append(t);return}const s=document.createElement('span');s.className='w';s.setAttribute('aria-hidden','true');for(const c of t){const l=document.createElement('span');l.textContent=c;s.append(l)}o.append(s)});n.replaceWith(o)}
+const letters=[$('pop'),...big.querySelectorAll('.w:not(:first-child)>span')];
+function bend(i,ms){const w=big.offsetWidth;letters.forEach(l=>{const t=(l.offsetLeft+l.parentNode.offsetLeft*(l.offsetParent===l.parentNode))/w,y=-i*Math.min(420,innerHeight*.5)*t*t,a=-Math.atan(i*Math.min(420,innerHeight*.5)*2*t/w)*57.3;l.style.transition=ms?`transform ${ms}ms cubic-bezier(.3,1.7,.5,1)`:'none';l.style.transform=i?`translateY(${y.toFixed(1)}px) rotate(${a.toFixed(1)}deg)`:''})}
+function jolt(v){if(calm.matches)return;letters.forEach((l,k)=>{const r=(Math.random()-.5)*v*90,y=Math.random()*v*150;l.animate([{transform:'none'},{transform:`translate(${(Math.random()-.5)*v*60}px,${y}px) rotate(${r}deg)`,offset:.16},{transform:`translateY(${y*.35}px) rotate(${-r*.5}deg)`,offset:.4},{transform:`translateY(${y*.5}px) rotate(${r*.3}deg)`,offset:.62},{transform:'none'}],{duration:1300+Math.random()*500,easing:'ease-out'})})}
+function leap(v){if(calm.matches)return;letters.forEach((l,k)=>l.animate([{transform:'none'},{transform:`translateY(${-30-v*110}px) rotate(${(k%2?1:-1)*4}deg)`,offset:.4},{transform:'none'}],{duration:760,delay:k*17,easing:'cubic-bezier(.3,.7,.4,1)'}))}
+const felt=i=>{if(i<=-.02)jolt(-i);else if(i>=.02)leap(i)};
+for(const k of['buy','sell'])$(k).onclick=()=>{send({uc:'act',kind:k});felt(k==='buy'?.3:-.24)};
+let loud=false;$('sound').onclick=()=>{loud=!loud;send({uc:'sound',on:loud})};
+const TXT={"buy": ["You buy", "Sudden summer", "The new land rose so fast this morning that the children screamed, because it was fun."], "sell": ["You sell", "An earthquake", "We asked what we had done. Nobody could name it, so we each confessed to something."], "burn": ["You burn tokens", "A star goes out", "My mother told me that star was hers. I have not told her."], "lock": ["You lock tokens", "A mountain appears", "It rose without a sound. I put my palm on it, and it was still warm."], "quiet": ["You do nothing", "It goes dark", "It has stopped looking at us. I would rather have the earthquakes."]};
+$('coins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true',t=TXT[b.dataset.k];b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?t[1]:t[0];$('cap').innerHTML=on?`<q>${esc(t[2])}</q>`:'Flip another. One side is yours, the other is theirs.'};
+function bye(d){
+  const dy=d.days,n=x=>x===1?'1 person':x+' people';$('bd').textContent=dy<1?'less than a day':dy===1?'one day':dy+' days';
+  const a=[d.born?`${n(d.born)} ${d.born===1?'was':'were'} born`:'',d.dead-d.shookn>0?`${n(d.dead-d.shookn)} died`:''].filter(Boolean).join(' and ');
+  const s=d.shookn?` ${d.shook.join(', ').replace(/, ([^,]*)$/,d.shookn>d.shook.length?', $1':' and $1')}${d.shookn>d.shook.length?` and ${d.shookn-d.shook.length} more`:''} died in the ground you moved.`:'';
+  const b=d.bel>d.was?` ${n(d.bel-d.was)} started to believe in you.`:d.bel<d.was?` ${n(d.was-d.bel)} stopped believing in you.`:' Nobody changed their mind about you.';
+  $('bt').textContent=(a?`In that time ${a}.`:d.shookn?'':'In that time nobody was born and nobody died.')+s+b;$('bq').textContent=d.text;$('bw').textContent=`${d.who}, ${d.role} in ${d.at}`;
+  $('keep').textContent='Keep them';$('bk').textContent=d.has?'Keep them, and they replace the world you already have in the full game.':'Keep them, and the people you just met carry on in the full game.';
+}
+$('keep').onclick=()=>send({uc:'keep'});
+if('IntersectionObserver'in window)new IntersectionObserver(([x])=>x.isIntersecting&&send({uc:'bye'}),{threshold:.1}).observe(document.querySelector('footer'));
+if(matchMedia('(hover:none)').matches)$('lt').textContent='Tap anywhere. You\u2019re a light to them, and they want to see what it is.';
 fetch((window.__live||'https://raw.githubusercontent.com/obashhh/underchart/story/live.json')+'?h='+Math.floor(Date.now()/9e5)).then(r=>r.ok?r.json():null).then(j=>{
-  if(!j||j.v!==1||!(j.until>Date.now()))return;$('liven').textContent=`It’s day ${j.day.toLocaleString('en-US')} there, and ${j.people} people are alive.`;
+  if(!j||j.v!==1||!(j.until>Date.now()))return;$('liven').textContent=`It\u2019s day ${j.day.toLocaleString('en-US')} there, and ${j.people} people are alive.`;
   if(j.line){$('lives').textContent=j.line.text;$('livew').textContent=j.line.who}$('live').hidden=false}).catch(()=>{});
-if('IntersectionObserver'in window)new IntersectionObserver(([x])=>send({uc:'off',v:!x.isIntersecting})).observe(f);
+if('IntersectionObserver'in window){new IntersectionObserver(([x])=>send({uc:'off',v:!x.isIntersecting})).observe(scene);new IntersectionObserver(([x])=>isle.contentWindow&&isle.contentWindow.postMessage({uc:'off',v:!x.isIntersecting},'*')).observe(isle)}
+scroll();
 })();
 </script>
 </body>
