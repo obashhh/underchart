@@ -8,6 +8,11 @@ on:
     branches: [main]
     paths: ["x/updates/**"]    # a new text file in x/updates is posted
   workflow_dispatch:           # the "Run workflow" button
+    inputs:
+      check:
+        description: Only check the X sign-in, and post nothing
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -22,7 +27,7 @@ jobs:
       - name: Fetch what was posted before
         run: |
           mkdir -p x/state
-          if git fetch --depth 1 origin x-state; then git show FETCH_HEAD:world.json > x/state/world.json; else echo "Nothing posted yet."; fi
+          if git fetch --depth 1 origin x-state; then git archive FETCH_HEAD | tar -x -C x/state; else echo "Nothing saved yet."; fi
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -30,25 +35,45 @@ jobs:
         working-directory: x
       - run: npx playwright install --with-deps chromium
         working-directory: x
-      - run: node x/bot.mjs
+      - name: Sign in to X
+        if: ${{ vars.POSTING == 'on' || inputs.check }}
+        run: node x/signin.mjs
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          WHO: ${{ inputs.check && 'yes' || 'no' }}
+      - name: Keep the sign-in for next time       # before anything else can go wrong
+        if: ${{ vars.POSTING == 'on' || inputs.check }}
+        run: |
+          cd x/state
+          rm -rf .git
+          git init -q -b x-state
+          git config user.name "underchart-bot"
+          git config user.email "underchart-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "What was posted"
+          for n in 1 2 3 4 5; do git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x-state && exit 0; sleep $((n * 3)); done
+          exit 1
+      - name: Write a page
+        if: ${{ !inputs.check }}
+        run: node x/bot.mjs
         env:
           POSTING: ${{ vars.POSTING }}
           ALLOW_LINKS: ${{ vars.ALLOW_LINKS }}
           EVENT: ${{ github.event_name }}
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
       - name: Remember what was posted
         if: ${{ always() && vars.POSTING == 'on' && hashFiles('x/state/world.json') != '' }}
         run: |
           cd x/state
+          rm -rf .git
           git init -q -b x-state
           git config user.name "underchart-bot"
           git config user.email "underchart-bot@users.noreply.github.com"
-          git add world.json
+          git add -A
           git commit -qm "What was posted"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x-state
+          for n in 1 2 3 4 5; do git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x-state && exit 0; sleep $((n * 3)); done
+          exit 1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -1,7 +1,6 @@
 // Underchart on X. A few times a day the world moves on, one being's journal page is posted,
 // and anything in the updates folder is posted too.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { createHmac, randomBytes } from 'node:crypto';
 import { basename, extname, join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -16,7 +15,7 @@ const ALLOW_LINKS = process.env.ALLOW_LINKS === 'on';   // X charges far more fo
 
 const LIVE = process.env.POSTING === 'on';
 const API = process.env.X_API_BASE || 'https://api.x.com';
-const KEYS = { key: process.env.X_API_KEY, secret: process.env.X_API_SECRET, token: process.env.X_ACCESS_TOKEN, tokenSecret: process.env.X_ACCESS_SECRET };
+const TOKEN = process.env.X_ACCESS_TOKEN;   // made by signin.mjs just before this runs
 
 /* ---- the world, taken straight from the game file ---- */
 export function loadGame() {
@@ -131,18 +130,11 @@ export async function picture(S, e, file) {
 }
 
 /* ---- talking to X ---- */
-const enc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
-export function sign(method, url, keys, nonce = randomBytes(16).toString('hex'), time = Math.floor(Date.now() / 1000)) {
-  const p = { oauth_consumer_key: keys.key, oauth_nonce: nonce, oauth_signature_method: 'HMAC-SHA1', oauth_timestamp: String(time), oauth_token: keys.token, oauth_version: '1.0' };
-  const base = [method, enc(url), enc(Object.keys(p).sort().map(k => `${enc(k)}=${enc(p[k])}`).join('&'))].join('&');
-  p.oauth_signature = createHmac('sha1', `${enc(keys.secret)}&${enc(keys.tokenSecret)}`).update(base).digest('base64');
-  return 'OAuth ' + Object.keys(p).sort().map(k => `${enc(k)}="${enc(p[k])}"`).join(', ');
-}
 async function call(path, body) {
-  const url = API + path, res = await fetch(url, { method: 'POST', headers: { Authorization: sign('POST', url, KEYS), 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+  const url = API + path, res = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
   const raw = await res.text(); let data; try { data = JSON.parse(raw); } catch { data = {}; }
   if (!res.ok) {
-    const hint = { 401: 'X rejected the keys. Check all four secrets.', 402: 'The X account is out of API credits.', 403: 'X refused. The app probably needs "Read and write" permission, and the access token must be made again after changing it.', 429: 'Too many requests. It will try again next run.' }[res.status] || '';
+    const hint = { 401: 'X did not accept the sign-in.', 402: 'The X developer account is out of credit.', 403: 'X refused. The token probably needs tweet.write and media ticked, or the account is locked.', 429: 'Too many requests. It will try again next run.' }[res.status] || '';
     throw new Error(`X answered ${res.status}. ${hint} ${raw.slice(0, 300)}`);
   }
   return data;
@@ -162,7 +154,7 @@ async function send(text, image) {
 /* ---- one run ---- */
 async function main() {
   const game = loadGame(), file = at('state/world.json'), problems = [];
-  if (LIVE) { const missing = Object.entries({ X_API_KEY: KEYS.key, X_API_SECRET: KEYS.secret, X_ACCESS_TOKEN: KEYS.token, X_ACCESS_SECRET: KEYS.tokenSecret }).filter(([, v]) => !v).map(([k]) => k); if (missing.length) throw new Error('Missing secrets: ' + missing.join(', ')); }
+  if (LIVE && !TOKEN) throw new Error('Not signed in to X, so nothing was posted.');
   const state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : newWorld(game, 2026);
   const save = () => { if (LIVE) { mkdirSync(at('state'), { recursive: true }); writeFileSync(file, JSON.stringify(state)); } };
   const out = at('preview'); mkdirSync(out, { recursive: true });
