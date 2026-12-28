@@ -131,8 +131,9 @@ h1 span{display:inline-block;will-change:transform}h1 .w{white-space:nowrap}#pop
 #island .wrap{padding:clamp(72px,9vw,130px) var(--pad) 0;display:flex;flex-wrap:wrap;gap:18px 48px;align-items:end;justify-content:space-between}
 #island .wrap p{max-width:40ch;color:#cfe2dc}
 #isle{display:block;width:100%;height:min(82vh,860px);border:0;background:#0e4147}
-#spot{position:absolute;left:var(--pad);bottom:clamp(20px,4vw,48px);width:min(370px,calc(100% - 2*var(--pad)));background:var(--light);color:var(--ink);border-radius:16px;padding:16px 20px 18px;line-height:1.38;font-size:17px}
-#spot b{font-size:26px;letter-spacing:-.02em;display:block;line-height:1.1}#spot q{font-size:20px;line-height:1.25;margin-top:9px;font-style:italic}
+#spot{position:absolute;left:var(--pad);bottom:126px;width:min(370px,calc(100% - 2*var(--pad)));background:var(--light);color:var(--ink);border-radius:16px;padding:16px 20px 18px;line-height:1.38;font-size:17px}
+#spot b{font-size:26px;letter-spacing:-.02em;display:block;line-height:1.1}#spot .t{padding-left:19px;position:relative;margin-top:6px}#spot .t::before{content:"";position:absolute;left:0;top:.36em;width:11px;height:11px;border-radius:50%;background:#2fa892}#spot .love::before{background:#d99a2b}#spot .foe::before{background:#e0523a}#spot a{display:inline-block;margin-top:9px;font-weight:600;text-underline-offset:4px}
+#spot q{font-size:20px;line-height:1.25;margin-top:9px;font-style:italic}
 
 #live{background:var(--ice);color:var(--ink);padding:clamp(48px,6vw,84px) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px clamp(32px,6vw,96px);align-items:center}
 #live[hidden]{display:none}#live h2{font-size:clamp(34px,4.2vw,62px)}#live p{margin-top:12px;max-width:50ch}#live q{font-size:clamp(22px,2vw,29px);line-height:1.24;font-weight:500}#live .play{margin-top:18px}
@@ -161,7 +162,7 @@ footer small{display:block;margin-top:clamp(56px,7vw,100px);font-size:16px}
   #rail{border:0;padding:12px var(--pad) 34px}#axis{margin-right:calc(-1*var(--pad));padding-right:var(--pad)}#axis button,#axis .now{min-height:46px}#knob{right:calc(var(--pad) - 14px)}#other{margin-right:0}
   #minds>div:first-child{grid-template-columns:minmax(0,1fr)}#row{margin-inline:-14vw}
   #round,#notes,#live{grid-template-columns:1fr}
-  #isle{height:70svh}#spot{position:static;width:auto;margin:0 var(--pad);transform:translateY(-24px)}
+  #isle{height:70svh}#spot{position:static;width:auto;margin:14px var(--pad) 0;min-height:236px}#island{padding-bottom:34px}
 }
 @media(max-height:560px) and (min-width:821px){#view{min-height:0}#what{min-height:0;padding-block:10px 12px}#what>div:last-child q,#wby{display:none}#what p{font-size:16px;margin-top:3px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -199,9 +200,9 @@ footer small{display:block;margin-top:clamp(56px,7vw,100px);font-size:16px}
   <div id="round"><div id="who"><!--WHO--></div><div><p id="qs">Finding somebody to introduce.</p><div id="opts"></div><div id="res" aria-live="polite"></div></div></div>
 </section>
 
-<section id="island"><div class="wrap"><h2>1,000 days, one island</h2><p>Every day adds a strip of land. The first day is in the middle, today is at the flag, and higher ground means a higher price.</p></div>
-  <iframe id="isle" name="island" src="play/index.html" title="Their island, seen from above. Tap a village to see who lives there." loading="lazy"></iframe>
-  <div id="spot" aria-live="polite"><b>Tap a village</b>Each one has its own elder, its own plans and its own dead.</div>
+<section id="island"><div class="wrap"><h2>1,000 days, one island</h2><p>Every day of the price adds a strip of land, wound outward from the first. Spin it, zoom in until you see faces, or pull the line at the bottom to go back to any day.</p></div>
+  <iframe id="isle" name="island" src="play/index.html" title="Their island, seen from above. Drag to spin it, tap a village to fly there, or go back to any day." loading="lazy"></iframe>
+  <div id="spot" aria-live="polite"><b>Day 1</b>One village, and nobody has noticed the price yet.</div>
 </section>
 
 <section id="notes">
@@ -219,7 +220,7 @@ footer small{display:block;margin-top:clamp(56px,7vw,100px);font-size:16px}
 (()=>{
 const $=id=>document.getElementById(id),f=$('coin'),isle=$('isle'),send=m=>f.contentWindow&&f.contentWindow.postMessage(m,'*'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mid=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
-let inView=false,hold=0,pop=196,state=null,fired=false,done='',tally=[0,0],cur=null;
+let isleUp=false,isleIn=false,inView=false,hold=0,pop=196,state=null,fired=false,done='',tally=[0,0],cur=null;
 
 /* scrolling opens the coin, turns day into night, and lights the fire */
 const scene=$('scene'),dive=$('dive'),beats=[['b1',.25,.38],['b4',.41,.57],['b2',.6,.74],['b3',.78,1.01]];let last='',tick=false;
@@ -256,7 +257,7 @@ function did(d){
 
 addEventListener('message',e=>{
   const d=e.data;if(!d||!d.uc)return;
-  if(e.source===isle.contentWindow){if(d.uc==='spot')$('spot').innerHTML=`<b>${esc(d.name)}</b>${esc(d.line)}. ${esc(d.text)}${d.quote?`<q>${esc(d.quote)}</q>${esc(d.who)}`:''}`;return}
+  if(e.source===isle.contentWindow){if(d.uc==='spot')$('spot').innerHTML=`<b>${esc(d.name)}</b>${esc(d.line)}. ${esc(d.text)}${(d.ties||[]).map(t=>`<div class="t ${t[0]}">${esc(t[1])}</div>`).join('')}${d.quote?`<q>${esc(d.quote)}</q>${esc(d.who)}`:''}${d.go!==undefined?`<div><a href="play/#${d.at?'at='+encodeURIComponent(d.at):'day='+Math.round(d.go)}">See it in the game</a></div>`:''}`;else if(d.uc==='mapready'){isleUp=true;isle.contentWindow.postMessage({uc:'off',v:!isleIn},'*');if(isleIn)isle.contentWindow.postMessage({uc:'grow'},'*')}return}
   if(e.source===live.contentWindow){if(d.uc==='sceneready'){liveUp=true;live.contentWindow.postMessage({uc:'off',v:!inView},'*');if(inView)pick(picked||wanted)}else if(d.uc==='tried')tried(d);else if(d.uc==='days'&&d.id===picked)$('wby').textContent=d.n===1?'One day without you.':`${d.n} days without you.`;return}
   if(e.source!==f.contentWindow)return;
   if(d.uc==='ready'){room();last='';ask();send({uc:'quiz'})}
@@ -321,7 +322,7 @@ if(matchMedia('(hover:none)').matches)$('lt').textContent='Tap anywhere. You\u20
 fetch((window.__live||'https://raw.githubusercontent.com/obashhh/underchart/story/live.json')+'?h='+Math.floor(Date.now()/9e5)).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||j.v!==1||!(j.until>Date.now()))return;$('liven').textContent=`It\u2019s day ${j.day.toLocaleString('en-US')} there, and ${j.people} people are alive.`;
   if(j.line){$('lives').textContent=j.line.text;$('livew').textContent=j.line.who}$('live').hidden=false}).catch(()=>{});
-if('IntersectionObserver'in window){new IntersectionObserver(([x])=>send({uc:'off',v:!x.isIntersecting})).observe(scene);new IntersectionObserver(([x])=>{inView=x.isIntersecting;if(liveUp){live.contentWindow.postMessage({uc:'off',v:!inView},'*');if(inView&&!picked)pick(wanted)}},{threshold:.25}).observe(live);new IntersectionObserver(([x])=>isle.contentWindow&&isle.contentWindow.postMessage({uc:'off',v:!x.isIntersecting},'*')).observe(isle)}
+if('IntersectionObserver'in window){new IntersectionObserver(([x])=>send({uc:'off',v:!x.isIntersecting})).observe(scene);new IntersectionObserver(([x])=>{inView=x.isIntersecting;if(liveUp){live.contentWindow.postMessage({uc:'off',v:!inView},'*');if(inView&&!picked)pick(wanted)}},{threshold:.25}).observe(live);new IntersectionObserver(([x])=>isleUp&&isle.contentWindow.postMessage({uc:'off',v:!x.isIntersecting},'*')).observe(isle);new IntersectionObserver(([x])=>{isleIn=x.isIntersecting;if(isleUp&&isleIn)isle.contentWindow.postMessage({uc:'grow'},'*')},{threshold:.4}).observe(isle)}
 scroll();
 })();
 </script>

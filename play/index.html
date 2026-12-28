@@ -24,7 +24,7 @@ h1 a{color:inherit;text-decoration:none}
 .coin,.coin body{background:#fbfdfc;overflow:hidden;height:100%}.coin body>*:not(#stage){display:none!important}.coin #stage{height:100vh;height:100dvh;background:#fbfdfc;overflow:hidden}.coin #stage>*:not(#cv):not(#grab):not(#rungs){display:none!important}.coin #cv{cursor:none;touch-action:pan-y}.coin #cv:focus-visible{outline-offset:-6px;outline-color:#0a1f20}
 .coin #rungs li{padding-block:clamp(2px,.7vh,6px)}.coin #grab b{box-shadow:none}.coin #rungs{top:57%}@media(max-width:620px){.coin #rungs{top:53%}}
 .scene,.scene body{background:#12474c;overflow:hidden;height:100%}.scene body>*:not(#stage){display:none!important}.scene #stage{height:100vh;height:100dvh;overflow:hidden}.scene #stage>*:not(#cv){display:none!important}.scene #cv{cursor:default;touch-action:pan-y;pointer-events:none}
-.island body>*:not(#atlas):not(#stage){display:none!important}.island #stage{position:absolute;left:-9999px;width:800px;height:400px}.island #maptop{display:none}.island,.island body{background:#0e4147;overflow:hidden}.island #atlas{position:fixed;inset:0;width:100%;height:100%}.island #mapbox{overflow-y:hidden;touch-action:pan-x pan-y}
+.island body>*:not(#atlas):not(#stage){display:none!important}.island #stage{position:absolute;left:-9999px;width:800px;height:400px}.island #maptop,.island #mapcard{display:none!important}.island #mapzoom{top:auto;bottom:112px}.island #bigtop{touch-action:pan-y}@media(max-width:700px){.island #mapzoom{bottom:98px}}.island,.island body{background:#0e4147;overflow:hidden}.island #atlas{position:fixed;inset:0;width:100%;height:100%}
 </style>
 <style>
 :root{color-scheme:dark;--bg:#0c2a2b;--panel:#123838;--line:#2b5956;--ink:#eef6f0;--soft:#a9c7bf;--sun:#ffdca3;--ice:#b5dbe6;--coral:#ff8468;--stone:#d3cfc0;--dark:#0a1f20;
@@ -192,14 +192,22 @@ dl{margin:0}
 @media(max-width:620px){#stage{height:clamp(270px,46vh,560px)}header p{display:none}header .wrap{padding-block:10px}#nav{flex-direction:column;align-items:flex-end}}
 #atlas{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;margin:0;padding:0;background:#0e4147;color:var(--ink);overflow:hidden}
 #atlas::backdrop{background:#0a1f20}
-#mapbox{position:absolute;inset:0;overflow:auto}
-#big{display:block}
+#big,#bigtop{position:absolute;left:0;top:0;display:block}#bigtop{touch-action:none;cursor:grab;outline-offset:-6px}
 #maptop{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:14px;padding:12px max(14px,2vw);pointer-events:none}
-#maptop div{flex:1;max-width:430px;background:rgba(8,29,30,.86);border-radius:13px;padding:10px 15px 11px}
-#maptop h2{font-size:21px}#maptop p{font-size:15px;line-height:1.35;margin-top:3px;color:#cfe0da}
+#maptop div{max-width:400px;transition:opacity .25s}#maptop.near div{opacity:0}#maptop h2{font-size:26px;letter-spacing:-.02em;line-height:1.15}#maptop p{font-size:15px;line-height:1.35;margin-top:3px;color:#cfe0da}
 #mapx{pointer-events:auto;margin-left:auto;min-height:44px;padding:6px 18px;border-radius:11px;background:var(--sun);color:var(--dark);font-weight:600;flex:none}
 #mapsay{position:absolute;background:var(--ink);color:var(--dark);font-size:15px;font-weight:600;padding:5px 11px;border-radius:9px;pointer-events:none;white-space:nowrap}
-@media(max-width:620px){#maptop div{position:fixed;left:14px;right:14px;bottom:14px;max-width:none}#maptop h2{display:none}#maptop p{margin:0}}
+#mapcard{position:absolute;left:max(14px,2vw);bottom:126px;width:min(350px,calc(100% - 28px));background:var(--ink);color:var(--dark);border-radius:15px;padding:14px 18px 16px;font-size:16px;line-height:1.38}
+#mapcard h3{margin-top:0;font-size:25px;letter-spacing:-.02em;line-height:1.1;margin-bottom:3px}#mapcard q{display:block;font:italic 500 19px/1.26 Alegreya,Georgia,serif;margin-top:8px}#mapcard .t{margin-top:5px;padding-left:19px;position:relative}#mapcard .t::before{content:"";position:absolute;left:0;top:.36em;width:11px;height:11px;border-radius:50%;background:#2fa892}#mapcard .love::before{background:#d99a2b}#mapcard .foe::before{background:#e0523a}
+#mapcard .w{color:#3c5957;font-size:15px;margin-top:2px}
+#mapgo{margin-top:11px;min-height:42px;padding:6px 17px;border-radius:10px;background:var(--dark);color:#fff;font-weight:600}
+#mapzoom{position:absolute;right:max(14px,2vw);bottom:126px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+#mapzoom button{min-width:44px;min-height:44px;padding:6px 14px;border-radius:11px;background:#0a1f20;color:#fff;font-weight:600;font-size:18px;box-shadow:0 0 0 1px rgba(238,246,240,.28)}#mapall{font-size:16px!important}
+#when{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:10px max(14px,2vw) 12px;background:#081d1e}
+#mapplay{flex:none;width:128px;min-height:48px;border-radius:11px;background:var(--sun);color:var(--dark);font-weight:600}
+#whenbox{position:relative;flex:1;height:78px;min-width:0}#whenc{position:absolute;inset:0;width:100%;height:100%}
+#whenr{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}#whenbox:has(:focus-visible){outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+@media(max-width:700px){#maptop h2{font-size:20px}#maptop p{display:none}#mapcard{bottom:104px;padding:11px 15px 12px;font-size:15px;max-height:38dvh;overflow:auto}#mapcard h3{font-size:21px}#mapcard q{font-size:17px}#mapzoom{top:64px;bottom:auto}#when{gap:8px;padding-block:6px 8px}#mapplay{width:86px;font-size:15px;line-height:1.15}#whenbox{height:70px}}
 #ghosts{color:var(--soft);font-size:15px;margin:-12px 0 20px}#ghosts:empty{display:none}
 </style>
 <section id="bar" aria-label="Trade"><div class="wrap">
@@ -343,7 +351,7 @@ dl{margin:0}
 <section id="sharedfoot"><div class="wrap soft">Nothing here is traded and no Underchart token exists. The real price of SOL is only used as their weather, one day behind and magnified until it swings like a memecoin. Claude decides for about nine people in each of their days, and the rest decide by their own rules.</div></section>
 <style>#sharedfoot{padding-block:26px 34px;font-size:15px}html:not([data-shared]) #sharedfoot{display:none}</style>
 
-<dialog id="atlas" aria-label="Map of their whole world"><div id="mapbox"><canvas id="big" role="img" aria-label="Their island, seen from above"></canvas></div><div id="maptop"><div><h2>Their whole world</h2><p id="mapinfo"></p></div><button id="mapx">Close map</button></div><div id="mapsay" hidden></div></dialog>
+<dialog id="atlas" aria-label="Map of their whole world"><canvas id="big" aria-hidden="true"></canvas><canvas id="bigtop" tabindex="0" role="application" aria-label="Their island, seen from above. Arrow keys spin it, plus and minus zoom."></canvas><div id="maptop"><div><h2>Their whole world</h2><p id="mapinfo"></p></div><button id="mapx">Close map</button></div><div id="mapcard" aria-live="polite" hidden></div><div id="mapzoom"><button id="mapall" hidden>Whole island</button><button id="mapin" aria-label="Zoom in">+</button><button id="mapout" aria-label="Zoom out">−</button></div><div id="when"><button id="mapplay">Play it back</button><div id="whenbox"><canvas id="whenc" aria-hidden="true"></canvas><input type="range" id="whenr" min="1" max="1000" value="1000" aria-label="Day"></div></div><div id="mapsay" hidden></div></dialog>
 
 <script id="words">
 /* What the beings write. {slots} are filled by the engine. */
@@ -1563,12 +1571,6 @@ function quiz(){
   tell('quiz',{name:b.name,line:`${v.elder===b.id?'Elder of':b.role[0].toUpperCase()+b.role.slice(1)+' in'} ${v.name}, ${S.t-b.born} days old`,facts,believes:BELIEF[b.lean],opts,cloak:CLOAK[b.role],skin:face(b)});
 }
 function reveal(){if(!puzzle)return;const {b,top}=puzzle;puzzle=null;if(S.folk.includes(b))take(S,b,top);tell('did',{k:top.k,t:DOES[top.k](top),why:top.why,name:b.name})}
-/* the island on its own */
-function villageCard(q){
-  const v=q[3]||S.vill.find(o=>Math.abs(o.t-q[2])<2.5);if(!v){const h=S.hist[q[2]-west()],r=S.regions.find(o=>q[2]>=o.a&&q[2]<o.b);return tell('spot',{name:r?r.name:`Day ${q[2]}`,line:`Day ${num(q[2])}`,text:h.q?'The ground broke here.':h.w>54?'A warm stretch. The grass still shows it.':h.w<44?'A cold stretch. The grass never quite came back.':'Ordinary ground. Somebody was happy here.',who:''})}
-  const n=livesIn(S,v),e=elderOf(S,v),g=S.graves.filter(o=>o.at===v.name).length,l=[...S.log].reverse().find(o=>o.at===v.name);
-  tell('spot',{name:v.name,line:n.length?`${crowd_(n.length)}, founded on day ${num(v.day)}`:`Empty since day ${num(v.empty||S.t)}`,text:[e?`${e.name} is the elder.`:n.length?'Too few people to need an elder.':'The lamps are out.',v.plan&&PLANS[v.plan.k]?`They have been told to ${PLANS[v.plan.k]}.`:'',g?`${plural(g,'grave')} west of the houses.`:''].filter(Boolean).join(' '),who:l?l.who:'',quote:l?l.text:''});
-}
 /* inside the coin your pointer is a light, and they come to see what it is */
 function lamp(now){
   if(eye.lx===null||eye.d<.6)return;const a=clamp((eye.d-.6)/.3,0,1)*eye.la,x=eye.lx,y=eye.ly,p=calm.matches?1:1+.05*Math.sin(now/300);
@@ -1631,62 +1633,200 @@ function mini(){
   const [l,r]=viewDays(),xa=Math.max(1.5,mx(l+(r-l)*wipe)),xb=Math.min(MW-1.5,mx(r));m.fillStyle='rgba(255,170,90,.2)';m.fillRect(xa,1.5,xb-xa,MH-3);m.strokeStyle='#d9742b';m.lineWidth=3;m.strokeRect(xa,1.5,Math.max(4,xb-xa),MH-3);
 }
 
-/* ---------- the island: every day so far, wound outward from the first ---------- */
-const A={p:34,l:10,a:17,tilt:.66,rise:64};let atlasDay=-1,spots=[];
+/* ---------- the island: every day so far, wound outward from the first ----------
+   One canvas holds the land and is only redrawn when the view changes. The one on top holds
+   whatever moves: people, lamps, names, threads between the ones who love each other. */
+const A={p:34,l:10,a:17,tilt:.66,rise:64},TAU=Math.PI*2;
 const wob=q=>1+.055*Math.sin(3*q+1)+.035*Math.sin(5*q+2.4)+.02*Math.sin(9*q+.7);
-const turn=i=>(-A.a+Math.sqrt(A.a*A.a+A.p*i*A.l/Math.PI))*2*Math.PI/A.p;       // equal ground for every day
-function spot(i,o){const q=turn(Math.max(0,i)),r=(A.a+A.p*q/(2*Math.PI)+o*A.p)*wob(q);return[r*Math.cos(q),r*Math.sin(q)*A.tilt]}
-function drawAtlas(){
-  const box=$('mapbox'),c=$('big'),k=c.getContext('2d'),h=S.hist,h0=west(),N_=h.length-1;atlasDay=S.t;
-  let R=0,top=0,bot=0;for(let i=Math.max(0,N_-Math.ceil(2*Math.PI*(A.a+A.p*turn(N_)/(2*Math.PI))/A.l)-4);i<=N_;i++){const [x,y]=spot(i,.5);R=Math.max(R,Math.abs(x));top=Math.min(top,y);bot=Math.max(bot,y)}
-  const bw=box.clientWidth,bh=box.clientHeight,pad=46,full=Math.min((bw-pad)/(2*R),(bh-pad-20)/(bot-top+A.rise+26)),z=Math.max(full,.8),w=Math.max(bw,2*R*z+pad),H_=Math.max(bh,(bot-top+A.rise+26)*z+pad),dpr=Math.min(2,devicePixelRatio||1,4000/Math.max(w,H_));
-  c.style.width=w+'px';c.style.height=H_+'px';c.width=Math.round(w*dpr);c.height=Math.round(H_*dpr);
-  const cx=w/2,cy=(H_-(bot-top+A.rise+26)*z)/2+(A.rise-top)*z+4;
-  let lo_=1e9,hi_=-1e9;for(const q of h){const l=Math.log(q.p);if(l<lo_)lo_=l;if(l>hi_)hi_=l}
-  const sm_=settled(),up=i=>10+(sm_[clamp(Math.round(i),0,N_)]-lo_)/Math.max(.25,hi_-lo_)*(A.rise-10),at=(i,o,e)=>{const [x,y]=spot(i,o);return[x,y-(e??up(i))]};
-  k.setTransform(dpr,0,0,dpr,0,0);const sea=k.createLinearGradient(0,0,0,H_);sea.addColorStop(0,'#0e4147');sea.addColorStop(1,'#0a3036');k.fillStyle=sea;k.fillRect(0,0,w,H_);
-  k.save();k.translate(cx,cy);k.scale(z,z);k.lineJoin=k.lineCap='round';
-  const coast=new Path2D(),turnLen=Math.ceil(2*Math.PI*(A.a+A.p*turn(N_)/(2*Math.PI))/A.l)+2;for(let i=Math.max(0,N_-turnLen);i<=N_;i++){const [x,y]=spot(i,.2);i===Math.max(0,N_-turnLen)?coast.moveTo(x,y):coast.lineTo(x,y)}
-  for(const [lw,col] of [[88,'rgba(120,200,190,.07)'],[64,'rgba(130,210,198,.1)'],[42,'rgba(150,222,206,.2)'],[27,'#d9c89a']]){k.strokeStyle=col;k.lineWidth=lw;k.stroke(coast)}
-  /* one block of land per day, drawn from the far side to the near side */
-  const cells=[];for(let i=0;i<N_;i++)cells.push([spot(i+.5,0)[1],i]);cells.sort((a,b)=>a[0]-b[0]);
-  const vAt=new Map();S.vill.forEach(v=>vAt.set(clamp(Math.round(v.t-h0),0,N_-1),v));
-  const lk=new Map();S.locks.forEach(l=>lk.set(clamp(l.t-h0,0,N_-1),l));const people=new Map();S.folk.forEach(b=>{const i=clamp(Math.floor((vis[b.id]?.p??villageOf(S,b).t)-h0),0,N_-1);people.set(i,[...(people.get(i)||[]),b])});
-  const mk=new Map();for(const q of S.marks||[]){const c={lake:[3,'#4f9aa6'],pond:[0,'#6fb7c2'],wheat:[2,'#e6b93f'],snow:[3,'#f7fbfc'],chasm:[1,'#081719'],flowers:[1,'#e79a96'],stone:[0,'#cfd6cf']}[q.k];if(c)for(let i=-c[0];i<=c[0];i++)mk.set(Math.floor(q.t-h0)+i,c[1])}
-  const poly=(pts,col)=>{k.fillStyle=col;k.beginPath();pts.forEach((p,j)=>j?k.lineTo(p[0],p[1]):k.moveTo(p[0],p[1]));k.closePath();k.fill()};
-  const core=[],round=Math.min(N_,Math.ceil(2*Math.PI*A.a*2/A.l)+1),low=Math.min(...Array.from({length:round},(_,i)=>up(i)))-5;for(let i=0;i<=round;i++){const [x,y]=spot(i,-.42);core.push([x,y-low])}
-  const hut=(x,y,s,col,on)=>{k.fillStyle=on?'#e6cfae':'#8d9287';k.fillRect(x-s*.5,y-s*.7,s,s*.7);if(on){k.fillStyle=col;k.beginPath();k.moveTo(x-s*.72,y-s*.66);k.lineTo(x,y-s*1.4);k.lineTo(x+s*.72,y-s*.66);k.fill();k.fillStyle='rgba(10,31,32,.3)';k.fillRect(x+s*.16,y-s*.7,s*.34,s*.7)}};
-  let cored=false;spots=[];
-  for(const [cyy,i] of cells){
-    if(!cored&&cyy>0){poly(core,'#5fa9a8');cored=true}
-    const e=up(i+.5),d=h[i+1],wm=d.w,c0=spot(i-.04,-.5),c1=spot(i-.04,.5),c2=spot(i+1.04,.5),c3=spot(i+1.04,-.5),t0=(up(i)+0),t1=up(i+1),tops=[[c0[0],c0[1]-t0],[c1[0],c1[1]-t0],[c2[0],c2[1]-t1],[c3[0],c3[1]-t1]],base=[c0,c1,c2,c3];
-    const col=wm<44?mix('#e8f2f2','#8ab07c',clamp((wm-22)/22,0,1)):mix('#7fae78','#dcbf58',clamp((wm-51)/20,0,1)),lit=mix(col,'#ffffff',.2*e/A.rise);
-    for(const [p,q] of [[1,2],[3,0],...(i?[]:[[0,1]]),...(i<N_-1?[]:[[2,3]])]){const nx=(base[q][1]-base[p][1]),ny=-(base[q][0]-base[p][0]),mxx=(base[p][0]+base[q][0])/2-(c0[0]+c2[0])/2,myy=(base[p][1]+base[q][1])/2-(c0[1]+c2[1])/2,s_=nx*mxx+ny*myy>0?1:-1;if(ny*s_<=0)continue;poly([tops[p],tops[q],[base[q][0],base[q][1]+3],[base[p][0],base[p][1]+3]],mix('#2f5a48','#143534',nx*s_>0?.55:.15))}
-    poly(tops,d.q?'#2a1f1c':mk.get(i)||lit);
-    const v=vAt.get(i),mid=at(i+.5,0,e);spots.push([cx+mid[0]*z,cy+mid[1]*z,i+h0,v]);
-    if(d.q){k.strokeStyle='#e0523a';k.lineWidth=2.4;const a1=at(i+.5,-.42,e),a2=at(i+.62,-.1,e),a3=at(i+.4,.12,e),a4=at(i+.5,.45,e);k.beginPath();k.moveTo(...a1);k.lineTo(...a2);k.lineTo(...a3);k.lineTo(...a4);k.stroke()}
-    const l=lk.get(i);if(l){const s=26+l.tok/6e4*22,[x,y]=mid;poly([[x-s*.62,y+3],[x,y-s],[x+s*.62,y+3]],'#7f8b8a');poly([[x,y-s],[x+s*.62,y+3],[x+s*.1,y+3]],'#5d6b6c');poly([[x,y-s],[x+s*.2,y-s*.66],[x,y-s*.74],[x-s*.2,y-s*.62]],'#f6fbf9')}
-    else if(!v&&!d.q&&!mk.has(i)){const near=S.vill.some(o=>Math.abs(o.t-h0-i)<houses(o)*.35+1);for(let j=0;j<2;j++){const f=hash((i+h0)*97+j*31+7);if(near||f>.34)continue;const [x,y]=at(i+.5,hash(i*5+j*11)*.8-.4,e),s=6+hash(i*7+j)*5;if(wm<36){k.strokeStyle='#6b5a4c';k.lineWidth=1.2;k.beginPath();k.moveTo(x,y);k.lineTo(x,y-s);k.stroke()}else{k.fillStyle='rgba(8,30,30,.2)';k.beginPath();k.ellipse(x+2,y,s*.5,s*.2,0,0,7);k.fill();k.fillStyle=wm<55?(f<.17?'#2f6f55':'#3f8259'):(f<.17?'#c8923a':'#8d9f3d');k.beginPath();if(f<.12){k.moveTo(x-s*.4,y);k.lineTo(x,y-s*1.3);k.lineTo(x+s*.4,y)}else k.ellipse(x,y-s*.6,s*.42,s*.6,0,0,7);k.fill()}}}
-    if(v){const n=livesIn(S,v).length,m_=Math.min(7,houses(v));for(let j=0;j<m_;j++){const [x,y]=at(i+.5+(j%3-1)*1.05,(Math.floor(j/3)-.8)*.3+(j%2)*.08,e);hut(x,y,8.5,ROOF[(v.id+j)%5],n>0&&j<Math.max(1,Math.ceil(n/2.6)))}}
-    for(const [j,b] of (people.get(i)||[]).slice(0,5).entries()){const [x,y]=at(i+.15+j*.17,.22+.2*hash(b.id),e);k.fillStyle=CLOAK[b.role];k.beginPath();k.ellipse(x,y-2.6,1.9,2.9,0,0,7);k.fill()}
-  }
-  k.restore();
-  /* names, most important first, only where they fit */
-  const P=(i,o)=>{const [x,y]=at(i,o);return[cx+x*z,cy+y*z]},boxes=[],put=(t,x,y,font,fill,line,force)=>{k.font=font;const tw=k.measureText(t).width,q=[x-tw/2-5,y-15,x+tw/2+5,y+5];if(!force&&(q[0]<4||q[2]>w-4||q[1]<4||boxes.some(b=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1])))return;boxes.push(q);k.lineWidth=4;k.strokeStyle=line;k.strokeText(t,x,y);k.fillStyle=fill;k.fillText(t,x,y)};
-  k.textAlign='center';k.lineJoin='round';
-  const now=P(N_-.5,0);k.fillStyle='#ffdca3';k.strokeStyle='#0a1f20';k.lineWidth=2.5;k.beginPath();k.moveTo(now[0],now[1]);k.lineTo(now[0],now[1]-34);k.stroke();k.beginPath();k.moveTo(now[0],now[1]-35);k.lineTo(now[0]+24,now[1]-28);k.lineTo(now[0],now[1]-20);k.fill();k.stroke();
-  put('Today',now[0]+(now[0]>w-70?-34:46),now[1]-23,FT(700,14),'#ffdca3','#0a1f20',true);
-  for(const v of [...S.vill].sort((a,b)=>livesIn(S,b).length-livesIn(S,a).length)){const [x,y]=P(v.t-h0,-.3),n=livesIn(S,v).length;put(v.name,x,y-13*z,FT(n?600:500,n?14:13),n?'#fff':'#c3d2cd','rgba(6,24,26,.85)')}
-  for(const q of S.regions)if(q.a>=h0){const [x,y]=P((q.a+q.b)/2-h0,.1);put(q.name,x,y+4,'italic 500 15px Alegreya,Georgia,serif','#fff3d6','rgba(16,48,46,.72)')}
-  k.textAlign='start';
-  $('mapinfo').textContent=`${num(S.t-h0)} days, ${plural(S.vill.length,'village')}, ${S.folk.length} people. The first day is in the middle, today is at the flag. Higher ground means a higher price. Tap anywhere to go there.`;
+const turn=i=>(-A.a+Math.sqrt(A.a*A.a+A.p*i*A.l/Math.PI))*TAU/A.p;                  // equal ground for every day
+const unturn=q=>((q*A.p/TAU+A.a)**2-A.a*A.a)*Math.PI/(A.p*A.l);
+const M={r:0,tr:null,vr:0,z:1,tz:1,px:0,py:0,focus:null,till:0,to:null,play:0,sel:null,over:null,dirty:true,day:-1,w:0,h:0,dpr:1,hq:true,cost:0,land:null,mood:new Map(),rings:[],grown:false,still:0,card:0,cardTo:0,Z:1,cx:0,cy:0,free:0,said:0,last:''};
+let MAPTELL=null;                                                                    // the website shows the words in its own card
+const mapSpan=()=>S.hist.length-1,mapBox=()=>{const s=innerWidth<700;return MAPTELL?{t:8,b:s?92:112}:{t:s?64:26,b:s?96+M.card:112}};
+const reach=i=>(A.a+A.p*turn(Math.max(1,i))/TAU+A.p*.5)*1.075;
+
+/* everything about the land that does not depend on where you are looking from */
+function mapLand(){
+  const h=S.hist,h0=west(),N=h.length-1,sm=settled();let lo_=1e9,hi_=-1e9;for(const q of h){const l=Math.log(q.p);if(l<lo_)lo_=l;if(l>hi_)hi_=l}
+  const up=i=>10+(sm[clamp(Math.round(i),0,N)]-lo_)/Math.max(.25,hi_-lo_)*(A.rise-10),E_=new Float32Array(N+2);for(let i=0;i<=N+1;i++)E_[i]=up(i);
+  const P=new Float32Array(N*8),C=new Array(N),I=new Array(N),mk=new Map(),pol=(i,o,j)=>{const q=turn(Math.max(0,i)),r=(A.a+A.p*q/TAU+o*A.p)*wob(q);P[j]=r*Math.cos(q);P[j+1]=r*Math.sin(q)};
+  for(const q of S.marks||[]){const c={lake:[3,'#4f9aa6'],pond:[0,'#6fb7c2'],wheat:[2,'#e6b93f'],snow:[3,'#f7fbfc'],chasm:[1,'#081719'],flowers:[1,'#e79a96'],stone:[0,'#cfd6cf']}[q.k];if(c)for(let i=-c[0];i<=c[0];i++)mk.set(Math.floor(q.t-h0)+i,c[1])}
+  for(let i=0;i<N;i++){
+    pol(i-.04,-.5,i*8);pol(i-.04,.5,i*8+2);pol(i+1.04,.5,i*8+4);pol(i+1.04,-.5,i*8+6);
+    const d=h[i+1],wm=d.w,e=(E_[i]+E_[i+1])/2,col=wm<44?mix('#e8f2f2','#8ab07c',clamp((wm-22)/22,0,1)):mix('#7fae78','#dcbf58',clamp((wm-51)/20,0,1));C[i]=d.q?'#2a1f1c':mk.get(i)||mix(col,'#ffffff',.2*e/A.rise);
+    const T_=[];if(!d.q&&!mk.has(i)&&!S.vill.some(o=>Math.abs(o.t-h0-i)<houses(o)*.35+1))for(let j=0;j<2;j++){const f=hash((i+h0)*97+j*31+7);if(f>.34)continue;const q=turn(i+.5),r=(A.a+A.p*q/TAU+(hash(i*5+j*11)*.8-.4)*A.p)*wob(q);T_.push([r*Math.cos(q),r*Math.sin(q),(E_[i]+E_[i+1])/2,6+hash(i*7+j)*5,wm<36?0:f<.12?1:2,wm<55?(f<.17?'#2f6f55':'#3f8259'):(f<.17?'#c8923a':'#8d9f3d')])}I[i]=T_}
+  const at=new Map(),lk=new Map();S.vill.forEach(v=>at.set(clamp(Math.round(v.t-h0),0,N-1),v));S.locks.forEach(l=>lk.set(clamp(l.t-h0,0,N-1),l));
+  const order=Array.from({length:N},(_,i)=>i),depth=new Float32Array(N);
+  const round=Math.min(N,Math.ceil(TAU*A.a*2/A.l)+1),low=Math.min(...Array.from({length:round},(_,i)=>E_[i]))-5;
+  M.land={N,h0,E:E_,P,C,I,at,lk,order,depth,round,low,ages:S.graves.every(q=>q.age!==undefined)};M.day=S.t;M.dirty=true;
 }
-function openAtlas(){stopOpen();$('atlas').showModal();$('mapsay').hidden=true;drawAtlas();const b=$('mapbox');b.scrollLeft=(b.scrollWidth-b.clientWidth)/2;b.scrollTop=(b.scrollHeight-b.clientHeight)/2}
-function spotAt(e){const r=$('big').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=40;for(const q of spots){const l=Math.hypot(q[0]-x,q[1]-y)-(q[3]?12:0);if(l<bd){bd=l;best=q}}return best}
-const dayText=q=>{const t=q[2],v=q[3]||S.vill.find(o=>Math.abs(o.t-t)<2.5),g_=S.regions.find(o=>t>=o.a&&t<o.b);return[v,`${v?v.name+', day':'Day'} ${num(Math.round(v?v.t:t))}${g_?' in '+g_.name:''}`]};
-$('big').onpointermove=e=>{if(e.pointerType!=='mouse')return;const q=spotAt(e),o=$('mapsay');$('big').style.cursor=q?'pointer':'';if(!q){o.hidden=true;return}o.hidden=false;o.textContent=dayText(q)[1];const r=$('atlas').getBoundingClientRect();o.style.left=clamp(e.clientX-r.left+14,8,r.width-o.offsetWidth-8)+'px';o.style.top=clamp(e.clientY-r.top+16,8,r.height-44)+'px'};
-$('big').onpointerleave=()=>$('mapsay').hidden=true;
-$('big').onclick=e=>{const q=spotAt(e);if(!q)return;const [v,t]=dayText(q);$('atlas').close();if(v){town=v.id;fly(v.t,20);look({k:'vill',v})}else{fly(q[2],16);const h=S.hist[q[2]-west()];card(t,`The price was ${(h.p*1e3).toFixed(3)} play SOL per 1,000.`)}panelDue=true;$('stage').scrollIntoView({block:'nearest'})};
+/* where a day is on the screen: i is days since the first, o is -.5 to .5 across the strip */
+function mapAt(i,o,e){const q=turn(Math.max(0,i)),r=(A.a+A.p*q/TAU+o*A.p)*wob(q),a=q+M.r,L=M.land;const j=clamp(i,0,L.N),f=Math.floor(j),k=e??(L.E[f]+(L.E[Math.min(L.N,f+1)]-L.E[f])*(j-f));return[M.cx+r*Math.cos(a)*M.Z,M.cy+(r*Math.sin(a)*A.tilt-k)*M.Z]}
+/* the next turn of the spiral can stand in front */
+function behind(i,o,y){const q=turn(i),s=Math.sin(q+M.r),j=unturn(q+(s>0?TAU:-TAU));if(j<0||j>=M.till-1||!Number.isFinite(j)||s<=0&&q<TAU)return false;return y>mapAt(j,s>0?-.5:.5)[1]+2*M.Z}
+function mapView(){                                                                  // the size and place of things for this frame
+  const b=mapBox(),aw=M.w,ah=M.h-b.t-b.b,R=reach(M.till),fit_=Math.min((aw-40)/(2*R),ah/(2*R*A.tilt+A.rise+14)),base=clamp(fit_,Math.min(.56,aw/(2*R)*1.5),3.4);
+  M.base=base;M.Z=base*M.z;M.cx=aw*(aw>1000?.57:.5)+M.px;M.cy=b.t+ah/2+A.rise*.42*base*Math.min(M.z,1.6)+M.py;
+}
+function mapDraw(){
+  const c=$('big'),k=c.getContext('2d'),L=M.land,t0=performance.now(),Z=M.Z,cs=Math.cos(M.r),sn=Math.sin(M.r),cx=M.cx,cy=M.cy,P=L.P,n=Math.min(L.N,Math.ceil(M.till)),part=n-M.till;
+  k.setTransform(M.dpr,0,0,M.dpr,0,0);const sea=k.createLinearGradient(0,0,0,M.h);sea.addColorStop(0,'#0e4147');sea.addColorStop(1,'#0a3036');k.fillStyle=sea;k.fillRect(0,0,M.w,M.h);k.lineJoin=k.lineCap='round';
+  const lap=Math.ceil(2*Math.PI*(A.a+A.p*turn(n)/TAU)/A.l)+2,coast=new Path2D();for(let i=Math.max(0,n-lap),f=1;i<=n;i++){const q=turn(Math.min(i,M.till)),r=(A.a+A.p*q/TAU+.2*A.p)*wob(q),x=cx+r*Math.cos(q+M.r)*Z,y=cy+r*Math.sin(q+M.r)*A.tilt*Z;f?coast.moveTo(x,y):coast.lineTo(x,y);f=0}
+  for(const [lw,col] of [[88,'rgba(120,200,190,.07)'],[64,'rgba(130,210,198,.1)'],[42,'rgba(150,222,206,.2)'],[27,'#d9c89a']]){k.strokeStyle=col;k.lineWidth=lw*Z;k.stroke(coast)}
+  const D=L.depth,ord=[];for(let i=0;i<n;i++){const j=i*8,mx_=(P[j]+P[j+4])/2,my=(P[j+1]+P[j+5])/2;D[i]=mx_*sn+my*cs;const x=cx+(mx_*cs-my*sn)*Z,y=cy+D[i]*A.tilt*Z;if(x>-40*Z&&x<M.w+40*Z&&y>-40*Z&&y<M.h+(A.rise+60)*Z)ord.push(i)}ord.sort((a,b)=>D[a]-D[b]);
+  const X_=new Float64Array(4),Y_=new Float64Array(4),T_=new Float64Array(4);let cored=n<6;const wallA=mix('#2f5a48','#143534',.15),wallB=mix('#2f5a48','#143534',.55);
+  const core=()=>{cored=true;if(n<L.round)return;k.fillStyle='#5fa9a8';k.beginPath();for(let i=0;i<=L.round;i++){const q=turn(i),r=(A.a+A.p*q/TAU-.42*A.p)*wob(q);k.lineTo(cx+r*Math.cos(q+M.r)*Z,cy+(r*Math.sin(q+M.r)*A.tilt-L.low)*Z)}k.fill()};
+  for(const i of ord){
+    if(!cored&&D[i]>0)core();const j=i*8,a=L.E[i],b=L.E[i+1],cut=i===n-1?part:0;
+    for(let q=0;q<4;q++){let x=P[j+q*2],y=P[j+q*2+1];if(cut&&q>1){const f=q===2?2:0;x+=(P[j+f]-x)*cut;y+=(P[j+f+1]-y)*cut}X_[q]=cx+(x*cs-y*sn)*Z;Y_[q]=cy+(x*sn+y*cs)*A.tilt*Z;T_[q]=Y_[q]-(q<2?a:b)*Z}
+    const mx_=(X_[0]+X_[2])/2,my=(Y_[0]+Y_[2])/2;
+    for(let w=0;w<4;w++){const p=[1,3,0,2][w],q=[2,0,1,3][w];if(w===2&&i||w===3&&i<n-1)continue;const nx=Y_[q]-Y_[p],ny=X_[p]-X_[q],s=nx*((X_[p]+X_[q])/2-mx_)+ny*((Y_[p]+Y_[q])/2-my)>0?1:-1;if(ny*s<=0)continue;k.fillStyle=nx*s>0?wallB:wallA;k.beginPath();k.moveTo(X_[p],T_[p]);k.lineTo(X_[q],T_[q]);k.lineTo(X_[q],Y_[q]+3*Z);k.lineTo(X_[p],Y_[p]+3*Z);k.fill()}
+    k.fillStyle=L.C[i];k.beginPath();k.moveTo(X_[0],T_[0]);k.lineTo(X_[1],T_[1]);k.lineTo(X_[2],T_[2]);k.lineTo(X_[3],T_[3]);k.fill();
+    if(S.hist[i+1].q){k.strokeStyle='#e0523a';k.lineWidth=2.4*Z;k.beginPath();for(const [d,o] of [[.5,-.42],[.62,-.1],[.4,.12],[.5,.45]])k.lineTo(...mapAt(i+d,o));k.stroke()}
+    const l=L.lk.get(i),v=L.at.get(i);
+    if(l&&M.till>=L.N-.5){const s=(26+l.tok/6e4*22)*Z,[x,y]=mapAt(i+.5,0),tri=(q,c_)=>{k.fillStyle=c_;k.beginPath();q.forEach(p=>k.lineTo(x+p[0]*s,y+p[1]*s));k.fill()};tri([[-.62,.08],[0,-1],[.62,.08]],'#7f8b8a');tri([[0,-1],[.62,.08],[.1,.08]],'#5d6b6c');tri([[0,-1],[.2,-.66],[0,-.74],[-.2,-.62]],'#f6fbf9')}
+    else for(const [x0,y0,e0,s0,kind,col] of L.I[i]){const x=cx+(x0*cs-y0*sn)*Z,y=cy+((x0*sn+y0*cs)*A.tilt-e0)*Z,s=s0*Z;if(!kind){k.strokeStyle='#6b5a4c';k.lineWidth=1.2*Z;k.beginPath();k.moveTo(x,y);k.lineTo(x,y-s);k.stroke();continue}if(M.hq){k.fillStyle='rgba(8,30,30,.2)';k.beginPath();k.ellipse(x+2*Z,y,s*.5,s*.2,0,0,7);k.fill()}k.fillStyle=col;k.beginPath();if(kind===1){k.moveTo(x-s*.4,y);k.lineTo(x,y-s*1.3);k.lineTo(x+s*.4,y)}else k.ellipse(x,y-s*.6,s*.42,s*.6,0,0,7);k.fill()}
+    if(v&&v.day<=M.till+L.h0){const past=M.till<L.N-.5,live=past?!(v.empty&&v.empty<=M.till+L.h0):true,nn=past?(live?Math.ceil(v.peak*clamp((M.till+L.h0-v.day)/90,.12,1)):0):livesIn(S,v).length,all=Math.min(7,past?Math.max(1,Math.ceil(houses(v)*clamp((M.till+L.h0-v.day)/90,.12,1))):houses(v));
+      for(let q=0;q<all;q++){const [x,y]=mapAt(i+.5+(q%3-1)*1.05,(Math.floor(q/3)-.8)*.3+(q%2)*.08),s=8.5*Z,on=nn>0&&q<Math.max(1,Math.ceil(nn/2.6));k.fillStyle=on?'#e6cfae':'#8d9287';k.fillRect(x-s*.5,y-s*.7,s,s*.7);if(on){k.fillStyle=ROOF[(v.id+q)%5];k.beginPath();k.moveTo(x-s*.72,y-s*.66);k.lineTo(x,y-s*1.4);k.lineTo(x+s*.72,y-s*.66);k.fill();k.fillStyle='rgba(10,31,32,.3)';k.fillRect(x+s*.16,y-s*.7,s*.34,s*.7);if(Z>1.9){k.fillStyle='#4a3527';k.fillRect(x-s*.3,y-s*.4,s*.2,s*.4)}}}}
+  }
+  if(!cored)core();M.cost+=(performance.now()-t0-M.cost)*.2;M.dirty=false;
+}
+/* the people you can see from up here. In the past they are the ones who were alive then. */
+let mapFolk=[];
+function mapPeople(k,now,still){
+  const L=M.land,Z=M.Z,big=Z>1.75,past=M.till<L.N-.5,D=M.till+L.h0;mapFolk=[];
+  const put=(id,i,o,role,who)=>{if(i<.2||i>M.till-.15)return;const [x,y]=mapAt(i,o);if(x<-20||x>M.w+20||y<-20||y>M.h+20||behind(i,o,y))return;mapFolk.push([y,x,id,role,who])};
+  if(!past)for(const b of S.folk){const o=vis[b.id];if(o)put(b.id,o.p-L.h0,.02+.4*hash(b.id*73+1),b.role,b)}
+  else if(L.ages){const near=(id,v,role)=>{if(!v||v.day>D+1)return;const r=1.2+v.peak*.1;put(id,v.t-L.h0+(hash(id*17+3)*2-1)*r+(still?0:Math.sin(now/1900+id*1.7)*.5),.05+.38*hash(id*73+1),role)},by=new Map(S.vill.map(v=>[v.name,v]));
+    for(const b of S.folk)if(b.born<=D)near(b.id,villageOf(S,b),b.role);S.graves.forEach((q,j)=>{if(q.day>D&&q.day-q.age<=D)near(9000+j,by.get(q.at),Object.keys(CLOAK)[j%Object.keys(CLOAK).length])})}
+  mapFolk.sort((a,b)=>a[0]-b[0]);
+  for(const [y,x,id,role,b] of mapFolk){
+    if(!big){k.fillStyle=CLOAK[role];k.beginPath();k.ellipse(x,y-2.6*Z,Math.max(1.3,1.9*Z),Math.max(1.9,2.9*Z),0,0,7);k.fill();continue}
+    const s=6.4*Z*(b&&S.t-b.born<45?.68:1),o=b&&vis[b.id],st=o&&o.mv&&!still?Math.abs(Math.sin(now/130+id))*s*.09:0,[sk,ey]=b?face(b):FACE[id%4];
+    k.fillStyle='rgba(6,26,26,.3)';k.beginPath();k.ellipse(x,y+s*.03,s*.42,s*.13,0,0,7);k.fill();k.fillStyle=CLOAK[role];k.beginPath();k.moveTo(x-s*.38,y);k.bezierCurveTo(x-s*.46,y-s*.72-st,x-s*.3,y-s-st,x,y-s-st);k.bezierCurveTo(x+s*.3,y-s-st,x+s*.46,y-s*.72-st,x+s*.38,y);k.fill();
+    k.fillStyle=sk;k.beginPath();k.ellipse(x,y-s*.6-st,s*.24,s*.19,0,0,7);k.fill();k.fillStyle=ey;const e=o&&o.mv?o.dir*s*.04:0;k.beginPath();k.arc(x-s*.085+e,y-s*.6-st,s*.042,0,7);k.arc(x+s*.085+e,y-s*.6-st,s*.042,0,7);k.fill();
+  }
+}
+/* who the people here love, and who they will not speak to, in the other villages */
+function ties(v){
+  const love=new Map(),foe=new Map();for(const b of S.folk){if(!b.m)continue;for(const [id,m_] of [[b.m.love,love],[b.m.foe,foe]]){const o=id!=null&&S.folk.find(q=>q.id===id);if(!o||o.home===b.home)continue;const w=b.home===v.id?o.home:o.home===v.id?b.home:null;if(w!=null)m_.set(w,(m_.get(w)||0)+1)}}
+  const fam=new Map(),name=new Map(S.vill.map(q=>[q.name,q.id])),was=b=>{const p=S.folk.find(q=>q.name===b.of&&q.born<b.born);if(p)return p.home;const d=S.graves.find(q=>q.name===b.of&&q.day>=b.born-1&&!(q.day-q.age>=b.born));return d?name.get(d.at):null};
+  for(const b of S.folk){if(!b.of||S.t-b.born<1)continue;const w=was(b);if(w==null||w===b.home)continue;const o=b.home===v.id?w:null;if(o!=null)fam.set(o,(fam.get(o)||0)+1)}
+  return{love,foe,fam};
+}
+function threads(k,now,still){
+  if(!M.sel||M.till<M.land.N-.5)return;const L=M.land,far=[],bot=M.h-mapBox().b,draw_=(a,b,col,w,to)=>{const h=Math.hypot(b[0]-a[0],b[1]-a[1]),mx_=(a[0]+b[0])/2,my=(a[1]+b[1])/2-h*.34-18;k.strokeStyle='rgba(6,24,26,.5)';k.lineWidth=w+2.5;k.beginPath();k.moveTo(...a);k.quadraticCurveTo(mx_,my,...b);k.stroke();k.strokeStyle=col;k.lineWidth=w;k.setLineDash([2,8]);k.lineDashOffset=still?0:-now/45;k.stroke();k.setLineDash([]);k.fillStyle=col;k.beginPath();k.arc(...b,w+1.5,0,7);k.fill();
+    if(to&&(b[0]<8||b[0]>M.w-8||b[1]<8||b[1]>bot)){let q=null;for(let t=.1;t<=1;t+=.02){const u=1-t,x=u*u*a[0]+2*u*t*mx_+t*t*b[0],y=u*u*a[1]+2*u*t*my+t*t*b[1];const small=M.w<700;if(x<62||x>M.w-62||y<26||y>bot-14||x>M.w-(small?112:150)&&(MAPTELL?y>bot-(small?160:170):y<(small?212:62)))break;q=[x,y]}if(q)far.push([q,to,col])}};
+  k.lineCap='round';const P=v=>{const p=mapAt(v.t-L.h0,0);return[p[0],p[1]-8*M.Z]};
+  if(M.sel.k==='vill'){const v=S.vill.find(q=>q.id===M.sel.v.id);if(!v)return;const t=M.sel.ties||(M.sel.ties=ties(v)),a=P(v);for(const [m_,c] of [[t.fam,'#8fe6d4'],[t.foe,'#ff8468'],[t.love,'#ffdca3']])for(const [id,n] of m_){const o=S.vill.find(q=>q.id===id);if(o)draw_(a,P(o),c,Math.min(5,2+n*.6),o.name)}}
+  else if(M.sel.k==='folk'){const at=id=>{const o=vis[id];if(!o)return;const p=mapAt(o.p-L.h0,.2);return[p[0],p[1]-5*M.Z]},b=S.folk.find(q=>q.id===M.sel.id),a=b&&at(b.id);if(!a){return}for(const [id,c] of [[b.m&&b.m.foe,'#ff8468'],[b.m&&b.m.love,'#ffdca3']])if(id!=null&&S.folk.some(q=>q.id===id)){const p=at(id);if(p)draw_(a,p,c,3,S.folk.find(q=>q.id===id).name)}
+    k.strokeStyle='#fff';k.lineWidth=2.5;k.beginPath();k.ellipse(a[0],a[1]+5*M.Z,Math.max(9,5*M.Z),Math.max(4,2.2*M.Z),0,0,7);k.stroke()}
+  /* a thread that runs off the screen says where it is going */
+  const bx=[];k.font=FT(600,14);k.textAlign='center';for(const [[x,y0],t,c] of far){const w=k.measureText(t).width/2+9;let y=y0,g_=0;while(bx.some(b=>x-w<b[1]&&x+w>b[0]&&y-13<b[3]&&y+13>b[2])&&g_++<8)y+=27;bx.push([x-w,x+w,y-13,y+13]);k.fillStyle='#0a1f20';k.beginPath();k.roundRect?k.roundRect(x-w,y-13,w*2,26,8):k.rect(x-w,y-13,w*2,26);k.fill();k.fillStyle=c;k.fillText(t,x,y+5)}k.textAlign='start';return bx.map(b=>[b[0],b[2],b[1],b[3]]);
+}
+function mapTop(now,dt,still){
+  const c=$('bigtop'),k=c.getContext('2d'),L=M.land,Z=M.Z,past=M.till<L.N-.5,D=M.till+L.h0,dark=past||still?0:nightK;k.setTransform(M.topd,0,0,M.topd,0,0);k.clearRect(0,0,M.w,M.h);
+  k.lineCap='round';if(!still){k.strokeStyle='rgba(190,235,226,.3)';k.lineWidth=2;k.beginPath();const R=reach(M.till)*Z;for(let i=0;i<34;i++){const p=((now/5200+hash(i*7))%1),n=Math.floor(now/5200+hash(i*7)),a=hash(n*13+i*31)*TAU,r=R*(1.16+.55*hash(n*17+i*5)),x=M.cx+r*Math.cos(a),y=M.cy+r*Math.sin(a)*A.tilt,w=9*Math.sin(p*Math.PI);if(w<1)continue;k.moveTo(x-w,y);k.quadraticCurveTo(x-w/2,y-4,x,y);k.quadraticCurveTo(x+w/2,y+4,x+w,y)}k.stroke()}     // the sea
+  mapPeople(k,now,still);
+  if(dark>.02){k.fillStyle=`rgba(5,18,34,${.56*dark})`;k.fillRect(0,0,M.w,M.h);k.globalCompositeOperation='lighter';for(const v of S.vill){const n=livesIn(S,v).length;if(!n)continue;const [x,y]=mapAt(v.t-L.h0,0);if(behind(v.t-L.h0,0,y-6*Z))continue;const r=(17+n*.7)*Z,q=k.createRadialGradient(x,y-4*Z,0,x,y-4*Z,r);q.addColorStop(0,`rgba(255,206,128,${.75*dark})`);q.addColorStop(1,'rgba(255,190,110,0)');k.fillStyle=q;k.beginPath();k.arc(x,y-4*Z,r,0,7);k.fill()}k.globalCompositeOperation='source-over'}
+  const taken=threads(k,now,still)||[];
+  if(!past&&S.plea){const v=S.vill.find(q=>q.id===S.plea.v);if(v){const [x,y]=mapAt(v.t-L.h0+1.6,.1),f=still?1:1+.12*Math.sin(now/90)+.08*Math.sin(now/53),s=Math.max(9,7*Z);const q=k.createRadialGradient(x,y,0,x,y,s*4);q.addColorStop(0,'rgba(255,160,80,.7)');q.addColorStop(1,'rgba(255,140,70,0)');k.fillStyle=q;k.beginPath();k.arc(x,y,s*4,0,7);k.fill();for(const [w,c_] of [[1,'#ff8468'],[.55,'#ffdca3']]){k.fillStyle=c_;k.beginPath();k.moveTo(x-s*.55*w,y);k.quadraticCurveTo(x-s*.7*w,y-s*.9*w,x,y-s*1.9*w*f);k.quadraticCurveTo(x+s*.7*w,y-s*.9*w,x+s*.55*w,y);k.fill()}}}
+  M.rings=M.rings.filter(q=>now-q.t<1500);for(const q of M.rings){const p=(now-q.t)/1500,[x,y]=mapAt(q.i,0);k.strokeStyle=`rgba(255,132,104,${1-p})`;k.lineWidth=5*(1-p)+1;k.beginPath();k.ellipse(x,y,(12+120*p)*Z,(12+120*p)*Z*A.tilt,0,0,7);k.stroke()}
+  if(M.sel&&M.sel.k!=='folk'){const v=M.sel.k==='vill'?M.sel.v:null,[x,y]=mapAt(v?v.t-L.h0:M.sel.i,0),r=v?24*Z:9*Z;k.strokeStyle='#fff';k.lineWidth=2.5;k.beginPath();k.ellipse(x,y,r,r*A.tilt,0,0,7);k.stroke()}
+  /* names, most important first, only where they fit. They fade instead of jumping. */
+  const boxes=[...taken],name=(key,t,x,y,font,fill,line,on)=>{let q=M.mood.get(key);if(!q){k.font=font;q={a:0,w:k.measureText(t).width};M.mood.set(key,q)}const b=[x-q.w/2-5,y-15,x+q.w/2+5,y+5];const ok=on&&!(b[0]<4||b[2]>M.w-4||b[1]<4||b[3]>M.h-mapBox().b+14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]));if(ok)boxes.push(b);q.a=still?+ok:clamp(q.a+(ok?dt:-dt)/170,0,1);if(q.a<.02)return;k.globalAlpha=q.a;k.font=font;k.lineWidth=4;k.strokeStyle=line;k.strokeText(t,x,y);k.fillStyle=fill;k.fillText(t,x,y);k.globalAlpha=1};
+  k.textAlign='center';k.lineJoin='round';
+  const e=mapAt(Math.max(0,M.till-.5),0),fl=past?`Day ${num(Math.round(D))}`:'Today';k.fillStyle='#ffdca3';k.strokeStyle='#0a1f20';k.lineWidth=2.5;k.beginPath();k.moveTo(...e);k.lineTo(e[0],e[1]-34);k.stroke();k.beginPath();k.moveTo(e[0],e[1]-35);k.lineTo(e[0]+24,e[1]-28);k.lineTo(e[0],e[1]-20);k.fill();k.stroke();
+  k.font=FT(700,14);const fw=k.measureText(fl).width,fx=e[0]+(e[0]>M.w-90?-fw/2-10:fw/2+29);boxes.push([Math.min(e[0]-3,fx-fw/2-4),e[1]-38,Math.max(e[0]+26,fx+fw/2+4),e[1]-12]);k.lineWidth=4;k.strokeText(fl,fx,e[1]-23);k.fillStyle='#ffdca3';k.fillText(fl,fx,e[1]-23);
+  const me=M.sel&&M.sel.k==='vill'?M.sel.v.id:-1;if(M.count!==S.t){M.count=S.t;M.rank=[...S.vill].map(v=>[v,livesIn(S,v).length]).sort((a,b)=>b[1]-a[1])}
+  for(const [v,n] of [...M.rank].sort((a,b)=>(b[0].id===me)-(a[0].id===me))){const [x,y]=mapAt(v.t-L.h0,-.3),live=past||n;name('v'+v.id+(live?1:0),v.name,x,y-13*Z,FT(live?600:500,live?14:13),live?'#fff':'#c3d2cd','rgba(6,24,26,.85)',v.day<=D)}
+  for(const q of S.regions)if(q.a>=L.h0){const [x,y]=mapAt((q.a+q.b)/2-L.h0,.1);name('r'+q.a,q.name,x,y+4,'italic 500 15px Alegreya,Georgia,serif','#fff3d6','rgba(16,48,46,.72)',q.b<=D+1)}
+  if(M.over&&!past){const b=S.folk.find(q=>q.id===M.over),p=mapFolk.find(q=>q[2]===M.over);if(b&&p){M.mood.delete('who');name('who',b.name,p[1],p[0]-7.4*Z,FT(700,15),'#ffdca3','#0a1f20',true)}}
+  k.textAlign='start';
+}
+
+/* ---------- the price line underneath is also a way through time ---------- */
+function mapLine(){
+  const c=$('whenc'),r=c.getBoundingClientRect();if(r.width<20)return;const dpr=Math.min(2,devicePixelRatio||1),w=r.width,h_=r.height,k=c.getContext('2d'),h=S.hist,N=h.length-1,sm=settled(),lo_=Math.min(...sm),hi_=Math.max(...sm),x=i=>15+i/N*(w-30),y=v=>h_-10-(v-lo_)/Math.max(.25,hi_-lo_)*(h_-24);
+  c.width=Math.round(w*dpr);c.height=Math.round(h_*dpr);k.setTransform(dpr,0,0,dpr,0,0);k.lineJoin='round';const line=(a,b)=>{k.beginPath();for(let i=a;i<=b;i+=Math.max(1,Math.floor(N/w)))k.lineTo(x(i),y(sm[Math.round(i)]));k.lineTo(x(b),y(sm[Math.round(b)]))},t=M.till;
+  line(0,N);k.strokeStyle='rgba(238,246,240,.34)';k.lineWidth=2;k.stroke();line(0,t);k.strokeStyle='#ffdca3';k.lineWidth=3;k.stroke();k.lineTo(x(t),h_);k.lineTo(x(0),h_);k.fillStyle='rgba(255,220,163,.16)';k.fill();
+  for(let i=1;i<=N;i++)if(h[i].q){k.fillStyle='#ff8468';k.beginPath();k.moveTo(x(i)-5,y(sm[i])-14);k.lineTo(x(i)+5,y(sm[i])-14);k.lineTo(x(i),y(sm[i])-6);k.fill()}
+  const X_=x(t),Y_=y(sm[Math.round(t)]);k.fillStyle='#e9b862';k.beginPath();k.arc(X_,Y_,11,0,7);k.fill();k.fillStyle='#ffdca3';k.beginPath();k.arc(X_,Y_,7,0,7);k.fill();k.strokeStyle='#0a1f20';k.lineWidth=1.5;k.beginPath();k.arc(X_,Y_,11,0,7);k.stroke();
+}
+
+/* ---------- what the card says ---------- */
+const peopleThen=D=>M.land.ages?S.folk.filter(b=>b.born<=D).length+S.graves.filter(q=>q.day>D&&q.day-q.age<=D).length:0;
+function thenCard(brief){
+  const L=M.land,D=Math.round(M.till+L.h0),now=M.till>=L.N-.5,vs=S.vill.filter(v=>v.day<=D&&!(v.empty&&v.empty<=D)),n=now?S.folk.length:peopleThen(D),r=[...S.regions].reverse().find(q=>q.b<=D),f=S.vill.filter(v=>v.day<=D&&D-v.day<12).pop(),qk=[...S.quakes].reverse().find(q=>q.t<=D&&D-q.t<12),l=brief?null:[...S.log].reverse().find(q=>q.day<=D&&D-q.day<16);
+  tellMap({name:now?'Today':`Day ${num(D)}`,line:`${plural(vs.length,'village')}${n?`, ${n===1?'1 person':n+' people'}`:''}`,text:qk?`The ground broke on day ${num(qk.t)}.`:f?`${f.name} was founded on day ${num(f.day)}.`:r&&!now?`They\u2019ve named the newest land ${r.name}.`:now?'Drag the island to spin it. Tap a village to fly down to it.':'',quote:l?l.text:'',who:l?`${l.who}, day ${num(l.day)}`:''});
+}
+function tellMap(d){
+  const key=JSON.stringify(d);if(key===M.last)return;M.last=key;if(MAPTELL){MAPTELL(d);return}
+  const c=$('mapcard');c.hidden=false;c.innerHTML=`<h3>${esc(d.name)}</h3><p>${esc(d.line)}. ${esc(d.text)}</p>${(d.ties||[]).map(t=>`<p class="t ${t[0]}">${esc(t[1])}</p>`).join('')}${d.quote?`<q>${esc(d.quote)}</q><p class="w">${esc(d.who)}</p>`:''}${d.go!==undefined?'<button id="mapgo">Go there</button>':''}`;if(d.go!==undefined)$('mapgo').onclick=()=>goThere(d.go);
+  M.cardTo=innerWidth<700?c.offsetHeight+4:0;
+}
+function goThere(t){const v=S.vill.find(o=>Math.abs(o.t-t)<2.5),h=S.hist[Math.round(t)-west()];$('atlas').close();if(v){town=v.id;fly(v.t,20);look({k:'vill',v})}else{fly(t,16);card(`Day ${num(Math.round(t))}`,h?`The price was ${(h.p*1e3).toFixed(3)} play SOL per 1,000.`:'')}panelDue=true;$('stage').scrollIntoView({block:'nearest'})}
+const listed=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function select(q){
+  M.sel=q;$('mapsay').hidden=true;if(!q){thenCard();return}const L=M.land;
+  if(q.k==='vill'){const v=q.v,p=livesIn(S,v),e=elderOf(S,v),gr=S.graves.filter(o=>o.at===v.name).length,l=[...S.log].reverse().find(o=>o.at===v.name),t=q.ties=ties(v),nm=m_=>[...m_].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>(S.vill.find(o=>o.id===id)||{}).name).filter(Boolean),lv=nm(t.love),fo=nm(t.foe),fm=nm(t.fam);
+    tellMap({name:v.name,at:v.name,go:v.t,line:p.length?`${p.length===1?'1 person':p.length+' people'}, founded on day ${num(v.day)}`:`Empty since day ${num(v.lost||v.empty||S.t)}`,text:[S.plea&&S.plea.v===v.id?`They\u2019ve lit a fire. They\u2019re asking ${S.plea.want==='warm'?'for warmth':'for the shaking to stop'}.`:'',e?`${e.name} is the elder.`:p.length?'':'The lamps are out.',v.plan&&PLANS[v.plan.k]?`They have been told to ${PLANS[v.plan.k]}.`:'',gr?`${plural(gr,'grave')} west of the houses.`:''].filter(Boolean).join(' '),ties:[fm.length&&['fam',`Some here had parents in ${listed(fm)}.`],lv.length&&['love',`Somebody here loves somebody in ${listed(lv)}.`],fo.length&&['foe',`Somebody here isn\u2019t speaking to somebody in ${listed(fo)}.`]].filter(Boolean),quote:l?l.text:'',who:l?`${l.who}, day ${num(l.day)}`:''});
+    M.focus=v.t-L.h0;M.tz=Math.max(M.z,2.2*Math.max(1,.9/M.base));spinTo(M.focus)}
+  else if(q.k==='folk'){const b=S.folk.find(o=>o.id===q.id);if(!b){M.sel=null;return}const v=villageOf(S,b),w=S.t-b.born>=40?wish(S,b):'',lo_=b.m&&S.folk.find(o=>o.id===b.m.love),f=b.m&&S.folk.find(o=>o.id===b.m.foe);
+    tellMap({name:b.name,at:v.name,go:v.t,line:`${v.elder===b.id?'Elder':S.t-b.born<40?'A child':b.role[0].toUpperCase()+b.role.slice(1)} in ${v.name}, ${plural(S.t-b.born,'day')} old`,text:[w?`Wants to ${w[0].toLowerCase()+w.slice(1)}. ${b.m.want.why||''}`:'',lo_?`Loves ${lo_.name}${lo_.home!==b.home?` in ${villageOf(S,lo_).name}`:''}.`:'',f?`Isn\u2019t speaking to ${f.name}.`:''].filter(Boolean).join(' '),quote:'',who:''})}
+  else{const h=S.hist[q.i+1]||S.hist[q.i],D=q.i+L.h0,r=S.regions.find(o=>D>=o.a&&D<o.b),l=[...S.log].reverse().find(o=>Math.abs(o.day-D)<4),m_=(S.marks||[]).find(o=>Math.abs(o.t-D)<2);
+    tellMap({name:r?r.name:`Day ${num(D)}`,go:D,line:`Day ${num(D)}. The price was ${(h.p*1e3).toFixed(3)} play SOL per 1,000`,text:m_?MARK[m_.k][0]+'.':h.q?'The ground broke here.':h.w>54?'A warm stretch. The grass still shows it.':h.w<44?'A cold stretch. The grass never quite came back.':'Ordinary ground. Somebody was happy here.',quote:l?l.text:'',who:l?`${l.who}, day ${num(l.day)}`:''})}
+}
+const spinTo=i=>{const w=((Math.PI/2-turn(i)-M.r+Math.PI)%TAU+TAU)%TAU-Math.PI;M.tr=M.r+w*.86;M.vr=0};      // bring it round to the near side
+function whole(){M.focus=null;M.tz=1;M.free=1;M.sel=null;thenCard()}
+
+/* ---------- running it ---------- */
+function mapFit(){const b=$('atlas').getBoundingClientRect();M.w=Math.max(280,b.width);M.h=Math.max(240,b.height);const c=$('big'),t=$('bigtop'),most=Math.min(2,devicePixelRatio||1,3200/Math.max(M.w,M.h));M.full=most;M.dpr=M.hq?most:Math.min(1,most);M.topd=lite?Math.min(1.25,most):most;for(const [o,d] of [[c,M.dpr],[t,M.topd]]){o.style.width=M.w+'px';o.style.height=M.h+'px';o.width=Math.round(M.w*d);o.height=Math.round(M.h*d)}M.dirty=true;M.lined=-1}
+function quality(hq){if(M.hq===hq)return;M.hq=hq;const c=$('big');M.dpr=hq?M.full:Math.min(1,M.full);c.width=Math.round(M.w*M.dpr);c.height=Math.round(M.h*M.dpr);M.dirty=true}
+function mapPlay(from,ms){const N=mapSpan();M.sel=null;M.focus=null;M.tz=1;M.free=1;if(from!==undefined)M.till=from;else if(M.till>=N-1)M.till=1;M.play=N/(ms||15000);$('mapplay').textContent='Pause'}
+function mapStop(){if(!M.play)return;M.play=0;$('mapplay').textContent='Play it back';thenCard()}
+function atlasFrame(now,dt){
+  if(M.day!==S.t||!M.land){const end=!M.land||M.till>=M.land.N-.5;mapLand();if(end&&!M.play)M.till=M.land.N;M.lined=-1;if(M.sel)M.sel.ties=null;else if(!M.play&&M.till>=M.land.N-.5)thenCard()}
+  const still=calm.matches,L=M.land,r0=M.r,z0=M.z,x0=M.px,y0=M.py,t0=M.till,e=still?1:1-Math.exp(-dt/230);
+  if(M.play){const a=M.till;M.till=Math.min(L.N,M.till+M.play*dt);if(!still)M.r+=dt*.00011;for(const q of S.quakes){const i=q.t-L.h0;if(i>a&&i<=M.till){M.rings.push({i,t:now});if(snd)snd.play({kind:'quake',v:.12})}}thenCard(true);if(M.till>=L.N)mapStop()}
+  if(M.tr!==null){M.r+=(M.tr-M.r)*e;if(Math.abs(M.tr-M.r)<.002){M.r=M.tr;M.tr=null}}else if(!M.drag&&Math.abs(M.vr)>.00002){M.r+=M.vr*dt;M.vr*=Math.exp(-dt/520)}
+  if(M.zat){const p=M.zat,k=M.z+(M.tz-M.z)*e;const s=k/M.z;M.px+=(p[0]-M.cx)*(1-s);M.py+=(p[1]-M.cy)*(1-s);M.z=k;if(Math.abs(M.tz-M.z)<.004)M.zat=null}else M.z+=(M.tz-M.z)*(Math.abs(M.tz-M.z)<.003?1:e);
+  M.card+=(M.cardTo-M.card)*e;mapView();
+  if(M.focus!==null){const b=mapBox(),[x,y]=mapAt(M.focus,0),wide=M.w>820,tx=M.w*(wide?.6:.5),ty=b.t+(M.h-b.t-b.b)*.54;M.px+=(tx-x)*e;M.py+=(ty-y)*e;if(Math.hypot(tx-x,ty-y)<.5&&M.tr===null&&Math.abs(M.tz-M.z)<.01)M.focus=null;mapView()}
+  else if(M.free){M.px*=1-e;M.py*=1-e;if(Math.hypot(M.px,M.py)<.4){M.px=M.py=0;M.free=0}mapView()}
+  const R=reach(M.till)*M.Z*.92;M.px=clamp(M.px,-R,R);M.py=clamp(M.py,-R*A.tilt,R*A.tilt);
+  const moved=Math.abs(M.r-r0)>1e-5||Math.abs(M.z-z0)>1e-5||Math.abs(M.px-x0)>.02||Math.abs(M.py-y0)>.02||Math.abs(M.cardTo-M.card)>.3||M.till!==t0;if(moved)M.still=0;else M.still+=dt;
+  if(moved&&M.cost>13)quality(false);else if(M.still>220)quality(true);if(moved||M.dirty)mapDraw();mapTop(now,dt,still);
+  if(M.lined!==M.till){M.lined=M.till;mapLine();const o=$('whenr');o.max=L.N;o.value=Math.round(M.till);o.setAttribute('aria-valuetext',`Day ${Math.round(M.till+L.h0)}`)}
+  const far=M.tz<=1.02&&M.focus===null;$('mapall').hidden=far;$('maptop').classList.toggle('near',!far);
+}
+function openAtlas(){stopOpen();const o=$('atlas');if(!o.open)o.showModal();$('mapsay').hidden=true;$('mapinfo').textContent=`${num(S.t-west())} days, wound outward from the first. Higher ground means a higher price.`;mapFit();mapLand();M.till=M.land.N;M.last='';M.mood.clear();whole();M.z=1;M.px=M.py=0;M.play=0;$('mapplay').textContent='Play it back';if(!M.grown&&!calm.matches&&!STILL){M.grown=true;mapPlay(1,2600)}else if(MAPTELL)thenCard()}
+function drawAtlas(){mapFit();M.day=-1}
+/* the nearest village, then the nearest person when you are close enough to see faces, then the nearest day */
+function mapPick(x,y){
+  const L=M.land,Z=M.Z,past=M.till<L.N-.5;if(!past){let b=null,d=Z>1.75?13:0;for(const q of mapFolk){const l=Math.hypot(q[1]-x,q[0]-3.2*Z-y);if(q[4]&&l<d){d=l;b=q}}if(b)return{k:'folk',id:b[2]}}
+  let v=null,d=Math.max(26,22*Z);for(const q of S.vill){if(q.day>M.till+L.h0)continue;const p=mapAt(q.t-L.h0,0),l=Math.min(Math.hypot(p[0]-x,(p[1]-4*Z-y)*1.2),Math.abs(p[0]-x)<40&&Math.abs(p[1]-17*Z-y)<11?12:99);if(l<d){d=l;v=q}}if(v)return{k:'vill',v};
+  let i_=-1;d=Math.max(16,17*Z);for(let i=0;i<Math.floor(M.till);i++){const p=mapAt(i+.5,0);const l=Math.hypot(p[0]-x,p[1]-y);if(l<d&&!behind(i+.5,0,p[1])){d=l;i_=i}}return i_<0?null:{k:'day',i:i_};
+}
+{const c=$('bigtop'),on=new Map();let start=null,pinch=null,tap=0;const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},grab=()=>{M.play&&mapStop();M.tr=null;M.focus=null;M.free=0;M.zat=null;M.tz=M.z};
+  /* you hold the ground itself: whatever is under your finger stays under it */
+  const turnBy=(a,b)=>{const Z=M.Z,R=reach(M.till),y0=M.cy-A.rise*.45*Z,p=[(a[0]-M.cx)/Z,(a[1]-y0)/Z/A.tilt],q=[(b[0]-M.cx)/Z,(b[1]-y0)/Z/A.tilt],far=clamp(Math.min(Math.hypot(...p),Math.hypot(...q))/R/.34,0,1);let d=Math.atan2(q[1],q[0])-Math.atan2(p[1],p[0]);d=((d+Math.PI)%TAU+TAU)%TAU-Math.PI;d=clamp(d,-.3,.3)*far-(b[0]-a[0])/Z/R*1.5*(1-far);M.r+=d;
+    if(M.z>1.12){const cs=Math.cos(d),sn=Math.sin(d),x=M.cx+(p[0]*cs-p[1]*sn)*Z,y=y0+(p[0]*sn+p[1]*cs)*A.tilt*Z;M.px+=b[0]-x;M.py+=b[1]-y}return d};
+  c.onpointerdown=e=>{on.set(e.pointerId,at(e));c.setPointerCapture(e.pointerId);if(on.size===1){start={p:at(e),moved:false,t:performance.now()};M.vr=0}else if(on.size===2){grab();const [a,b]=[...on.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),g:Math.atan2(b[1]-a[1],b[0]-a[0]),z:M.z};if(start)start.moved=true}};
+  c.onpointermove=e=>{const p=at(e),o=on.get(e.pointerId);
+    if(!o){if(e.pointerType==='mouse'){const q=mapPick(...p),s=$('mapsay');c.style.cursor=q?'pointer':'grab';M.over=q&&q.k==='folk'?q.id:null;if(!q||q.k==='folk'){s.hidden=true;return}s.hidden=false;s.textContent=q.k==='vill'?`${q.v.name}, day ${num(q.v.day)}`:`Day ${num(q.i+M.land.h0)}`;s.style.left=clamp(p[0]+14,8,M.w-s.offsetWidth-8)+'px';s.style.top=clamp(p[1]+16,8,M.h-44)+'px'}return}
+    if(on.size===2&&pinch){on.set(e.pointerId,p);const [a,b]=[...on.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),g_=Math.atan2(b[1]-a[1],b[0]-a[0]),m_=[(a[0]+b[0])/2,(a[1]+b[1])/2],z=clamp(pinch.z*d/Math.max(20,pinch.d),.8,7),s=z/M.z;M.px+=(m_[0]-M.cx)*(1-s);M.py+=(m_[1]-M.cy)*(1-s);M.z=M.tz=z;let t=g_-pinch.g;t=((t+Math.PI)%TAU+TAU)%TAU-Math.PI;M.r+=t;pinch.g=g_;mapView();return}
+    if(on.size===1){if(start&&!start.moved){if(Math.hypot(p[0]-start.p[0],p[1]-start.p[1])<6)return;start.moved=true;grab();M.drag=true;$('mapsay').hidden=true;c.style.cursor='grabbing';on.set(e.pointerId,p);return}const d=turnBy(o,p),n=performance.now(),dt=Math.max(8,n-(start.t||n));M.vr+=(clamp(d/dt,-.006,.006)-M.vr)*.4;start.t=n;on.set(e.pointerId,p);mapView()}};
+  const up=(e,ok)=>{const o=on.get(e.pointerId);if(!o)return;on.delete(e.pointerId);if(on.size===1){start={p:[...on.values()][0],moved:true,t:performance.now()};pinch=null;return}M.drag=false;c.style.cursor='grab';if(M.z<1){M.tz=1;M.free=1}if(performance.now()-start.t>90)M.vr=0;if(calm.matches)M.vr=0;if(!ok||start.moved)return;const q=mapPick(...at(e)),n=performance.now(),two=n-tap<340;tap=n;M.play&&mapStop();if(two&&q&&!MAPTELL){const t=q.k==='vill'?q.v.t:q.k==='day'?q.i+M.land.h0:villageOf(S,S.folk.find(b=>b.id===q.id)).t;goThere(t);return}select(q)};
+  c.onpointerup=e=>up(e,true);c.onpointercancel=e=>up(e,false);c.onpointerleave=()=>{$('mapsay').hidden=true;M.over=null};
+  const zoomBy=(k,p)=>{M.play&&mapStop();M.focus=null;M.tr=null;M.tz=clamp(M.tz*k,1,7);if(M.tz<=1.02){M.tz=1;M.zat=null;M.free=1}else{M.free=0;M.zat=p||[M.w/2,M.h/2]}};
+  c.addEventListener('wheel',e=>{if(MAPTELL&&!e.ctrlKey)return;e.preventDefault();zoomBy(Math.exp(-clamp(e.deltaY,-120,120)*(e.ctrlKey?.012:.0032)),at(e))},{passive:false});
+  c.onkeydown=e=>{const k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'){M.tr=(M.tr??M.r)+(k==='ArrowLeft'?-.35:.35);M.focus=null}else if(k==='+'||k==='=')zoomBy(1.5);else if(k==='-')zoomBy(1/1.5);else return;e.preventDefault()};
+  $('mapin').onclick=()=>zoomBy(1.6);$('mapout').onclick=()=>zoomBy(1/1.6);$('mapall').onclick=whole;$('mapplay').onclick=()=>M.play?mapStop():mapPlay();
+  $('whenr').oninput=e=>{if(M.play){M.play=0;$('mapplay').textContent='Play it back'}const N=mapSpan(),v=+e.target.value;M.till=v>=N?N:v;if(M.sel){M.sel=null;M.focus=null;M.tz=1;M.free=1}const q=S.quakes.find(q=>Math.abs(q.t-west()-v)<=2);if(q&&M.lastq!==q.t){M.lastq=q.t;M.rings.push({i:q.t-west(),t:last})}else if(!q)M.lastq=null;thenCard()};
+}
+window.__map={M,at:mapAt,folk:()=>mapFolk,night:v=>{acc=v;cyc=1}};
+
 
 /* ---------- camera ---------- */
 const span=()=>W/cam.z;
@@ -2046,8 +2186,8 @@ function frame(now){
   if(snd)snd.set(S,vp,shake,pace&&!S.over);
   if(aiOn&&AI)ponder();
   if(COIN)eyeMove(dt,now);
-  walk(dt,now);if(!MAPPED&&!(COIN&&eye.off))draw(now);moveGrab();if(COIN&&!eye.off){eye.la+=((eye.lx===null?0:1)-eye.la)*Math.min(1,dt/200);lamp(now)}
-  if(panelDue||dirty){panelDue=false;panels();if($('atlas').open&&atlasDay!==S.t)drawAtlas()}
+  walk(dt,now);if($('atlas').open)atlasFrame(now,dt);else{if(!MAPPED&&!(COIN&&eye.off))draw(now);moveGrab()}if(COIN&&!eye.off){eye.la+=((eye.lx===null?0:1)-eye.la)*Math.min(1,dt/200);lamp(now)}
+  if(panelDue||dirty){panelDue=false;panels()}
   requestAnimationFrame(frame);
 }
 function fit(){
@@ -2137,8 +2277,7 @@ async function bootShared(){
 }
 if(SCENE)addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const q=e.data;if(q.uc==='off')eye.off=!!q.v;else if(q.uc==='try')tryStep(q.id)});
 if(MAPPED){
-  $('big').onclick=e=>{const q=spotAt(e);if(q)villageCard(q)};
-  addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.uc==='off')eye.off=!!e.data.v});
+  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.uc==='off')eye.off=!!e.data.v;else if(e.data.uc==='grow'&&M.till<2)mapPlay(1,8500)});
 }
 if(COIN){
   cv.setAttribute('aria-label','A price chart with a coin on it. Use the left and right arrow keys to slide the coin and see the people underneath.');
@@ -2164,7 +2303,7 @@ function boot(d){
   if(!good(w)&&!COIN&&!MAPPED&&!SCENE)w=read(NEW);
   if(innerWidth<620&&!COIN&&!SCENE)wipe=.2;
   S=good(w)?w:createWorld(2026);if(S.v===1)upgrade(S);vp=Math.log(price(S));fit();{const at=w&&w.at,ac0=w&&w.acc;start(S);const p=+kept('underchart-pace');if(kept('underchart-pace')!==null&&PACE.some(q=>q[1]===p))pace=p;setPace(pace);if(at)comeBack(Date.now()-at,ac0)}stageRO.observe($('stage'));minds();if(!(d&&d.S)){uncover();if(!STILL&&!kept('underchart-tips'))tips(1)}
-  if(!SCENE)makeGrab();if(COIN){onPull=(on,q)=>{if(on)eye.tx=null;else if(q)eye.t=1500;tell('grab',{on,i:q?q.i:0,k:q?q.k:0})};onTrade=(r,q)=>{if(r)after();else tell('spent',{kind:q.i>0?'buy':'sell'})};pace=60;acc=0;S.q=S.h=0;visit();tell('ready',{});tellState()}else if(MAPPED){pace=60;const show=()=>{const o=$('atlas');if(!o.open)o.show();drawAtlas();const q=$('mapbox');q.scrollLeft=(q.scrollWidth-q.clientWidth)/2};show();document.fonts&&document.fonts.ready.then(show);new ResizeObserver(show).observe(document.documentElement);tell('mapready',{})}else if(SCENE){pace=60;wipe=0;acc=.12;S.first=null;S.lastPlea=S.t;cam.zt=cam.z=W<620?13:clamp(W/40,19,30);tell('sceneready',{})}else if(location.hash==='#map')setTimeout(openAtlas,250);
+  if(!SCENE)makeGrab();if(COIN){onPull=(on,q)=>{if(on)eye.tx=null;else if(q)eye.t=1500;tell('grab',{on,i:q?q.i:0,k:q?q.k:0})};onTrade=(r,q)=>{if(r)after();else tell('spent',{kind:q.i>0?'buy':'sell'})};pace=60;acc=0;S.q=S.h=0;visit();tell('ready',{});tellState()}else if(MAPPED){pace=60;MAPTELL=d=>tell('spot',d);$('atlas').show();document.activeElement&&document.activeElement.blur();openAtlas();if(!calm.matches&&parent!==window)M.till=1;document.fonts&&document.fonts.ready.then(()=>{M.mood.clear();mapFit()});new ResizeObserver(mapFit).observe(document.documentElement);tell('mapready',{})}else if(SCENE){pace=60;wipe=0;acc=.12;S.first=null;S.lastPlea=S.t;cam.zt=cam.z=W<620?13:clamp(W/40,19,30);tell('sceneready',{})}else if(location.hash==='#map')setTimeout(openAtlas,250);else{const q=/^#(at|day)=(.+)$/.exec(location.hash);if(q){const v=q[1]==='at'&&S.vill.find(o=>o.name===decodeURIComponent(q[2])),t=q[1]==='day'?+q[2]:v?v.t:NaN;if(t>=west()&&t<=S.t)setTimeout(()=>{stopOpen();goThere(t)},300)}}
   last=performance.now();requestAnimationFrame(frame);addEventListener('pagehide',save);let hid=0,hacc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();hacc=acc;save()}else if(hid){comeBack(Date.now()-hid,hacc);sync();hid=0}});
   window.claude?.use?.('sample').then(s=>{AI=s;minds()}).catch(()=>{});
 }
