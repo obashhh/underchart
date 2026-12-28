@@ -1,10 +1,11 @@
 name: Minds
 on:
   schedule:
-    - cron: "*/5 * * * *"        # the shortest GitHub allows
+    - cron: "*/5 * * * *"        # a backstop. GitHub often skips these, so each run also lines up the next
   workflow_dispatch:           # the "Run workflow" button
 permissions:
   contents: write
+  actions: write               # so each run can line up the next one
 concurrency:
   group: minds
   cancel-in-progress: false
@@ -12,7 +13,7 @@ jobs:
   think:
     if: ${{ vars.MINDS != 'off' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v7
       - name: Fetch what they decided before
@@ -35,3 +36,11 @@ jobs:
           git commit -qm "What they decided"
           for n in 1 2 3; do git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" coin && exit 0; sleep $((n * 3)); done
           exit 1
+      - name: Line up the next run
+        if: ${{ always() }}        # even if this one had trouble
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(jq -r .mint coin/coin.json)" ]; then echo "No coin, so nothing to wait for."; exit 0; fi
+          for n in 1 2 3 4; do gh workflow run coin.yml -R "$GITHUB_REPOSITORY" --ref main && break; sleep 15; done
+          sleep 440                # it waits its turn until this one is done
