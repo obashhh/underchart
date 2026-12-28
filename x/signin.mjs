@@ -23,7 +23,7 @@ async function main() {
   if (process.env.GITHUB_ACTIONS) for (const t of [j.access_token, j.refresh_token]) if (t) console.log('::add-mask::' + t);
   mkdirSync(dirname(FILE), { recursive: true }); writeFileSync(FILE, JSON.stringify({ from: mark(), next: lock(j.refresh_token || token) }));
   if (process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, `X_ACCESS_TOKEN=${j.access_token}\n`);
-  const can = String(j.scope || '').split(' '), lacks = [['tweet.write', can.includes('tweet.write')], ['media', can.includes('media') || can.includes('media.write')]].filter(([, ok]) => !ok).map(([k]) => k);
+  const can = String(j.scope || '').split(' '), lacks = can.includes('tweet.write') ? [] : ['tweet.write'];
   console.log('Signed in to X.' + (j.scope && lacks.length ? ` This token is missing: ${lacks.join(', ')}. Generate it again with those ticked.` : ''));
   if (process.env.WHO === 'yes') { console.log('X lists these permissions: ' + can.filter(c => /^[a-z.]+$/.test(c)).join(' ')); const r = await fetch(API + '/2/users/me', { headers: { Authorization: 'Bearer ' + j.access_token }, signal: AbortSignal.timeout(60000) }), u = await r.json().catch(() => ({})); console.log(r.ok && u.data ? `The account is @${u.data.username}.` : `Signed in, but X answered ${r.status} when asked which account this is.${r.status === 402 ? ' The developer account needs credit.' : ''}`); }
 }

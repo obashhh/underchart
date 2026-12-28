@@ -13,7 +13,7 @@ export const WHALE_CHANCE = 0.85;      // how often the hidden whale acts betwee
 const MAX_UPDATES = 3;                 // most project updates posted in one run
 const ALLOW_LINKS = process.env.ALLOW_LINKS === 'on';   // X charges far more for a post with a link
 
-const LIVE = process.env.POSTING === 'on';
+const LIVE = process.env.POSTING === 'on', PICTURES = process.env.PICTURES === 'on';   // pictures need X's media.write permission
 const API = process.env.X_API_BASE || 'https://api.x.com';
 const TOKEN = process.env.X_ACCESS_TOKEN;   // made by signin.mjs just before this runs
 
@@ -166,7 +166,7 @@ async function main() {
   for (const f of files) {
     if (sent >= MAX_UPDATES) { console.log(`${f} waits for the next run.`); continue; }
     const text = readFileSync(at('updates', f), 'utf8').replace(/\r/g, '').trim(), stem = basename(f, extname(f));
-    const pic = ['.png', '.jpg', '.jpeg', '.webp'].map(x => stem + x).find(x => existsSync(at('updates', x)));
+    const pic = PICTURES && ['.png', '.jpg', '.jpeg', '.webp'].map(x => stem + x).find(x => existsSync(at('updates', x)));
     if (!text) { problems.push(`${f} is empty.`); continue; }
     if (weight(text) > 280) { problems.push(`${f} is ${weight(text)} characters. The limit is 280.`); continue; }
     if (hasLink(text) && !ALLOW_LINKS) { problems.push(`${f} has a link, which costs more. Set ALLOW_LINKS to on if you want it.`); continue; }
@@ -189,8 +189,8 @@ async function main() {
     else {
       let line = e.text;
       if (process.env.ANTHROPIC_API_KEY && !FIXED.has(e.kind)) try { line = await claudeLine(state, e); } catch (err) { console.log('Using the scripted line. ' + err.message); }
-      const text = compose({ ...e, text: line }), shot = join(out, 'today.png'); let pic = shot;
-      try { await picture(state.world, e, shot); } catch (err) { pic = null; problems.push('The picture failed, so this went without one: ' + err.message.split('\n')[0]); }
+      const text = compose({ ...e, text: line }), shot = join(out, 'today.png'); let pic = PICTURES ? shot : null;
+      if (PICTURES) try { await picture(state.world, e, shot); } catch (err) { pic = null; problems.push('The picture failed, so this went without one: ' + err.message.split('\n')[0]); }
       writeFileSync(join(out, 'today.txt'), text); console.log(`\n--- journal page (${weight(text)} of 280)\n${text}`);
       try {
         if (LIVE && pic) try { console.log('posted', await send(text, pic)); } catch (err) { if (!/^(The picture was refused|X did not return an id for the picture)/.test(err.message)) throw err; problems.push('Posted without the picture. ' + err.message); console.log('posted', await send(text)); }

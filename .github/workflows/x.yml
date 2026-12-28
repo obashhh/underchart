@@ -31,9 +31,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm ci --no-audit --no-fund
+      - if: ${{ vars.PICTURES == 'on' }}
+        run: npm ci --no-audit --no-fund
         working-directory: x
-      - run: npx playwright install --with-deps chromium
+      - if: ${{ vars.PICTURES == 'on' }}
+        run: npx playwright install --with-deps chromium
         working-directory: x
       - name: Sign in to X
         if: ${{ vars.POSTING == 'on' || inputs.check }}
@@ -61,6 +63,7 @@ jobs:
         env:
           POSTING: ${{ vars.POSTING }}
           ALLOW_LINKS: ${{ vars.ALLOW_LINKS }}
+          PICTURES: ${{ vars.PICTURES }}
           EVENT: ${{ github.event_name }}
       - name: Remember what was posted
         if: ${{ always() && vars.POSTING == 'on' && hashFiles('x/state/world.json') != '' }}
