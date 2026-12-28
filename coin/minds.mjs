@@ -84,6 +84,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!env.ANTHROPIC_API_KEY) { console.log('No ANTHROPIC_API_KEY yet, so they go by their own nature.'); process.exit(0); }
   const dir = env.OUT || join(here, 'out'), file = join(dir, 'minds.json'); mkdirSync(dir, { recursive: true });
   let old = null; if (existsSync(file)) try { old = JSON.parse(readFileSync(file, 'utf8')); } catch { console.log('The last file could not be read. Starting again from the first trade.'); }
+  if (old && old.mint !== coin.mint) { const { month, usd, calls } = old.ledger || {}; old = { ledger: month ? { month, usd, calls } : {} }; }      // a different coin is a different world: only the bill carries over
   const ledger = old?.ledger || {}, mind = makeMind(ledger);
   try {
     const r = await run(coin, old, mind, ledger);
