@@ -1,0 +1,7 @@
+{
+  "name": "underchart-bot",
+  "private": true,
+  "type": "module",
+  "scripts": { "preview": "node bot.mjs" },
+  "dependencies": { "playwright": "1.66.1" }
+}
