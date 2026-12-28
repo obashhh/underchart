@@ -37,6 +37,8 @@ jobs:
       - if: ${{ vars.PICTURES == 'on' }}
         run: npx playwright install --with-deps chromium
         working-directory: x
+      - name: Say whether posting is on
+        run: echo "Posting is ${{ vars.POSTING == 'on' && 'on' || 'off' }}. The variable says '${{ vars.POSTING }}'."
       - name: Sign in to X
         if: ${{ vars.POSTING == 'on' || inputs.check }}
         run: node x/signin.mjs
