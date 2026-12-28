@@ -2238,7 +2238,7 @@ async function pull_(){                                                  // once
 }
 const hourMove=()=>{const w=S.coin.w;return w.length>1?w[w.length-1]/w[0]-1:0};
 function liveLine(){
-  if(L_1.replay)return;const h=hourMove(),to=clockAt(S.coin.m);sayLive(`${worth(price(S))}${L_1.sup?' market cap':''}, ${Math.abs(h)<.002?'level':(h>0?'up ':'down ')+(h>=1?pctTxt(h):(Math.abs(h)*100).toFixed(1)+'%')} in the last hour. They have felt every trade up to ${to}.`,`${L_1.name} is moving their ground`);
+  if(L_1.replay)return;if(!S.coin.scale){sayLive('It has only just started trading. The first minute is on its way to them.',L_1.name+' is live');return}const h=hourMove(),to=clockAt(S.coin.m);sayLive(`${worth(price(S))}${L_1.sup?' market cap':''}, ${Math.abs(h)<.002?'level':(h>0?'up ':'down ')+(h>=1?pctTxt(h):(Math.abs(h)*100).toFixed(1)+'%')} in the last hour. They have felt every trade up to ${to}.`,`${L_1.name} is moving their ground`);
 }
 function follow_(){
   if(!mintOk(COIN_.mint))return;const due=Date.now()-L_1.asked>Math.max(6e4,L_1.wait);
