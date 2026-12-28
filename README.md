@@ -2,7 +2,7 @@
 
 About 200 small people live inside a play-money coin, and nobody has told them.
 
-**Play it: https://obashhh.github.io/underchart/**
+**Play it: https://underchart.online/**
 
 Pull the price and their world changes. There are 19 thresholds, and each one does something different: +50% brings rain, a 2x brings a sudden summer, a 90% drop splits the land. Then read what they think you are.
 
