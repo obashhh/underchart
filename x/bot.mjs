@@ -1,6 +1,6 @@
 // Underchart on X. A few times a day the world moves on, one being's journal page is posted,
 // and anything in the updates folder is posted too.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, appendFileSync } from 'node:fs';
 import { basename, extname, join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -8,7 +8,9 @@ const HERE = dirname(fileURLToPath(import.meta.url)), at = (...p) => join(HERE, 
 
 /* ---- settings you may want to change ---- */
 export const DAYS_PER_POST = 3;        // world days that pass between posts
-const GAP_HOURS = 3;                    // never two pages closer together than this
+const BUSY_UNTIL = '2026-12-31T06:00:00Z';   // launch days: a page an hour until then
+const QUIET_HOURS = [15, 20, 1];             // after that, three a day (UTC): 9 am, 2 pm and 7 pm in St. Louis in winter
+const MOST_A_DAY = 24;                       // X lets a free account post 50 times a day, and the rest are for people
 export const WHALE_CHANCE = 0.85;      // how often the hidden whale acts between posts
 const MAX_UPDATES = 3;                 // most project updates posted in one run
 const ALLOW_LINKS = process.env.ALLOW_LINKS === 'on';   // X charges far more for a post with a link
@@ -43,7 +45,15 @@ export function advance(game, S) {
   S.fx = [];
 }
 
+/* ---- is it time for a page? ---- */
+export function due(state, now = Date.now()) {
+  const busy = now < Date.parse(BUSY_UNTIL), gap = (now - (state.lastAt || 0)) / 6e4, day = (state.times || []).filter(t => now - t < 864e5).length;
+  return day < MOST_A_DAY && gap >= (busy ? 50 : 170) && (busy || QUIET_HOURS.includes(new Date(now).getUTCHours()));
+}
+
 /* ---- choosing and wording a post ---- */
+/* This world is play money. Next to a real coin, its trades and prices would read like news, so they stay out. */
+const MONEY = /whale|\bSOL\b|price|bought|\bbuy|\bsold|\bsell|trade|trading|\bfees?\b|\block|burn|supply|token|chart|[+\u2212]\d|\d%|\dx\b/i;
 const RANK = { inside: 100, knock: 90, moons: 85, hands: 85, climb: 85, mountains: 85, stars: 85, trade: 85, lift: 85, quake: 80, quake0: 70, empty: 62, found: 60, star: 58, famine: 56, slide: 54, rise: 52, fall: 50, summer: 48, night: 46, dawn: 45, hunger: 44, frost: 44, fade: 40, wake: 40, convert: 38, aware: 34, m_leave: 90, m_stay: 86, m_heard: 84, m_calm: 80, m_unheard: 82, m_warm: 74, m_still: 74, m_turned: 57, m_foe: 57, m_flee: 56, m_edge: 53, m_join: 55, m_elder: 51, m_watch: 47, m_store: 46, m_brace: 45, s_rift: 96, s_aurora: 92, s_flood: 88, s_long: 87, s_harvest: 80, s_const: 78, s_seeker: 73, s_summer: 66, s_forget: 64, s_snow: 62, s_rain: 61, s_stream: 60, s_fog: 57, s_hill: 54, s_breeze: 49, s_wind: 47,  old: 24, ambient: 22, birth: 18 };
 export const plainTruth = t => t
   .replace(/^You (sold|bought|burned|locked)/, 'A whale $1')
@@ -54,7 +64,7 @@ export const plainTruth = t => t
 export function weight(text) { let n = 0; for (const ch of text) { const c = ch.codePointAt(0); n += c <= 4351 || (c >= 8192 && c <= 8205) || (c >= 8208 && c <= 8223) || (c >= 8242 && c <= 8247) ? 1 : 2; } return n; }
 export const hasLink = t => /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|org|net|io|ai|app|xyz|fun|dev|co|gg|me|tools|site)\b/i.test(t);
 export function compose(e) {
-  const truth = e.truth ? `\n\nWhat really happened: ${plainTruth(e.truth)}` : '';
+  const truth = e.truth && !MONEY.test(plainTruth(e.truth)) ? `\n\nWhat really happened: ${plainTruth(e.truth)}` : '';
   const text = `“${e.text}”\n\n${e.who}, ${e.role} in ${e.at}. Day ${e.day}${truth}`;
   return weight(text) <= 280 ? text : `“${e.text}”\n\n${e.who}, ${e.role} in ${e.at}. Day ${e.day}`;
 }
@@ -181,9 +191,9 @@ async function main() {
 
   /* 2. the journal page */
   if (process.env.EVENT === 'push') console.log('\nNew update files only, so the journal page waits for its usual time.');
-  else if (LIVE && Date.now() - state.lastAt < GAP_HOURS * 36e5) console.log('\nThe last page went out less than ' + GAP_HOURS + ' hours ago.');
+  else if (LIVE && !due(state)) console.log('\nIt is not time for a page yet.');
   else {
-    if (state.world.over) { const g = state.generation + 1; Object.assign(state, newWorld(game, 2026 + g * 7919), { posted: state.posted, shapes: state.shapes, kinds: state.kinds, generation: g, sent: state.sent, lastAt: state.lastAt }); }
+    if (state.world.over) { const g = state.generation + 1; Object.assign(state, newWorld(game, 2026 + g * 7919), { posted: state.posted, shapes: state.shapes, kinds: state.kinds, generation: g, sent: state.sent, lastAt: state.lastAt, times: state.times }); }
     const e = nextPage(game, state);
     if (!e) console.log('\nNothing new worth posting this time.');
     else {
@@ -195,10 +205,18 @@ async function main() {
       try {
         if (LIVE && pic) try { console.log('posted', await send(text, pic)); } catch (err) { if (!/^(The picture was refused|X did not return an id for the picture)/.test(err.message)) throw err; problems.push('Posted without the picture. ' + err.message); console.log('posted', await send(text)); }
         else if (LIVE) console.log('posted', await send(text));
-        remember(state, e, line); state.lastAt = Date.now(); save();
+        remember(state, e, line); state.lastAt = Date.now(); state.times = [...(state.times || []), state.lastAt].slice(-60); save();
       } catch (err) { problems.push('Journal page: ' + err.message); }
     }
   }
   if (problems.length) { console.error('\nProblems:\n- ' + problems.join('\n- ')); process.exitCode = 1; }
 }
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().catch(e => { console.error(e.message); process.exitCode = 1; });
+/* asked first on every run, so that the bot only signs in when it has something to say */
+function ask() {
+  const file = at('state/world.json'), state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { lastAt: 0, sent: [] };
+  const updates = existsSync(at('updates')) && readdirSync(at('updates')).some(f => /\.txt$/i.test(f) && !state.sent.includes(f));
+  const yes = LIVE ? updates || process.env.EVENT !== 'push' && due(state) : process.env.EVENT !== 'schedule';
+  console.log(yes ? 'Yes.' : 'Not yet.'); if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `due=${yes}\n`);
+}
+if (process.argv[2] === '--due') ask();
+else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().catch(e => { console.error(e.message); process.exitCode = 1; });

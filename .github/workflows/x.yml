@@ -1,9 +1,7 @@
 name: Underchart on X
 on:
   schedule:
-    - cron: "7 15 * * *"       # 9:07 am in St. Louis in winter, an hour later in summer
-    - cron: "7 20 * * *"       # 2:07 pm
-    - cron: "7 1 * * *"        # 7:07 pm
+    - cron: "7,37 * * * *"      # asks twice an hour whether it is time. bot.mjs decides
   push:
     branches: [main]
     paths: ["x/updates/**"]    # a new text file in x/updates is posted
@@ -37,10 +35,16 @@ jobs:
       - if: ${{ vars.PICTURES == 'on' }}
         run: npx playwright install --with-deps chromium
         working-directory: x
+      - name: Is it time?
+        id: time
+        run: node x/bot.mjs --due
+        env:
+          POSTING: ${{ vars.POSTING }}
+          EVENT: ${{ github.event_name }}
       - name: Say whether posting is on
         run: echo "Posting is ${{ vars.POSTING == 'on' && 'on' || 'off' }}. The variable says '${{ vars.POSTING }}'."
       - name: Sign in to X
-        if: ${{ vars.POSTING == 'on' || inputs.check }}
+        if: ${{ vars.POSTING == 'on' && steps.time.outputs.due == 'true' || inputs.check }}
         run: node x/signin.mjs
         env:
           X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
@@ -48,7 +52,7 @@ jobs:
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           WHO: ${{ inputs.check && 'yes' || 'no' }}
       - name: Keep the sign-in for next time       # before anything else can go wrong
-        if: ${{ vars.POSTING == 'on' || inputs.check }}
+        if: ${{ vars.POSTING == 'on' && steps.time.outputs.due == 'true' || inputs.check }}
         run: |
           cd x/state
           rm -rf .git
@@ -60,7 +64,7 @@ jobs:
           for n in 1 2 3 4 5; do git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x-state && exit 0; sleep $((n * 3)); done
           exit 1
       - name: Write a page
-        if: ${{ !inputs.check }}
+        if: ${{ !inputs.check && steps.time.outputs.due == 'true' }}
         run: node x/bot.mjs
         env:
           POSTING: ${{ vars.POSTING }}
@@ -68,7 +72,7 @@ jobs:
           PICTURES: ${{ vars.PICTURES }}
           EVENT: ${{ github.event_name }}
       - name: Remember what was posted
-        if: ${{ always() && vars.POSTING == 'on' && hashFiles('x/state/world.json') != '' }}
+        if: ${{ always() && !inputs.check && steps.time.outputs.due == 'true' && vars.POSTING == 'on' && hashFiles('x/state/world.json') != '' }}
         run: |
           cd x/state
           rm -rf .git
