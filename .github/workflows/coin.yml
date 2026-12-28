@@ -1,0 +1,37 @@
+name: Minds
+on:
+  schedule:
+    - cron: "*/5 * * * *"        # the shortest GitHub allows
+  workflow_dispatch:           # the "Run workflow" button
+permissions:
+  contents: write
+concurrency:
+  group: minds
+  cancel-in-progress: false
+jobs:
+  think:
+    if: ${{ vars.MINDS != 'off' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch what they decided before
+        run: |
+          mkdir -p coin/out
+          if git fetch --depth 1 origin coin; then git show FETCH_HEAD:minds.json > coin/out/minds.json; else echo "Nobody has decided anything yet."; fi
+      - name: Let them think
+        run: node coin/minds.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MONTHLY_LIMIT_USD: ${{ vars.MONTHLY_LIMIT_USD }}
+      - name: Save it
+        if: ${{ hashFiles('coin/out/ok') != '' }}
+        run: |
+          cd coin/out && rm ok
+          git init -q -b coin
+          git config user.name "underchart-minds"
+          git config user.email "underchart-minds@users.noreply.github.com"
+          git add minds.json
+          git commit -qm "What they decided"
+          for n in 1 2 3; do git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" coin && exit 0; sleep $((n * 3)); done
+          exit 1

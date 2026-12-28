@@ -10,4 +10,4 @@ Pull the price and their world changes. There are 10 lines it can cross, and eac
 - `play/` is the game: one file, no libraries, saved in your browser
 - `fonts/` holds the typefaces (Familjen Grotesk and Alegreya, SIL Open Font License)
 
-Play money only. No Underchart token exists, and nothing here touches a blockchain.
+The game uses play money. The only Underchart coin is `EBE3tDJUbxfZMrCnY6vkY76v6B1M6kEEoC2L7u2zpump` on Solana. `live/` reads its price and moves one shared world with it. Nothing here connects to a wallet.
