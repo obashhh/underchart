@@ -164,6 +164,7 @@ async function send(text, image) {
 /* ---- one run ---- */
 async function main() {
   const game = loadGame(), file = at('state/world.json'), problems = [];
+  if (LIVE && existsSync(at('PAUSED'))) throw new Error('Paused, so nothing was posted.');
   if (LIVE && !TOKEN) throw new Error('Not signed in to X, so nothing was posted.');
   const state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : newWorld(game, 2026);
   const save = () => { if (LIVE) { mkdirSync(at('state'), { recursive: true }); writeFileSync(file, JSON.stringify(state)); } };
@@ -215,8 +216,8 @@ async function main() {
 function ask() {
   const file = at('state/world.json'), state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { lastAt: 0, sent: [] };
   const updates = existsSync(at('updates')) && readdirSync(at('updates')).some(f => /\.txt$/i.test(f) && !state.sent.includes(f));
-  const yes = LIVE ? updates || process.env.EVENT !== 'push' && due(state) : process.env.EVENT !== 'schedule';
-  console.log(yes ? 'Yes.' : 'Not yet.'); if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `due=${yes}\n`);
+  const paused = existsSync(at('PAUSED')), yes = paused ? false : LIVE ? updates || process.env.EVENT !== 'push' && due(state) : process.env.EVENT !== 'schedule';
+  console.log(paused ? 'Paused. Nothing will be posted until x/PAUSED is removed.' : yes ? 'Yes.' : 'Not yet.'); if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `due=${yes}\n`);
 }
 if (process.argv[2] === '--due') ask();
 else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().catch(e => { console.error(e.message); process.exitCode = 1; });
