@@ -142,7 +142,7 @@ async function call(path, body) {
 async function send(text, image) {
   const body = { text, made_with_ai: true };
   if (image) {
-    const up = await call('/2/media/upload', { media: readFileSync(image).toString('base64'), media_category: 'tweet_image' });
+    let up; try { up = await call('/2/media/upload', { media: readFileSync(image).toString('base64'), media_category: 'tweet_image' }); } catch (err) { throw new Error('The picture was refused. ' + err.message); }
     const id = up?.data?.id; if (!id) throw new Error('X did not return an id for the picture.');
     body.media = { media_ids: [String(id)] };
   }
@@ -193,7 +193,8 @@ async function main() {
       try { await picture(state.world, e, shot); } catch (err) { pic = null; problems.push('The picture failed, so this went without one: ' + err.message.split('\n')[0]); }
       writeFileSync(join(out, 'today.txt'), text); console.log(`\n--- journal page (${weight(text)} of 280)\n${text}`);
       try {
-        if (LIVE) console.log('posted', await send(text, pic));
+        if (LIVE && pic) try { console.log('posted', await send(text, pic)); } catch (err) { if (!/^(The picture was refused|X did not return an id for the picture)/.test(err.message)) throw err; problems.push('Posted without the picture. ' + err.message); console.log('posted', await send(text)); }
+        else if (LIVE) console.log('posted', await send(text));
         remember(state, e, line); state.lastAt = Date.now(); save();
       } catch (err) { problems.push('Journal page: ' + err.message); }
     }
